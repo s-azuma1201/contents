@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -23,7 +22,9 @@
       image/sun_maru.webp … 店内の丸窓を切り抜いた「太陽」
       image/taiyo_gate.webp … 鳥居＋神社（トップと記念写真のまんなか）
       image/omikuji_slip.webp … 記念写真で落ちてくるおみくじ
-      image/truck.webp / shrine_photo.webp … イラスト（トラック・カメラ画面の神社）
+      image/fuda_01〜11.webp … 記念写真で落ちてくるメニュー札（お店の札の写真）
+      image/truck.webp … 空を走るトラック
+    ※画像はすべて image フォルダの中にそのまま入れてください（フォルダの中にフォルダは作りません）
     ※カメラは HTTPS でないと使えません（GitHub Pages ならOK）。
     ※テーブルごとにQRを分けるなら URL に ?table=12 を付けると、回答に入ります。
 
@@ -33,7 +34,7 @@
     SURVEY_SENDER   … 回答の送信先（Googleフォーム／スプレッドシート(GAS)／API）
     FORTUNES        … 運勢・確率(weight)・メッセージ・おすすめの串
     SUN             … のぼる太陽（画像・大きさ）
-    DIORAMA         … テーブルの上の道・鳥居・神社・トラック
+    GATE            … グラスの前にあらわれる鳥居と神社
     DETECTION       … グラス検出（AI）の設定
     PERFORMANCE     … 画質・負荷の設定（古いスマホで重いときはここ）
 ==========================================================================
@@ -53,7 +54,7 @@ window.APP_CONFIG = {
      おみくじを開けたあと、運勢を見る前に「ひと言」だけを聞いて送信します。 */
   SURVEY: {
     commentMaxLength: 200,                                                             // ひと言の最大文字数
-    quickComments: ["焼き鳥が最高！", "炭火の香りがいい！", "日本酒が合う！", "お店の雰囲気が好き", "また来ます！"],
+    quickComments: ["とても美味しい！", "泡がクリーミー！", "2杯目も飲みたい！"],
     commentRequired: true   // true=ひと言を入れないと結果が見られない ／ false=空のままでも結果へ進める
   },
 
@@ -151,23 +152,19 @@ window.APP_CONFIG = {
     gateWidth: 0.7,              // 画面の横幅に対する大きさ（0〜1）
     slip: "omikuji_slip.webp",   // 落ちてくるおみくじ
     // 落ちてくるメニュー札（お店の札の写真）：ぼんじり・つくね・かわ・せせり・レバー・もも・砂肝・なんこつ・心臓・ささみわさび・山賊焼
-    fuda: ["fuda/fuda_01.webp", "fuda/fuda_02.webp", "fuda/fuda_03.webp", "fuda/fuda_04.webp", "fuda/fuda_05.webp", "fuda/fuda_06.webp",
-           "fuda/fuda_07.webp", "fuda/fuda_08.webp", "fuda/fuda_09.webp", "fuda/fuda_10.webp", "fuda/fuda_11.webp"],
+    fuda: ["fuda_01.webp", "fuda_02.webp", "fuda_03.webp", "fuda_04.webp", "fuda_05.webp", "fuda_06.webp",
+           "fuda_07.webp", "fuda_08.webp", "fuda_09.webp", "fuda_10.webp", "fuda_11.webp"],
     fall: 22                     // 落ちてくる数
   },
 
-  /* ---------- 卓上ジオラマ ----------
-     グラスが見つかると、テーブルの上にグラスを囲む石畳の参道が現れ、大きな鳥居と神社が立ち上がります。
-     空を走るトラックから神社におみくじが届くと、太陽がのぼります。 */
-  DIORAMA: {
-    enabled: true,
-    roadRadius: 0.085,     // 参道のカーブの半径(m)。参道は「横に長い楕円（陸上トラック形）」でグラスを囲みます
-    roadStraight: 0.08,    // 参道のまっすぐな部分の半分の長さ(m)
-    shrineName: "太陽神社", // 神社の名前（拝殿の扁額）
-    toriiHeight: 0.11,     // 道路をまたぐ大鳥居の高さ(m)
-    // イラスト画像（背景透明の PNG / WebP）。空 "" にすると図形の神社になります
-    assets: { shrine: { file: "shrine_photo.webp", height: 0.09 } },
-    arriveText: "おみくじ お届け！"
+  /* ---------- グラスの前の神社 ----------
+     グラスが見つかったら、グラスの前をタップ → 鳥居と神社（トップと同じ絵）があらわれ、そこから太陽がのぼります */
+  GATE: {
+    image: "taiyo_gate.webp",  // 鳥居＋神社の絵
+    aspect: 1.27,              // 絵の横÷縦
+    height: 0.13,              // 高さ(m)。グラス（約15cm）より少し低め
+    front: 0.1,                // グラスの手前、何mのところに立てるか
+    name: "太陽神社"
   },
 
   /* ---------- トラック（空を走る） ---------- */
@@ -222,7 +219,7 @@ window.APP_CONFIG = {
   --night:#120d0a; --night2:#1e1612;
   --gold:#ffb347; --gold2:#ffd9a0; --amber:#e8650f;
   --sun:#ff8a1f; --sun2:#ffc56b; --wood:#d9a066;
-  --foam:#fff6ea; --fresh:#ffd27a; --red:#c8321e;
+  --foam:#fff6ea; --fresh:#ffd27a; --red:#e8650f;
   --ink:#2a1a12; --paper:#fffaf1; --line:#e8c9a8;
   --dela:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
   --brush:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -249,7 +246,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   box-shadow:0 8px 24px rgba(255,130,30,.45),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(150,50,0,.35);transition:transform .1s,opacity .2s}
 .btn-main:active{transform:scale(.97)}
 .btn-main:disabled{opacity:.35;filter:grayscale(.7)}
-.btn-red{background:linear-gradient(180deg,#f0634a,var(--red) 60%,#8f1f12);color:#fff;box-shadow:0 8px 24px rgba(200,50,30,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn-red{background:linear-gradient(180deg,#ffb347,var(--red) 60%,#b8460a);color:#fff;box-shadow:0 8px 24px rgba(232,101,15,.45),inset 0 2px 0 rgba(255,255,255,.4)}
 .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none}
 .stamp-red{display:inline-flex;align-items:center;justify-content:center;border:3px solid var(--red);color:var(--red);border-radius:50%;font-weight:900;line-height:1}
 
@@ -273,9 +270,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .top-title{position:relative;z-index:2;text-align:center;flex-shrink:0}
 .kicker{margin:0;font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:.35em;color:var(--sun2);text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .top-title h1{margin:0;font-weight:400;line-height:1.02}
-.top-title .t1{display:block;font-family:var(--brush);font-size:clamp(20px,3.4dvh,28px);letter-spacing:.12em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9)}
-.top-title .t2{display:block;font-family:var(--brush);font-size:clamp(38px,7dvh,60px);letter-spacing:.06em;color:var(--sun2);
-  text-shadow:0 3px 0 #6a2200,0 0 26px rgba(255,140,40,.75),0 0 4px rgba(0,0,0,.8)}
+.top-title .t1{display:block;white-space:nowrap;font-family:var(--brush);font-size:min(12.5vw,7.4dvh,64px);letter-spacing:.02em;line-height:1.15;
+  background:linear-gradient(180deg,#fff1c8 5%,#ffc56b 40%,#ff8a1f 75%,#e8650f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #6a2200) drop-shadow(0 0 18px rgba(255,140,40,.7))}
 .shop-line{margin:4px 0 0;font-size:11.5px;font-weight:700;color:#fff1de;text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .shop-line b{font-family:var(--brush);font-weight:400;font-size:14px;color:var(--sun2);margin-right:6px}
 
@@ -358,7 +355,7 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
   box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:auto;animation:bounce 1s ease-in-out infinite}
 .tap-label::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--red);border-bottom:0}
 @keyframes bounce{0%,100%{margin-top:0}50%{margin-top:-8px}}
-.dir-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(200,50,30,.92);color:#fff;font-weight:900;font-size:1.1rem;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.dir-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(232,101,15,.92);color:#fff;font-weight:900;font-size:1.1rem;padding:10px 18px;border-radius:999px;white-space:nowrap}
 .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:900;background:rgba(18,13,10,.6);pointer-events:none}
 .spinner{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;margin-bottom:12px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -373,23 +370,40 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
 #result.active{display:flex}
 .slip{position:relative;flex-shrink:0;width:100%;max-width:370px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 14px 12px;
   box-shadow:0 24px 50px -10px rgba(0,0,0,.7);background-image:radial-gradient(circle at 50% 18%,rgba(255,150,50,.12),rgba(255,150,50,0) 45%);
-  transform-origin:50% 100%;animation:slipIn .9s cubic-bezier(.2,.9,.25,1.1) both}
-@keyframes slipIn{0%{transform:perspective(900px) rotateX(-80deg) scaleY(.05);opacity:.4}50%{transform:perspective(900px) rotateX(0) scaleY(.05);opacity:1}100%{transform:rotate(-1deg)}}
+  transform-origin:50% 50%;animation:slipIn .9s cubic-bezier(.2,.9,.25,1) both}
+#result.active::before{content:"";position:fixed;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,220,140,.9),rgba(255,160,60,.35) 18%,rgba(255,140,40,0) 45%);animation:openBurst 1.1s ease-out both}
+@keyframes openBurst{0%{transform:scale(.1);opacity:1}100%{transform:scale(1);opacity:0}}
+#fallCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+@keyframes slipIn{0%{clip-path:inset(49% 0 49% 0);transform:scale(.92);filter:brightness(2)}55%{clip-path:inset(0 0 0 0);transform:scale(1.03);filter:brightness(1.3)}100%{clip-path:inset(0 0 0 0);transform:rotate(-1deg);filter:none}} /* まんなかから上下にひらく */
 .slip > *{animation:fadeup .5s ease-out .7s both}
 .slip .rv{display:none}
 .slip.revealed .lockbox{display:none}
 .slip.revealed .rv{display:block;animation:fadeup .5s ease-out both}
 .slip.revealed .rv.d1{animation-delay:.05s}.slip.revealed .rv.d2{animation-delay:.5s}.slip.revealed .rv.d3{animation-delay:.75s}.slip.revealed .rv.d4{animation-delay:1s}
-.lockbox{position:relative;text-align:center;padding:8px 0 4px}
-.lock-q{font-family:var(--brush);font-size:3.6rem;line-height:1.2;color:#d8c8b6;filter:blur(1.5px)}
-.lockbox::before,.lockbox::after{content:"";position:absolute;left:8%;right:8%;top:46%;height:4px;border-radius:4px;background:var(--red);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.lockbox::before{transform:rotate(-8deg)}.lockbox::after{transform:rotate(7deg)}
-.lock-note{margin:4px 0 0;font-size:13px;font-weight:900;color:#a83a22}
+.lockbox{position:relative;text-align:center;padding:4px 0 2px}
+.lock-stage{position:relative;height:100px;display:flex;align-items:center;justify-content:center}
+.lock-rank{font-family:var(--brush);font-size:5.4rem;letter-spacing:.3em;color:var(--sun);filter:blur(10px);opacity:.75;animation:peek 2.4s ease-in-out infinite}
+@keyframes peek{50%{filter:blur(7px);opacity:.95}}
+.lock-ray{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,170,70,.28) 0 8deg,rgba(255,170,70,0) 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:spin 18s linear infinite}
+.seal{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--brush);font-size:30px;color:#fff;background:radial-gradient(circle at 38% 32%,#ffd08a,var(--sun) 52%,#c4470c);
+  box-shadow:0 0 0 3px rgba(255,250,241,.9),0 0 0 5px var(--sun),0 6px 18px rgba(232,101,15,.5);animation:sealWobble 1.8s ease-in-out infinite}
+@keyframes sealWobble{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+.slip.ready .seal{animation:sealShake .35s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--sun),0 0 30px 8px rgba(255,170,60,.9)}
+@keyframes sealShake{0%,100%{transform:rotate(-8deg) scale(1.08)}50%{transform:rotate(8deg) scale(1.14)}}
+.lock-title{margin:2px 0 0;font-family:var(--brush);font-size:1.2rem;color:var(--ink)}
+.lock-note{margin:2px 0 0;font-size:12px;font-weight:900;color:#b8460a;line-height:1.5}
+.lock-note small{display:block;font-size:11px;color:#8a7466;font-weight:700}
 .comment-card{width:100%;max-width:370px;margin-top:12px;padding:14px;border-radius:16px;background:rgba(18,13,10,.8);border:1px solid rgba(255,179,71,.6);animation:fadeup .5s ease-out 1s both}
 .cc-title{margin:0;font-family:var(--brush);font-weight:400;font-size:21px;color:var(--sun2)}
 .cc-sub{margin:4px 0 10px;font-size:12.5px;color:#e4d6c6}
 .comment-card .chips{margin-bottom:10px}
-.comment-card .chip{min-height:40px;font-size:13px;padding:0 10px}
+.comment-card .chip{min-height:42px;font-size:13.5px;padding:0 8px}
+.comment-card textarea{min-height:56px}
+#commentBtn.ready{animation:readyPulse 1s ease-in-out infinite}
+@keyframes readyPulse{50%{transform:scale(1.03);box-shadow:0 8px 34px rgba(255,140,40,.95),inset 0 2px 0 rgba(255,255,255,.5)}}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .slip-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--red);padding-bottom:6px}
 .slip-head h2{margin:0;font-family:var(--brush);font-weight:400;font-size:22px;letter-spacing:.1em;color:var(--red)}
@@ -439,8 +453,7 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
   <div class="sky-trucks" id="skyTrucks" aria-hidden="true"></div>
   <div class="top-title h-in" style="--d:.15s">
     <p class="kicker">KUSHIYA TAIYO OMIKUJI</p>
-    <h1><span class="t1">串や太陽</span><span class="t2">みくじ</span></h1>
-    <p class="shop-line"><b id="shopName"></b><span id="shopSub"></span></p>
+    <h1><span class="t1">串や太陽みくじ</span></h1>
   </div>
   <div class="sun-stage" id="sunStage">
     <div class="sun-wrap">
@@ -504,11 +517,16 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
   </div>
 </div>
 
+<canvas id="fallCanvas" class="hidden" aria-hidden="true"></canvas>
 <!-- ===================== 3. 結果 ===================== -->
 <section id="result">
   <div class="slip" id="slip">
     <div class="slip-head"><h2>串や太陽みくじ</h2><small id="rSeason"></small></div>
-    <div class="lockbox"><div class="lock-q">？？</div><p class="lock-note">ひと言アンケートに答えると、運勢が開きます</p></div>
+    <div class="lockbox">
+      <div class="lock-stage"><span class="lock-ray"></span><div class="lock-rank" id="rRankBlur"></div><div class="seal">封</div></div>
+      <p class="lock-title">あなたの運勢は、もう出ています…！</p>
+      <p class="lock-note">ひと言送ると、封がひらきます ☀️<small>今日のおすすめも入っています</small></p>
+    </div>
     <div class="rank-wrap rv d1"><span class="rank-sun"></span><div class="rank" id="rRank"></div><span class="stamp-red">太陽</span></div>
     <div class="msg rv d2" id="rMsg"></div>
     <div class="dish rv d3">
@@ -522,12 +540,12 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
     <button class="share rv d4" id="photoBtn" type="button">📸 鳥居の前で記念写真を撮る</button>
   </div>
   <div class="comment-card" id="commentCard">
-    <p class="cc-title">運勢を開く前に、ひと言！</p>
-    <p class="cc-sub">今日の感想を教えてね（タップで入力できます）</p>
+    <p class="cc-title">あと ひと言で、運勢オープン！</p>
+    <p class="cc-sub">今日の感想をタップするだけでOK（自由に書いても◎）</p>
     <div class="chips" id="quickChips"></div>
-    <textarea id="q4" placeholder="例：炭火の香りが最高でした！"></textarea>
+    <textarea id="q4" placeholder="例：とても美味しい！"></textarea>
     <p class="err" id="commentErr"></p>
-    <button class="btn-main btn-red" id="commentBtn">送信して運勢を見る</button>
+    <button class="btn-main btn-red" id="commentBtn">☀️ 送って運勢をひらく</button>
   </div>
   <div class="result-actions">
     <button class="btn-main btn-ghost" id="againBtn">もう一度見る</button>
@@ -624,8 +642,6 @@ truckReady.then(ok => {                                          // トップ：
 /* ---------------------------------------------------------------
    1. トップ
    --------------------------------------------------------------- */
-$('#shopName').textContent = C.SHOP.name;
-$('#shopSub').textContent = C.SHOP.sub || '';
 $('#startBtn').onclick = () => {
   if (!state.ageOK) return;
   // ★iOS対策：傾きセンサーとカメラの許可は「タップした瞬間」に要求する必要があるので、
@@ -1050,7 +1066,7 @@ function buildNoCamStage() {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: floorTex, transparent: true }));
   floor.position.y = FLOOR_Y - 0.01; floor.renderOrder = -10; scene.add(floor); // 先に描いて、上に立つ画像素材を隠さないように
   const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 32), new THREE.MeshLambertMaterial({ color: 0x6a4428 }));
-  tray.position.set(0, -0.47, -0.7); if (!(C.DIORAMA && C.DIORAMA.enabled)) scene.add(tray); // ジオラマがあるときはお盆の代わりにジオラマ
+  tray.position.set(0, -0.47, -0.7); scene.add(tray);
   const g = new THREE.Group();
   const beer = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.13, 20), new THREE.MeshLambertMaterial({ color: 0xf2a51e, emissive: 0x5a3000 }));
   beer.position.y = 0.065; g.add(beer);
@@ -1083,15 +1099,14 @@ function glassWorldPosition(rect) {
 
 function startDelivery() {
   clearParcel();
-  state.mode = 'delivering';
+  if (gate) {                                                      // 「もう一度見る」：神社はそのまま、太陽だけもう一度
+    state.mode = 'delivering';
+    setGuide('☀️ 鳥居のむこうに注目…');
+    setTimeout(() => { if (state.mode === 'delivering') startSunrise(gateSunStart()); }, 900);
+    return;
+  }
   const tableY = glassPos.y - C.DETECTION.glassHeightM;            // グラスの底＝テーブルの高さ（推定）
-  const center = new THREE.Vector3(glassPos.x, tableY, glassPos.z);
-  truckReady.then(ok => {
-    if (state.mode !== 'delivering') return;
-    if (C.DIORAMA && C.DIORAMA.enabled) { startDioramaDelivery(center); return; }
-    setGuide('☀️ グラスのむこうに注目…');                            // トラック画像が無い／ジオラマなし → 太陽だけ
-    setTimeout(() => { if (state.mode === 'delivering') startSunrise(glassPos.clone()); }, 900);
-  });
+  startGatePlacement(new THREE.Vector3(glassPos.x, tableY, glassPos.z));
 }
 
 /* ---- 空を走るトラック：お店のまわりの空を、何台かがぐるりと飛んでいる ---- */
@@ -1131,224 +1146,75 @@ function updateSkyTrucks(dt, time) {
 }
 
 /* =====================================================================
-   卓上ジオラマ：グラスを囲む道・鳥居・太陽神社。トラックが神社へおみくじを運ぶ
+   グラスの前の神社：グラスの前をタップすると、鳥居と神社（トップと同じ絵）があらわれ、そこから太陽がのぼる
    ===================================================================== */
-let diorama = null;
-function lam(color, extra = {}) { return new THREE.MeshLambertMaterial({ color, ...extra }); }
-function labelTex(text, w, h, bg, fg, font) {
-  return canvasTex(w, h, (x) => {
-    x.fillStyle = bg; x.fillRect(0, 0, w, h);
-    x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font;
-    let fs = parseInt(font.match(/(\d+)px/)[1]);
-    while (x.measureText(text).width > w * 0.92 && fs > 8) { fs -= 2; x.font = font.replace(/\d+px/, fs + 'px'); }
-    x.fillText(text, w / 2, h / 2 + 2);
+let gate = null, gateMarker = null, gateSpot = null;
+function gateSpotFor(center) {                       // グラスの手前（お客さん側）のテーブルの上
+  const toCam = new THREE.Vector3(-center.x, 0, -center.z).normalize();
+  return center.clone().addScaledVector(toCam, C.GATE.front);
+}
+function makeGateMarker() {                          // 「ここをタップ」の光の輪（テーブルの上で脈打つ）
+  const tex = canvasTex(256, 256, (x) => {
+    const g = x.createRadialGradient(128, 128, 60, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,190,90,0)'); g.addColorStop(0.55, 'rgba(255,190,90,.95)'); g.addColorStop(0.75, 'rgba(255,140,40,.5)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   });
-}
-function makeTalk(text, bg = '#ffffff', fg = '#1d1b22') { // 吹き出し
-  const tex = canvasTex(320, 120, (x, w, h) => {
-    x.fillStyle = bg; x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 4;
-    x.beginPath(); x.roundRect(6, 6, w - 12, h - 36, 22); x.fill(); x.stroke();
-    x.beginPath(); x.moveTo(w / 2 - 14, h - 31); x.lineTo(w / 2, h - 8); x.lineTo(w / 2 + 14, h - 31); x.fill();
-    x.fillStyle = fg; x.font = '900 40px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    let fs = 40; while (x.measureText(text).width > w - 40 && fs > 18) { fs -= 2; x.font = `900 ${fs}px sans-serif`; }
-    x.fillText(text, w / 2, (h - 30) / 2 + 6);
-  });
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
-  sp.center.set(0.5, 0); sp.scale.set(0.075, 0.028, 1); sp.renderOrder = 5;
-  sp.userData.t = 0;
-  return sp;
-}
-let _shadowTex;
-function makeShadow(pos, rotY, w, d) {
-  _shadowTex = _shadowTex || canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, d * 1.25).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: _shadowTex, transparent: true, depthWrite: false }));
-  m.position.set(pos.x, 0.0005, pos.z); m.rotation.y = rotY;
-  return m;
-}
-/* 名古屋城（石垣＋白い壁＋緑青の屋根＋金のしゃちほこ） */
-function assetOr(spec, builder) {
-  if (!spec || !spec.file) return builder();
-  const g = new THREE.Group(); g.userData.sprite = true;
-  g.userData.door = new THREE.Vector3(0, spec.height * 0.15, 0.012); // 樽を届ける位置（建物の正面の足もと）
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08 })); // 前後の重なりを正しく
-  sp.center.set(0.5, 0); sp.scale.set(spec.height, spec.height, 1); sp.visible = false; g.add(sp);
-  new THREE.TextureLoader().load(C.SCENERY.dir + spec.file, (t) => {
-    t.colorSpace = THREE.SRGBColorSpace; sp.material.map = t; sp.material.needsUpdate = true; sp.visible = true;
-    sp.scale.set(spec.height * t.image.width / t.image.height, spec.height, 1);
-  }, undefined, () => console.warn('素材の画像を読み込めませんでした', spec.file));
+  const R = C.GATE.height * 0.6;
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const glow = glowSprite(0xffb050, R * 2.2, 0.5); glow.position.y = R * 0.4;
+  const g = new THREE.Group(); g.add(ring, glow); g.userData = { ring, glow, t: 0 };
   return g;
 }
-
-/* 神社の拝殿（石段・朱の柱・大きな屋根・しめ縄・鈴・さい銭箱）＋ おみくじ掛け＋ 石灯籠 */
-function makeShrine() {
-  const g = new THREE.Group();
-  const stone = lam(0xa8a49a), shu = lam(0xd23a2a, { emissive: 0x3a0a04 }), wood = lam(0x7a5233), roofM = lam(0x4a6a60); // 屋根は緑青色
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.006, 0.05), stone); base.position.y = 0.003; g.add(base);
-  const step = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.003, 0.008), stone); step.position.set(0, 0.0015, 0.029); g.add(step);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.022, 0.034), wood); body.position.y = 0.017; g.add(body);
-  [[-0.021, 0.018], [0.021, 0.018], [-0.021, -0.016], [0.021, -0.016], [-0.007, 0.018], [0.007, 0.018]].forEach(([x, z]) => {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 0.022, 6), shu); c.position.set(x, 0.017, z); g.add(c); });
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.016), new THREE.MeshBasicMaterial({ color: 0xffc46a })); door.position.set(0, 0.016, 0.0172); g.add(door);
-  // 大きな切妻屋根（反りの代わりに軒を深く）
-  const rs = new THREE.Shape(); rs.moveTo(-0.029, 0); rs.lineTo(0.029, 0); rs.lineTo(0, 0.012); rs.closePath(); // 切妻屋根の断面
-  const roofGeo = new THREE.ExtrudeGeometry(rs, { depth: 0.064, bevelEnabled: false }); roofGeo.translate(0, 0, -0.032); roofGeo.rotateY(Math.PI / 2);
-  const roof = new THREE.Mesh(roofGeo, roofM); roof.position.y = 0.028; g.add(roof);
-  roof.scale.z = 0.85;
-  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.003, 0.004), lam(0x1d2424)); ridge.position.y = 0.0405; g.add(ridge);
-  [-1, 1].forEach(s => [-1, 1].forEach(t => { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.0018, 0.012, 0.0018), lam(0x1d2424)); ch.position.set(s * 0.031, 0.044, t * 0.003); ch.rotation.x = t * 0.5; g.add(ch); })); // 千木
-  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.014, 0.008), new THREE.MeshBasicMaterial({ map: labelTex(C.DIORAMA.shrineName, 96, 56, '#1d1b22', '#ffd23a', '900 26px serif') }));
-  plaque.position.set(0, 0.03, 0.0245); g.add(plaque);
-  // しめ縄と紙垂
-  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.04, 6), lam(0xe8d9a8)); rope.rotation.z = Math.PI / 2; rope.position.set(0, 0.027, 0.0195); g.add(rope);
-  const paper = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  [-0.012, 0, 0.012].forEach(x => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.0025, 0.006), paper); sh.position.set(x, 0.0225, 0.0198); g.add(sh); });
-  // 鈴とさい銭箱
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffcf3a })); bell.position.set(0, 0.024, 0.021); g.add(bell);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.006, 0.006), wood); box.position.set(0, 0.009, 0.024); g.add(box);
-  // 石灯籠（左右）
-  [-0.028, 0.028].forEach(x => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.0028, 0.014, 6), stone); post.position.set(x, 0.007, 0.03); g.add(post);
-    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.004, 6), stone); hood.position.set(x, 0.0175, 0.03); g.add(hood);
-    const fire = glowSprite(0xffc46a, 0.014, 0.8); fire.position.set(x, 0.0145, 0.03); g.add(fire);
-  });
-  // おみくじ掛け（白いおみくじがたくさん結ばれている）
-  const rack = new THREE.Group(); rack.position.set(0.042, 0, 0.006);
-  [-0.009, 0.009].forEach(x => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0008, 0.0008, 0.018, 5), wood); p.position.set(x, 0.009, 0); rack.add(p); });
-  [0.012, 0.017].forEach(y => { const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.02, 5), wood); bar.rotation.z = Math.PI / 2; bar.position.y = y; rack.add(bar);
-    for (let i = 0; i < 6; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.0018, 0.0035, 0.0012), paper); k.position.set(-0.0075 + i * 0.003, y - 0.0012, 0); k.rotation.z = (Math.random() - 0.5) * 0.4; rack.add(k); } });
-  g.add(rack);
-  g.scale.setScalar(1.25); // 大きめに
+let _gateTex = null;
+function makeGate() {
+  const H = C.GATE.height;
+  _gateTex = _gateTex || new THREE.TextureLoader().load(C.SCENERY.dir + C.GATE.image, (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+  _gateTex.colorSpace = THREE.SRGBColorSpace;
+  const aspect = C.GATE.aspect || 1.27;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _gateTex, transparent: true, alphaTest: 0.05 }));
+  sp.center.set(0.5, 0); sp.scale.set(H * aspect, H, 1);
+  const halo = glowSprite(0xffa040, H * 2.4, 0.45); halo.position.y = H * 0.55;          // 後光
+  const N = 60, burst = makePoints(N, {}), burstV = new Float32Array(N * 3);            // あらわれたときの光の粒
+  for (let i = 0; i < N; i++) {
+    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).normalize().multiplyScalar(0.08 + Math.random() * 0.1);
+    burstV.set([v.x, v.y, v.z], i * 3); burst.geometry.attributes.color.setXYZ(i, 1, 0.8 + Math.random() * 0.2, 0.4); burst.geometry.attributes.size.setX(i, 0.004 + Math.random() * 0.006);
+  }
+  burst.geometry.attributes.size.needsUpdate = true; burst.position.y = H * 0.3;
+  const g = new THREE.Group(); g.add(halo, sp, burst);
+  g.userData = { sp, halo, burst, burstV, t: 0, H };
   return g;
 }
-
-/* 大きな鳥居（明神鳥居）。道路をまたいで立ち、トラックがくぐる */
-function makeTorii(W = 0.078, H = 0.1) {          // W＝柱と柱の間、H＝高さ（道路をまたげる立体の鳥居）
-  const g = new THREE.Group();
-  const paint = canvasTex(64, 256, (x, w, h) => {          // 朱塗りの木目
-    x.fillStyle = '#d9431f'; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,140,90' : '120,20,0'},${Math.random() * .12})`; x.fillRect(Math.random() * w, 0, 1 + Math.random() * 2, h); }
-  });
-  const shu = new THREE.MeshLambertMaterial({ map: paint, emissive: 0x3a0804 }), black = lam(0x161210), rope = lam(0xc9b27a), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-  const pr = W * 0.075;
-  [-1, 1].forEach(s => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.08, H, 14), shu); p.position.set(s * W / 2, H / 2, 0); g.add(p);
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(pr * 1.35, pr * 1.35, H * 0.12, 14), black); b.position.set(s * W / 2, H * 0.06, 0); g.add(b); // 根巻き
-  });
-  const nuki = new THREE.Mesh(new THREE.BoxGeometry(W * 1.42, pr * 1.1, pr * 1.1), shu); nuki.position.y = H * 0.74; g.add(nuki);           // 貫
-  const shimaki = new THREE.Mesh(new THREE.BoxGeometry(W * 1.5, pr * 1.3, pr * 1.7), shu); shimaki.position.y = H * 0.93; g.add(shimaki); // 島木
-  const kg = new THREE.BoxGeometry(W * 1.85, pr * 1.3, pr * 2.1, 24, 1, 1);                                                                  // 笠木：両端が反り上がる
-  const kp = kg.attributes.position; for (let i = 0; i < kp.count; i++) { const xx = kp.getX(i) / (W * 0.925); kp.setY(i, kp.getY(i) + Math.pow(Math.abs(xx), 3) * H * 0.06); }
-  kg.computeVertexNormals();
-  const kasagi = new THREE.Mesh(kg, black); kasagi.position.y = H * 0.93 + pr * 1.3; g.add(kasagi);
-  const gaku = new THREE.Mesh(new THREE.BoxGeometry(W * 0.16, H * 0.15, pr * 0.6), black); gaku.position.set(0, H * 0.835, pr * 0.5); g.add(gaku); // 額
-  const ropeGeo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-W / 2, H * 0.71, pr), new THREE.Vector3(0, H * 0.6, pr * 1.3), new THREE.Vector3(W / 2, H * 0.71, pr)), 16, pr * 0.32, 6);
-  g.add(new THREE.Mesh(ropeGeo, rope));                                                                                                       // しめ縄
-  [-0.3, -0.1, 0.1, 0.3].forEach(t => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.05, H * 0.12), white);                       // 紙垂
-    sh.position.set(t * W, H * 0.6 - H * 0.08 + Math.abs(t) * H * 0.05, pr * 1.3); g.add(sh); });
-  const glow = glowSprite(0xff6a3c, W * 1.6, 0.25); glow.position.y = H * 0.55; g.add(glow);
-  return g;
+function gateSunStart() { return gate.position.clone().add(new THREE.Vector3(0, C.GATE.height * 0.62, 0)); } // 神社のうしろ（鳥居の中）から
+function startGatePlacement(center) {
+  gateSpot = gateSpotFor(center);
+  if (gateMarker) scene.remove(gateMarker);
+  gateMarker = makeGateMarker(); gateMarker.position.copy(gateSpot); scene.add(gateMarker);
+  state.mode = 'placeGate';
+  setGuide('⛩️ グラスの前をタップしてね！', '神社があらわれるよ');
 }
-
-function buildDiorama(center) {
-  const DI = C.DIORAMA, H = 0.001;
-  const g = new THREE.Group(); g.position.copy(center); g.scale.setScalar(0.001);
-  const toCam = Math.atan2(-center.z, -center.x);               // グラスから見た「お客さん側」の角度
-  // 地面の台はなし：道路と建物が、本物のテーブルの上に直接立つ
-  // ローカル座標：x＝画面の右方向、f＝お客さん（カメラ）に向かう方向
-  const F = new THREE.Vector3(Math.cos(toCam), 0, Math.sin(toCam)), Rv = new THREE.Vector3(Math.sin(toCam), 0, -Math.cos(toCam));
-  const lp = (x, f, y = H) => Rv.clone().multiplyScalar(x).addScaledVector(F, f).setY(y);
-  // 参道：陸上トラック形（手前と奥がまっすぐ、左右が半円）の石畳
-  const Rr = DI.roadRadius, Ls = DI.roadStraight, rw = 0.04;
-  const L = 4 * Ls + 2 * Math.PI * Rr;                               // 一周の長さ
-  const path = (d, off = 0) => {                                     // 道のり d の位置 [x, f] と外向きの向き [nx, nf]
-    d = ((d % L) + L) % L; const r = Rr + off, s1 = 2 * Ls, s2 = s1 + Math.PI * Rr, s3 = s2 + 2 * Ls;
-    if (d < s1) return [-Ls + d, r, 0, 1];                                            // 手前の直線（左→右）
-    if (d < s2) { const t = (d - s1) / Rr; return [Ls + r * Math.sin(t), r * Math.cos(t), Math.sin(t), Math.cos(t)]; } // 右のカーブ
-    if (d < s3) return [Ls - (d - s2), -r, 0, -1];                                    // 奥の直線（右→左）
-    const t = (d - s3) / Rr; return [-Ls - r * Math.sin(t), -r * Math.cos(t), -Math.sin(t), -Math.cos(t)]; // 左のカーブ
-  };
-  const ribbon = (off, width, color, y) => {                         // 道のりに沿った帯（道路・白線）
-    const n = 160, pos = [], idx = [];
-    for (let i = 0; i <= n; i++) { const [x, f, nx, nf] = path(L * i / n, off);
-      const o = lp(x + nx * width / 2, f + nf * width / 2, y), q = lp(x - nx * width / 2, f - nf * width / 2, y); pos.push(o.x, o.y, o.z, q.x, q.y, q.z);
-      if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, color.isMaterial ? color : new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); g.add(m); return m;
-  };
-  const stone = canvasTex(256, 64, (x, w, h) => {                   // 石畳（車が走る道路ではなく、歩く参道）
-    x.fillStyle = '#8f8678'; x.fillRect(0, 0, w, h);
-    for (let row = 0; row < 2; row++) for (let i = -1; i < 9; i++) {
-      const sx = i * 32 + (row ? 16 : 0), c = 170 + Math.random() * 40 | 0;
-      x.fillStyle = `rgb(${c},${c - 8},${c - 20})`; x.beginPath(); x.roundRect(sx + 2, row * 32 + 2, 28, 28, 5); x.fill();
-    }
-  });
-  stone.wrapS = THREE.RepeatWrapping; stone.repeat.set(Math.round(L / 0.03), 1);
-  const pathMesh = ribbon(0, rw, new THREE.MeshLambertMaterial({ map: stone, side: THREE.DoubleSide }), H + 0.0008);
-  { const uv = []; for (let i = 0; i <= 160; i++) uv.push(i / 160, 0, i / 160, 1); pathMesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }
-  [-rw / 2, rw / 2].forEach(o => ribbon(o, 0.0022, 0x6a6052, H + 0.0012));  // 縁石
-
-  // 配置
-  //   手前の直線：道路をまたぐ大鳥居
-  //   左のカーブ：小さな鳥居が3つ並ぶ参道（トラックがくぐる）
-  //   右のカーブの外：太陽神社（トラックはここでおみくじを届ける）
-  //   奥の直線（グラスのうしろ）は空ける（建物が本物のグラスにかぶらないように）
-  const pops = [];
-  const A = DI.assets || {};
-  const faceFront = (obj) => { obj.rotation.y = Math.atan2(F.x, F.z); };    // 正面をお客さん側へ
-  const place = (obj, x, f, w, d) => { obj.position.copy(lp(x, f)); faceFront(obj); g.add(obj); pops.push(obj);
-    g.add(makeShadow(obj.position, obj.rotation.y, w, d)); return obj; };   // テーブルに落ちる影で「立っている」感じを出す
-  const addTorii = (d, h, tilt) => {                                 // 道のり d の位置で、道路をまたぐ鳥居
-    const [x, f, nx, nf] = path(d); const nw = Rv.clone().multiplyScalar(nx).addScaledVector(F, nf);
-    const torii = makeTorii((rw + 0.03) / Math.cos(tilt), h);
-    torii.position.copy(lp(x, f)); torii.rotation.y = Math.atan2(-nw.z, nw.x) + tilt;
-    g.add(torii); pops.push(torii);
-    g.add(makeShadow(torii.position, torii.rotation.y + Math.PI / 2, 0.02, rw + 0.06));
-  };
-  const s3 = 4 * Ls + Math.PI * Rr;                                  // 左のカーブの始まり（道のり）
-  addTorii(Ls, DI.toriiHeight || 0.11, 0.8);                         // 手前の大鳥居（斜めに置いて、正面から見ても形がわかるように）
-  [0.25, 0.5, 0.75].forEach(k => addTorii(s3 + Math.PI * Rr * k, (DI.toriiHeight || 0.11) * 0.62, 0)); // 左の参道
-  const sw = (A.shrine && A.shrine.file ? A.shrine.height * 1.05 : 0.075) * 0.9;
-  const shrine = place(assetOr(A.shrine, makeShrine), Ls + Rr + rw / 2 + sw * 0.42, 0.0, sw, sw * 0.7);
-  // トラックが止まる場所（道のり）：神社にいちばん近い道路の位置
-  let aS = 0, bd = 1e9;
-  for (let i = 0; i < 400; i++) { const d = L * i / 400, [x, f] = path(d); const dd = lp(x, f).distanceTo(shrine.position); if (dd < bd) { bd = dd; aS = d; } }
-  const talk = makeTalk('');
-  talk.position.copy(shrine.position).add(new THREE.Vector3(0, (A.shrine && A.shrine.file ? A.shrine.height : 0.06) + 0.02, 0));
-  g.add(talk);
-  scene.add(g);
-  pops.forEach((o, i) => { o.userData.base = o.scale.x; o.userData.delay = 0.25 + i * 0.08; o.scale.setScalar(0.001); });
-  return { g, H, aS, shrine, talk, pops, t: 0,
-    L };
+function spawnGate() {
+  if (state.mode !== 'placeGate') return;
+  if (gateMarker) { scene.remove(gateMarker); gateMarker = null; }
+  $('#tapLabel').classList.add('hidden');
+  gate = makeGate(); gate.position.copy(gateSpot); gate.scale.setScalar(0.001); scene.add(gate);
+  state.mode = 'delivering';
+  if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+  setGuide(`⛩️ ${C.GATE.name}があらわれた！`, '鳥居のむこうに注目…');
+  setTimeout(() => { if (state.mode === 'delivering') startSunrise(gateSunStart()); }, 1500);
 }
-
-function sayTalk(sp, text, sec = 1.8, bg = '#ffffff', fg = '#1d1b22') {
-  const old = sp.material.map; sp.material.map = makeTalk(text, bg, fg).material.map; sp.material.needsUpdate = true; old && old.dispose();
-  sp.userData.t = sec;
-}
-
-function updateDiorama(dt) {
-  const d = diorama; if (!d) return;
-  d.t += dt;
-  d.g.scale.setScalar(Math.max(0.001, easeOutBack(Math.min(1, d.t / 0.8))));  // ジオラマがぽんっと広がる
-  d.pops.forEach(o => { const k = THREE.MathUtils.clamp((d.t - o.userData.delay) / 0.4, 0, 1); o.scale.setScalar(Math.max(0.001, easeOutBack(k) * o.userData.base)); });
-  d.talk.userData.t = (d.talk.userData.t || 0) - dt; d.talk.material.opacity = THREE.MathUtils.clamp(d.talk.userData.t * 3, 0, 1);
-}
-
-// 鳥居と神社が立ち上がる → 空を走るトラックから、神社におみくじが届く → 太陽がのぼる
-function startDioramaDelivery(center) {
-  if (!diorama) diorama = buildDiorama(center);
-  const D = diorama, DI = C.DIORAMA;
-  const rise = (delay) => setTimeout(() => { if (state.mode === 'delivering') startSunrise(glassPos.clone()); }, delay);
-  if (D.started) { setGuide('☀️ グラスのむこうに注目…'); rise(900); return; } // 「もう一度見る」：太陽だけもう一度
-  D.started = true;
-  setGuide('⛩️ テーブルに、鳥居と神社があらわれた！', '空を走るトラックが、おみくじを運んでくるよ');
-  setTimeout(() => {
-    if (state.mode !== 'delivering') return;
-    sayTalk(D.talk, DI.arriveText, 2.6, '#c8321e', '#ffffff');
-    if (navigator.vibrate) navigator.vibrate(30);
-    setGuide(`🚚 ${DI.shrineName}に、空からおみくじが届いた！`, 'つぎは、グラスのむこうに注目…');
-    rise(1300);
-  }, 2600);
+function updateGate(dt, time) {
+  if (gateMarker) {
+    const u = gateMarker.userData; u.t += dt;
+    const p = 1 + Math.sin(u.t * 4) * 0.15; u.ring.scale.set(p, 1, p); u.glow.material.opacity = 0.35 + Math.sin(u.t * 4) * 0.15;
+  }
+  if (!gate) return;
+  const u = gate.userData; u.t += dt;
+  gate.scale.setScalar(Math.max(0.001, easeOutBack(Math.min(1, u.t / 0.7))));               // ぽんっとあらわれる
+  u.halo.material.opacity = 0.35 + Math.sin(time * 2) * 0.08;
+  const bt = Math.min(u.t, 1.6), sp = u.burst.geometry.attributes.position;
+  for (let i = 0; i < sp.count; i++) sp.setXYZ(i, u.burstV[i * 3] * bt * 1.4, u.burstV[i * 3 + 1] * bt * 1.4 - 0.05 * bt * bt, u.burstV[i * 3 + 2] * bt * 1.4);
+  sp.needsUpdate = true; u.burst.material.opacity = Math.max(0, 1 - u.t / 1.6); u.burst.visible = u.t < 1.6;
 }
 
 function launchParcel(from) {
@@ -1416,7 +1282,7 @@ function updateParcel(dt, time) {
       const sc = 1 + e * 0.35;
       // ひらく：ふわっと近づいたあと、紙がほどけるように横に広がって光る
       const o = THREE.MathUtils.clamp((tt - 0.9) / 0.5, 0, 1);
-      u.card.scale.set(sc * (1 + o * 0.6), sc * (1 - o * 0.85), 1);
+      u.card.scale.set(sc * (1 + o * 0.35), sc * (1 + o * 0.35), 1);         // まんなかで、ふわっと大きくなって光る
       u.card.rotation.z += Math.sin(tt * 9) * 0.004 * (1 - o);
       u.card.material.uniforms.uGlow.value = o * 0.9;
       u.card.material.uniforms.uOpacity.value = 1 - Math.max(0, (o - 0.6) / 0.4);
@@ -1700,14 +1566,16 @@ function updateFireworks(dt) {
 function updateLabels() {
   const label = $('#tapLabel'), hint = $('#dirHint');
   let target = null, name = '';
-  if (parcel && (state.mode === 'waitTap' || state.mode === 'delivering')) { target = parcel.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, parcel.userData.S * parcel.scale.y * 1.1, 0)); name = '太陽'; }
+  if (state.mode === 'placeGate' && gateMarker) { target = gateMarker.position.clone().add(new THREE.Vector3(0, C.GATE.height * 0.5, 0)); name = 'タップするところ'; }
+  else if (parcel && (state.mode === 'waitTap' || state.mode === 'delivering')) { target = parcel.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, parcel.userData.S * parcel.scale.y * 1.1, 0)); name = '太陽'; }
   if (!target) { label.classList.add('hidden'); hint.classList.add('hidden'); return; }
   const local = target.clone().applyMatrix4(camera.matrixWorldInverse);
   const p = target.clone().project(camera);
   const onScreen = local.z < 0 && Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92;
   if (onScreen) {
     hint.classList.add('hidden');
-    if (state.mode === 'waitTap') {
+    if (state.mode === 'waitTap' || state.mode === 'placeGate') {
+      label.textContent = state.mode === 'placeGate' ? 'ここをタップ！' : 'タップしておみくじを開く！';
       label.style.left = ((p.x + 1) / 2 * innerWidth) + 'px';
       label.style.top = ((1 - p.y) / 2 * innerHeight) + 'px';
       label.classList.remove('hidden');
@@ -1766,10 +1634,11 @@ function setupPointer() {
   });
   el.addEventListener('pointerup', (e) => { down = false; if (!moved) onTap(e.clientX, e.clientY); });
   el.addEventListener('pointercancel', () => { down = false; });
-  $('#tapLabel').addEventListener('click', () => openParcel());
+  $('#tapLabel').addEventListener('click', () => { if (state.mode === 'placeGate') spawnGate(); else openParcel(); });
 }
 
 function onTap(x, y) {
+  if (state.mode === 'placeGate') { spawnGate(); return; }        // グラスの前（どこをタップしてもOK）
   if (state.mode !== 'waitTap' || !parcel) return;
   const p = parcel.getWorldPosition(new THREE.Vector3()).project(camera);
   const px = (p.x + 1) / 2 * innerWidth, py = (1 - p.y) / 2 * innerHeight;
@@ -1807,7 +1676,7 @@ function loop(now) {
   updateSkyTrucks(dt, time);
   updateParcel(dt, time);
   updateSunrise(dt);
-  updateDiorama(dt);
+  updateGate(dt, time);
   updateFireworks(dt);
   updateLabels();
   renderer.render(scene, camera);
@@ -1826,6 +1695,7 @@ function showResult() {
   const slip = $('#slip'); const clone = slip.cloneNode(true); slip.replaceWith(clone);
   $('#rSeason').innerHTML = `${d.getMonth() + 1}月${d.getDate()}日（${S.jp}）<br>${C.SHOP.name}`;
   $('#rRank').textContent = f.rank;
+  $('#rRankBlur').textContent = f.rank;                            // 封の下に、うっすら運勢が透けて見える
   $('#rMsg').textContent = f.message;
   $('#rDishName').textContent = f.dish.name;
   $('#rDishDesc').textContent = f.dish.desc;
@@ -1849,11 +1719,12 @@ function showResult() {
     b.onclick = () => {
       const ta = $('#q4'); const cur = ta.value.trim();
       if (cur.includes(t)) return;
-      ta.value = (cur ? cur + ' ' : '') + t; b.classList.add('on'); $('#commentErr').textContent = '';
+      ta.value = (cur ? cur + ' ' : '') + t; b.classList.add('on'); $('#commentErr').textContent = ''; updateReady();
     };
     box.appendChild(b);
   });
   $('#q4').maxLength = C.SURVEY.commentMaxLength;
+  $('#q4').addEventListener('input', updateReady);
 })();
 $('#commentBtn').onclick = () => {
   const c = $('#q4').value.trim().slice(0, C.SURVEY.commentMaxLength);
@@ -1862,6 +1733,10 @@ $('#commentBtn').onclick = () => {
   sendAnswers();          // ここでアンケートをまとめて送信
   revealFortune(true);
 };
+function updateReady() {                                           // ひと言が入ると、封とボタンが光って「あと一歩！」
+  const ok = !!$('#q4').value.trim();
+  $('#commentBtn').classList.toggle('ready', ok); $('#slip').classList.toggle('ready', ok);
+}
 function revealFortune(celebrate) {
   state.revealed = true;
   $('#commentCard').classList.add('hidden');
@@ -1870,6 +1745,7 @@ function revealFortune(celebrate) {
   if (celebrate) {
     $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
     if (renderer) launchFireworks(state.fortune.fireworks || 3);
+    celebrateFall();                                                // おみくじとメニュー札がひらひら降ってくる
   }
 }
 
@@ -1895,16 +1771,26 @@ function phPrepare() {
     try { await document.fonts.load('60px "Yuji Syuku"'); } catch (e) {}
     const [gate, slip, bg, sun, ...fuda] = await Promise.all([loadImg(C.SCENERY.dir + P.gate), loadImg(C.SCENERY.dir + P.slip), loadImg(C.SHOP.photos[0]),
       loadImg(C.SCENERY.dir + C.SUN.image), ...P.fuda.map(f => loadImg(C.SCENERY.dir + f))]);
-    PH.imgs = { gate, slip, bg, sun, fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
+    PH.imgs = { gate, slip: slip || makeSlipFallback(), bg, sun, fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
+    if (!PH.imgs.fuda.length) console.warn('メニュー札の画像が見つかりません（image フォルダに fuda_01.webp などがあるか確認してください）');
   })();
   return PH.ready;
 }
 
+function makeSlipFallback() {          // おみくじの画像が読めないときの代わり（図形で描く）
+  const c = document.createElement('canvas'); c.width = 120; c.height = 190; const x = c.getContext('2d');
+  x.fillStyle = '#fffaf1'; x.fillRect(0, 0, 120, 190); x.strokeStyle = '#3a1a10'; x.lineWidth = 4; x.strokeRect(2, 2, 116, 186);
+  x.strokeStyle = '#e8650f'; x.lineWidth = 3; x.strokeRect(14, 14, 92, 40);
+  x.fillStyle = '#e8650f'; x.font = '900 28px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('大吉', 60, 35);
+  x.strokeStyle = '#c8c0b8'; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(25 + i * 14, 70); x.lineTo(25 + i * 14, 175); x.stroke(); }
+  return c;
+}
+
 // 落ちてくるもの（おみくじ・メニュー札）
 function phSpawn(item, W, H, first) {
-  const isSlip = Math.random() < 0.35 || !PH.imgs.fuda.length;
+  const isSlip = Math.random() < 0.4 || !PH.imgs.fuda.length;
   const img = isSlip ? PH.imgs.slip : PH.imgs.fuda[Math.floor(Math.random() * PH.imgs.fuda.length)];
-  const w = W * (isSlip ? 0.1 + Math.random() * 0.05 : 0.075 + Math.random() * 0.03);
+  const w = W * (isSlip ? 0.11 + Math.random() * 0.05 : 0.08 + Math.random() * 0.03);
   return Object.assign(item || {}, {
     img, w, h: img ? w * img.height / img.width : w * 2,
     x: Math.random() * W, y: first ? Math.random() * H * 1.1 - H * 0.2 : -W * 0.3,
@@ -1956,17 +1842,7 @@ function phDraw(dt) {
   }
   // ひらひら落ちてくる、おみくじとメニュー札
   if (PH.items.length === 0) for (let i = 0; i < P.fall; i++) PH.items.push(phSpawn(null, W, H, true));
-  PH.items.forEach(it => {
-    it.y += it.vy * dt; it.rot += it.rs * dt; it.flip += it.fs * dt;
-    const xx = it.x + Math.sin(PH.t * it.sf + it.ph) * it.sway;
-    if (it.y - it.h > H) phSpawn(it, W, H, false);
-    if (!it.img) return;
-    const fl = Math.cos(it.flip);
-    x.save(); x.translate(xx, it.y); x.rotate(it.rot); x.scale(Math.max(0.08, Math.abs(fl)), 1);
-    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = W * 0.01; x.shadowOffsetY = W * 0.006;
-    x.globalAlpha = fl < 0 ? 0.85 : 1;                             // 裏がえると少し暗く
-    x.drawImage(it.img, -it.w / 2, -it.h / 2, it.w, it.h); x.restore();
-  });
+  drawFalling(x, W, H, PH.items, dt, PH.t, true);
   // フレーム：上に「串や太陽みくじ」と運勢、下に日付と店名
   g = x.createLinearGradient(0, 0, 0, H * 0.16); g.addColorStop(0, 'rgba(18,13,10,.65)'); g.addColorStop(1, 'rgba(18,13,10,0)');
   x.fillStyle = g; x.fillRect(0, 0, W, H * 0.16);
@@ -1981,8 +1857,8 @@ function phDraw(dt) {
     const cx = W - u * 13, cy = H * 0.065, r = u * 9;
     x.save(); x.translate(cx, cy); x.rotate(0.22); x.shadowBlur = 0;
     x.fillStyle = 'rgba(255,250,241,.92)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
-    x.strokeStyle = '#c8321e'; x.lineWidth = u * 0.9; x.beginPath(); x.arc(0, 0, r - u * 0.8, 0, 7); x.stroke();
-    x.fillStyle = '#c8321e'; x.textAlign = 'center'; x.font = `${u * (rank.length > 1 ? 6.2 : 8)}px "Yuji Syuku", serif`; x.fillText(rank, 0, u * 0.4);
+    x.strokeStyle = '#e8650f'; x.lineWidth = u * 0.9; x.beginPath(); x.arc(0, 0, r - u * 0.8, 0, 7); x.stroke();
+    x.fillStyle = '#e8650f'; x.textAlign = 'center'; x.font = `${u * (rank.length > 1 ? 6.2 : 8)}px "Yuji Syuku", serif`; x.fillText(rank, 0, u * 0.4);
     x.restore();
   }
   const d = new Date();
@@ -1990,6 +1866,36 @@ function phDraw(dt) {
   x.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}  ${C.SHOP.name}`, W / 2, H * 0.955);
   x.shadowBlur = 0;
 }
+function drawFalling(x, W, H, items, dt, t, respawn) {
+  items.forEach(it => {
+    it.y += it.vy * dt; it.rot += it.rs * dt; it.flip += it.fs * dt;
+    const xx = it.x + Math.sin(t * it.sf + it.ph) * it.sway;
+    if (it.y - it.h > H && respawn) phSpawn(it, W, H, false);
+    if (!it.img || it.y - it.h > H) return;
+    const fl = Math.cos(it.flip);
+    x.save(); x.translate(xx, it.y); x.rotate(it.rot); x.scale(Math.max(0.08, Math.abs(fl)), 1);
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = W * 0.01; x.shadowOffsetY = W * 0.006;
+    x.globalAlpha = fl < 0 ? 0.85 : 1;                             // 裏がえると少し暗く
+    x.drawImage(it.img, -it.w / 2, -it.h / 2, it.w, it.h); x.restore();
+  });
+}
+// 運勢がひらいたときも、結果の画面におみくじとメニュー札がひらひら降ってくる
+async function celebrateFall() {
+  await phPrepare();
+  const cv = $('#fallCanvas'), r = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r);
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const items = []; for (let i = 0; i < 26; i++) { const it = phSpawn(null, W, H, false); it.y = -it.h - Math.random() * H * 0.8; it.vy *= 2.2; items.push(it); }
+  let last = 0, t = 0;
+  cv.classList.remove('hidden');
+  (function frame(now) {
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; t += dt;
+    x.clearRect(0, 0, W, H);
+    drawFalling(x, W, H, items, dt, t, false);
+    if (items.some(it => it.y - it.h <= H) && t < 12) requestAnimationFrame(frame); else cv.classList.add('hidden');
+  })(performance.now());
+}
+
 function phLoop(now) {
   if (!PH.open) return;
   PH.raf = requestAnimationFrame(phLoop);
