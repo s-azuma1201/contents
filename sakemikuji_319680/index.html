@@ -1,1 +1,2058 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120d0a">
+<title>串や太陽みくじ</title>
+
+<!--
+==========================================================================
+  串や太陽みくじ（テーブルQR → カメラでグラスを映すと、テーブルの上に太陽がのぼり、タップでおみくじが開く）
+  ベース：sakemikuji（速達おみくじ便）をお店用にアレンジ
+==========================================================================
+  ■ コンセプト
+    お店の丸窓（オレンジに光る円）を「太陽」に見立てたおみくじ。
+    カメラに映る「いつものテーブル」に、鳥居をくぐる道とトラックが現れ、
+    神社の前にトラックが着くと、グラスのむこうから太陽がのぼる。太陽をタップするとおみくじが開く。
+
+  ■ 置き場所（このフォルダの中身をまるごと置けば動きます）
+    index.html / omikuji_pop.mp4 / omikuji_pop.webm / image/
+      image/shop_*.webp   … 店内写真（トップの背景）
+      image/sun_maru.webp … 店内の丸窓を切り抜いた「太陽」
+      image/taiyo_gate.webp … 鳥居＋神社（トップと記念写真のまんなか）
+      image/omikuji_slip.webp … 記念写真で落ちてくるおみくじ
+      image/truck.webp / shrine_photo.webp … イラスト（トラック・カメラ画面の神社）
+    ※カメラは HTTPS でないと使えません（GitHub Pages ならOK）。
+    ※テーブルごとにQRを分けるなら URL に ?table=12 を付けると、回答に入ります。
+
+  ■ 編集する場所（このすぐ下の APP_CONFIG だけ触ればOK）
+    SHOP            … 店名・ひと言・ロゴ画像・トップの写真
+    SURVEY          … ひと言アンケートの候補
+    SURVEY_SENDER   … 回答の送信先（Googleフォーム／スプレッドシート(GAS)／API）
+    FORTUNES        … 運勢・確率(weight)・メッセージ・おすすめの串
+    SUN             … のぼる太陽（画像・大きさ）
+    DIORAMA         … テーブルの上の道・鳥居・神社・トラック
+    DETECTION       … グラス検出（AI）の設定
+    PERFORMANCE     … 画質・負荷の設定（古いスマホで重いときはここ）
+==========================================================================
+-->
+<script>
+window.APP_CONFIG = {
+
+  /* ---------- 店舗情報 ---------- */
+  SHOP: {
+    name: "串や 太陽",                                  // ← 店名
+    sub: "知立駅 徒歩4分｜備長炭の串焼きと鶏料理",        // ← 店名の下のひと言
+    // トップの背景に、ゆっくり切り替わりながら流れる店内写真
+    photos: ["image/shop_maru.webp", "image/shop_counter.webp", "image/shop_sofa.webp"]
+  },
+
+  /* ---------- アンケート ----------
+     おみくじを開けたあと、運勢を見る前に「ひと言」だけを聞いて送信します。 */
+  SURVEY: {
+    commentMaxLength: 200,                                                             // ひと言の最大文字数
+    quickComments: ["焼き鳥が最高！", "炭火の香りがいい！", "日本酒が合う！", "お店の雰囲気が好き", "また来ます！"],
+    commentRequired: true   // true=ひと言を入れないと結果が見られない ／ false=空のままでも結果へ進める
+  },
+
+  /* ---------- 回答の送信先 ----------
+     type を切り替えるだけで送信先が変わります。
+       "none"       … 送信しない（開発・テスト用。ブラウザのコンソールに出力）
+       "googleForm" … Googleフォームへ送信
+       "gas"        … Google Apps Script 経由でスプレッドシートへ送信
+       "api"        … 自前のAPIへ JSON をPOST
+     ※個人情報（名前・メール等）は一切集めません。
+  */
+  SURVEY_SENDER: {
+    type: "none",
+
+    // Googleフォーム：フォームの「事前入力したURLを取得」で entry.xxxx の番号を調べて書き換え
+    googleForm: {
+      actionUrl: "https://docs.google.com/forms/d/e/XXXXXXXXXXXX/formResponse",
+      entries: {
+        comment: "entry.4444444444", // ひと言（おみくじを開けたあとに入力）
+        fortune: "entry.7777777777", // 出た運勢（不要なら空文字 ""）
+        table:   "entry.5555555555"  // テーブル番号（不要なら空文字 ""）
+      }
+    },
+
+    // スプレッドシート（GAS）：下のサンプルをApps Scriptに貼り「ウェブアプリ」として公開→URLを貼る
+    //   function doPost(e) {
+    //     const d = JSON.parse(e.postData.contents);
+    //     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    //     sh.appendRow([new Date(), d.table, d.fortune, d.comment]);
+    //     return ContentService.createTextOutput("ok");
+    //   }
+    gas: { url: "https://script.google.com/macros/s/XXXXXXXXXXXX/exec" },
+
+    // 自前API：JSON を POST します
+    api: { url: "https://example.com/api/survey", headers: {} }
+  },
+
+  /* ---------- 運勢・メッセージ・おすすめの串 ----------
+     weight     … 出やすさ（数字の比率。合計が100でなくてもOK）
+     fireworks  … 開けたときに上がる花火の数
+     dish.image … 料理画像のURL（空なら emoji を表示）
+     ※料理名・説明はお店のメニューに合わせて書き換えてください
+  */
+  FORTUNES: [
+    { rank: "大吉", weight: 10, fireworks: 6,
+      message: "太陽のように輝く一日！今日は何をしてもうまくいく。",
+      dish: { name: "ぼんじり", desc: "脂がのってプリッとした食感。備長炭の香ばしさといっしょにどうぞ。", image: "", emoji: "🍢" } },
+    { rank: "中吉", weight: 20, fireworks: 4,
+      message: "炭火のように、じんわりあたたかい幸せが続きそう。",
+      dish: { name: "つくね", desc: "ふっくら焼き上げた定番の一本。まずはこれで乾杯！", image: "", emoji: "🍡" } },
+    { rank: "小吉", weight: 25, fireworks: 3,
+      message: "小さな幸せを見つけられる日。ゆっくり一本ずつ味わって。",
+      dish: { name: "せせり", desc: "よく動く首の肉で、ぎゅっと詰まった旨み。歯ごたえも楽しい。", image: "", emoji: "🍢" } },
+    { rank: "吉", weight: 30, fireworks: 3,
+      message: "のんびりが吉。おかわりの一杯で運気アップ。",
+      dish: { name: "もも", desc: "皮目は香ばしく、中はジューシー。焼き鳥の王道です。", image: "", emoji: "🍗" } },
+    { rank: "末吉", weight: 15, fireworks: 2,
+      message: "これから運気がのぼっていく！朝日のように、ここからが本番。",
+      dish: { name: "日本酒", desc: "全国から取り寄せた日本酒を常時10種ほど。串に合う一杯をスタッフに聞いてみてね。", image: "", emoji: "🍶" } }
+  ],
+  DISH_NOTE: "※仕入れによりご用意できない日もあります",
+
+  /* ---------- 季節（運勢の紙に入る季節の名前と、舞う火の粉の色味） ---------- */
+  SEASONS: {
+    haru:  { jp: "春", en: "SPRING", particle: "ember", tint: "#ffb37a", tintOpacity: 0.10, sky: ["#2a1a14", "#f08a3a"], msg: "" },
+    natsu: { jp: "夏", en: "SUMMER", particle: "ember", tint: "#ffb37a", tintOpacity: 0.10, sky: ["#2a1a14", "#f08a3a"], msg: "" },
+    aki:   { jp: "秋", en: "AUTUMN", particle: "ember", tint: "#ffb37a", tintOpacity: 0.10, sky: ["#2a1a14", "#f08a3a"], msg: "" },
+    fuyu:  { jp: "冬", en: "WINTER", particle: "ember", tint: "#ffb37a", tintOpacity: 0.10, sky: ["#2a1a14", "#f08a3a"], msg: "" }
+  },
+
+  /* ---------- カメラ画面の空気感 ---------- */
+  SCENERY: {
+    dir: "image/",          // 画像を置くフォルダ（index.html と同じ場所の image フォルダ）
+    particles: 120          // 店内に舞いあがる火の粉の数（減らすと軽くなる。0で無し）
+  },
+
+  /* ---------- のぼる太陽（おみくじの出し方） ----------
+     グラスのむこうから太陽がのぼり、目の前まで来たらタップで開く */
+  SUN: {
+    image: "sun_maru.webp",   // トップの太陽の画像（お店の丸窓を切り抜いたもの）。カメラ画面の太陽は3Dの「太陽の泡」
+    radius: 0.07,             // 太陽の半径(m)
+    rays: true                // まわりの光の筋
+  },
+  REVEAL: {
+    video: "omikuji_pop.mp4",      // 太陽の中に入るおみくじの動画（白い背景は自動で透明にします）
+    videoWebm: "omikuji_pop.webm", // MP4 が再生できないブラウザ用（無ければ "" でOK）
+    open: "tap"
+  },
+
+  /* ---------- 記念写真 ----------
+     結果の画面の「記念写真を撮る」から。鳥居と神社がまんなかに出て、おみくじとメニュー札がひらひら落ちてきます */
+  PHOTO: {
+    sunY: 0.29, sunR: 0.15,      // 上の太陽（位置：0=上〜1=下／半径：画面の横幅に対する割合）
+    gate: "taiyo_gate.webp",     // 太陽の下の鳥居＋神社（太陽にはかぶらない）
+    gateWidth: 0.7,              // 画面の横幅に対する大きさ（0〜1）
+    slip: "omikuji_slip.webp",   // 落ちてくるおみくじ
+    // 落ちてくるメニュー札（お店の札の写真）：ぼんじり・つくね・かわ・せせり・レバー・もも・砂肝・なんこつ・心臓・ささみわさび・山賊焼
+    fuda: ["fuda/fuda_01.webp", "fuda/fuda_02.webp", "fuda/fuda_03.webp", "fuda/fuda_04.webp", "fuda/fuda_05.webp", "fuda/fuda_06.webp",
+           "fuda/fuda_07.webp", "fuda/fuda_08.webp", "fuda/fuda_09.webp", "fuda/fuda_10.webp", "fuda/fuda_11.webp"],
+    fall: 22                     // 落ちてくる数
+  },
+
+  /* ---------- 卓上ジオラマ ----------
+     グラスが見つかると、テーブルの上にグラスを囲む石畳の参道が現れ、大きな鳥居と神社が立ち上がります。
+     空を走るトラックから神社におみくじが届くと、太陽がのぼります。 */
+  DIORAMA: {
+    enabled: true,
+    roadRadius: 0.085,     // 参道のカーブの半径(m)。参道は「横に長い楕円（陸上トラック形）」でグラスを囲みます
+    roadStraight: 0.08,    // 参道のまっすぐな部分の半分の長さ(m)
+    shrineName: "太陽神社", // 神社の名前（拝殿の扁額）
+    toriiHeight: 0.11,     // 道路をまたぐ大鳥居の高さ(m)
+    // イラスト画像（背景透明の PNG / WebP）。空 "" にすると図形の神社になります
+    assets: { shrine: { file: "shrine_photo.webp", height: 0.09 } },
+    arriveText: "おみくじ お届け！"
+  },
+
+  /* ---------- トラック（空を走る） ---------- */
+  DELIVERY: {
+    truckImage: "image/truck.webp" // 横向きのトラック画像（運転席が左向きの絵）
+  },
+  SKY_TRUCKS: {
+    count: 4,          // カメラ画面で、まわりの空を飛ぶトラックの台数（0で無し）
+    length: 0.8,       // カメラ画面のトラックの大きさ(m)
+    // トップ画面の空を横切るトラック：y=上からの位置(%)、w=幅(px)、sec=横切る秒数、delay=開始のずれ(秒)、dir=1 は右へ／-1 は左へ
+    top: [
+      { y: 12, w: 78, sec: 14, delay: -3,  dir: 1 },
+      { y: 33, w: 58, sec: 18, delay: -11, dir: -1 },
+      { y: 22, w: 44, sec: 23, delay: -17, dir: 1 }
+    ]
+  },
+
+  /* ---------- グラス検出（MediaPipe Object Detector） ---------- */
+  DETECTION: {
+    enabled: true,                              // false にするとAI検出を使わず「太陽を呼ぶ」ボタンで進行
+    labels: ["cup", "wine glass", "bottle"],    // ドリンクとみなす物体（COCOのラベル名）
+    scoreThreshold: 0.35,                       // 検出の確信度（上げると誤検出が減るが反応しにくくなる）
+    requiredHits: 2,                            // 何回連続で見つけたら「ドリンク」と判定するか
+    intervalMs: 250,                            // 検出の間隔(ms)。大きくすると軽くなる
+    rescueAfterMs: 5000,                        // この時間見つからなければ「太陽を呼ぶ」ボタンを出す
+    glassHeightM: 0.15,                         // グラスの実際の高さ(m)。距離とテーブルの高さの推定に使う
+    bundleUrl: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+    wasmUrl:   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+    modelUrl:  "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite"
+  },
+
+  /* ---------- 性能 ---------- */
+  PERFORMANCE: {
+    maxPixelRatio: 1.5,     // 描画解像度の上限（1にするとかなり軽くなる）
+    antialias: false,       // ギザギザ軽減（重くなるので古い端末では false 推奨）
+    maxFps: 60              // フレームレート上限（30にすると電池・発熱が抑えられる）
+  },
+
+  THREE_URL: "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Dela+Gothic+One&family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================
+   色（串や太陽の世界観：炭の黒・木のあたたかさ・丸窓の夕陽オレンジ・朱）
+   ========================================================== */
+:root{
+  --night:#120d0a; --night2:#1e1612;
+  --gold:#ffb347; --gold2:#ffd9a0; --amber:#e8650f;
+  --sun:#ff8a1f; --sun2:#ffc56b; --wood:#d9a066;
+  --foam:#fff6ea; --fresh:#ffd27a; --red:#c8321e;
+  --ink:#2a1a12; --paper:#fffaf1; --line:#e8c9a8;
+  --dela:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
+  --brush:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:#fff;
+  font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:500;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hidden{display:none!important}
+
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+
+/* ---- 舞いあがる火の粉（トップ） ---- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#fx i{position:absolute;bottom:-20px;display:block;width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle,#fff3c4 0%,#ffb347 40%,rgba(255,120,30,0) 72%);box-shadow:0 0 8px rgba(255,150,50,.9);animation:ember linear infinite}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}50%{transform:translate(18px,-50vh)}100%{transform:translate(-8px,-105vh);opacity:0}}
+
+/* ---- ボタン ---- */
+.btn-main{display:block;width:100%;min-height:62px;border-radius:999px;font-size:1.15rem;font-weight:900;letter-spacing:.06em;margin-top:16px;color:#3a1500;
+  background:linear-gradient(180deg,#ffd9a0,var(--gold) 45%,var(--amber));
+  box-shadow:0 8px 24px rgba(255,130,30,.45),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(150,50,0,.35);transition:transform .1s,opacity .2s}
+.btn-main:active{transform:scale(.97)}
+.btn-main:disabled{opacity:.35;filter:grayscale(.7)}
+.btn-red{background:linear-gradient(180deg,#f0634a,var(--red) 60%,#8f1f12);color:#fff;box-shadow:0 8px 24px rgba(200,50,30,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none}
+.stamp-red{display:inline-flex;align-items:center;justify-content:center;border:3px solid var(--red);color:var(--red);border-radius:50%;font-weight:900;line-height:1}
+
+/* ---- 1. トップ（スクロールなしの1画面） ---- */
+#startScreen{justify-content:flex-start;background:var(--night);padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 10px)}
+.top-world{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.tw-photo{position:absolute;inset:0;background:50% 40%/cover no-repeat;opacity:0;transition:opacity 2s ease;animation:kenburns 18s ease-in-out infinite alternate}
+.tw-photo.on{opacity:1}
+@keyframes kenburns{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.18) translate(-2%,-2%)}}
+.tw-shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 42%,rgba(255,140,40,.28),rgba(255,140,40,0) 55%),
+  linear-gradient(180deg,rgba(18,13,10,.72) 0%,rgba(18,13,10,.35) 26%,rgba(18,13,10,.5) 52%,rgba(18,13,10,.9) 70%,var(--night) 82%)}
+/* 空を走るトラック */
+.sky-trucks{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.sky-truck{position:absolute;left:0;width:var(--w);animation:skyL linear infinite}
+.sky-truck.to-r{animation-name:skyR}
+.sky-truck img{display:block;width:100%;animation:skyBob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,170,80,.4))}
+@keyframes skyR{from{transform:translateX(calc(-1 * var(--w) - 20px))}to{transform:translateX(calc(100vw + 20px))}}
+@keyframes skyL{from{transform:translateX(calc(100vw + 20px))}to{transform:translateX(calc(-1 * var(--w) - 20px))}}
+@keyframes skyBob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.top-title{position:relative;z-index:2;text-align:center;flex-shrink:0}
+.kicker{margin:0;font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:.35em;color:var(--sun2);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.top-title h1{margin:0;font-weight:400;line-height:1.02}
+.top-title .t1{display:block;font-family:var(--brush);font-size:clamp(20px,3.4dvh,28px);letter-spacing:.12em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.top-title .t2{display:block;font-family:var(--brush);font-size:clamp(38px,7dvh,60px);letter-spacing:.06em;color:var(--sun2);
+  text-shadow:0 3px 0 #6a2200,0 0 26px rgba(255,140,40,.75),0 0 4px rgba(0,0,0,.8)}
+.shop-line{margin:4px 0 0;font-size:11.5px;font-weight:700;color:#fff1de;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.shop-line b{font-family:var(--brush);font-weight:400;font-size:14px;color:var(--sun2);margin-right:6px}
+
+/* 太陽がのぼる舞台（太陽は上、鳥居と神社は下。重ならない） */
+.sun-stage{position:relative;z-index:2;width:100%;max-width:460px;flex:1 1 auto;min-height:190px;cursor:pointer}
+.sun-wrap{position:absolute;left:50%;top:7%;height:38%;aspect-ratio:1;translate:-50% 0;z-index:1;
+  transform:translateY(90%);opacity:.2;animation:sunrise 2.8s cubic-bezier(.2,.7,.2,1) .4s forwards}
+@keyframes sunrise{to{transform:translateY(0);opacity:1}}
+.sun{position:absolute;inset:0;border-radius:50%;cursor:pointer;pointer-events:auto;animation:sunBob 4s ease-in-out 3.1s infinite}
+@keyframes sunBob{50%{transform:translateY(-5px) scale(1.02)}}
+.sun-rays{position:absolute;inset:-46%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,200,110,.38) 0deg 6deg,rgba(255,200,110,0) 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:spin 40s linear infinite}
+.sun-glow{position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,70,.75),rgba(255,120,30,.25) 45%,rgba(255,120,30,0) 70%);animation:glowP 3.2s ease-in-out infinite}
+@keyframes glowP{50%{transform:scale(1.08);opacity:.85}}
+.sun-disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#ff8a1f 50%/cover no-repeat;
+  box-shadow:0 0 0 3px rgba(255,214,150,.7),0 0 40px rgba(255,150,50,.9),inset 0 0 30px rgba(120,30,0,.35)}
+.sun-disc video{position:absolute;left:50%;top:50%;height:62%;transform:translate(-50%,-52%);mix-blend-mode:multiply;opacity:.95}
+.sun-tap{position:absolute;z-index:3;left:0;right:0;width:max-content;margin:0 auto;top:calc(45% + 12px);cursor:pointer;white-space:nowrap;background:var(--red);color:#fff;font-size:12.5px;font-weight:900;padding:5px 14px;border-radius:999px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);opacity:0;animation:fadeup .5s ease-out 3s forwards,bounce 1.2s ease-in-out 3.5s infinite}
+.sun-tap::after{content:"";position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--red);border-top:0}
+.gate{position:absolute;left:50%;bottom:0;translate:-50% 0;width:78%;height:44%;object-fit:contain;object-position:50% 100%;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,140,50,.35))}
+
+.panel{position:relative;z-index:5;width:100%;max-width:460px;padding:0 16px;flex-shrink:0}
+.mystery{margin:8px 0 0;text-align:center;white-space:nowrap;font-family:var(--brush);font-size:min(4vw,18px);color:#fff3de;letter-spacing:0;text-shadow:0 0 14px rgba(255,140,40,.7),0 1px 4px #000}
+.mystery b{font-weight:400;color:var(--sun2)}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.steps li{background:rgba(255,255,255,.06);border:1px solid rgba(255,179,71,.35);border-radius:12px;padding:6px 2px;text-align:center;font-size:11px;font-weight:700;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:5px}
+.steps b{flex-shrink:0;display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;background:var(--gold);color:#3a1500;font-family:"Oswald",sans-serif;font-size:12px}
+.age{margin-top:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.age p{margin:0;font-weight:900;font-size:.95rem;flex:1 0 auto}
+.age-row{display:flex;gap:8px;flex:1 1 170px}
+.age-row button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);font-size:1rem;font-weight:900}
+.age-row button.on{border-color:var(--gold);background:rgba(255,179,71,.18);color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
+.age-ng{width:100%;color:#ff9b8a;font-weight:700;font-size:.85rem;text-align:center}
+.btn-draw{font-size:1.25rem;min-height:56px;margin-top:8px;animation:drawPulse 2s ease-in-out infinite}
+.btn-draw:disabled{animation:none}
+@keyframes drawPulse{50%{box-shadow:0 8px 34px rgba(255,140,40,.85),inset 0 2px 0 rgba(255,255,255,.6)}}
+.note{font-size:10.5px;color:#c9b8a6;text-align:center;margin:6px 0 0;line-height:1.5;letter-spacing:.03em}
+.legal{font-size:.68rem;text-align:center;opacity:.8;margin:4px 0 0;line-height:1.5}
+.h-in{opacity:0;animation:hIn .9s cubic-bezier(.2,.8,.3,1) var(--d,0s) forwards}
+@keyframes hIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);font-size:15px;font-weight:900;flex:1 1 auto;transition:.15s}
+.chip.on{border-color:var(--gold);background:rgba(255,179,71,.18);color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
+textarea{width:100%;min-height:78px;border-radius:10px;border:1.5px solid rgba(255,255,255,.25);padding:10px;font:inherit;font-size:16px;resize:none;background:rgba(0,0,0,.3);color:#fff;-webkit-user-select:text;user-select:text}
+textarea:focus{outline:none;border-color:var(--gold)}
+textarea::placeholder{color:rgba(255,255,255,.4)}
+.err{color:#ff9b8a;font-weight:700;text-align:center;min-height:1.4em;margin:4px 0 0}
+
+/* ---- 2. カメラ＋AR ---- */
+#arScreen{background:#000;overflow:hidden}
+#arScreen.nocam{background:var(--night)}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tint{position:absolute;inset:0;pointer-events:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ar-ui{position:absolute;inset:0;pointer-events:none}
+.guide{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);width:calc(100% - 32px);max-width:420px;
+  background:rgba(18,13,10,.66);border:1px solid rgba(255,179,71,.6);border-radius:16px;padding:12px 14px;text-align:center;font-weight:900;font-size:1.05rem;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.guide small{display:block;font-weight:500;font-size:.78rem;opacity:.85;margin-top:3px}
+.status{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);font-size:.72rem;background:rgba(0,0,0,.5);color:#fff;border-radius:999px;padding:5px 10px;max-width:70%}
+.finder{position:absolute;left:50%;top:58%;width:56vw;max-width:250px;aspect-ratio:3/4;transform:translate(-50%,-50%);
+  background:
+    linear-gradient(var(--gold),var(--gold)) left top/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) left top/3px 26px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) right top/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) right top/3px 26px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) left bottom/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/3px 26px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) right bottom/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/3px 26px no-repeat;
+  filter:drop-shadow(0 0 5px rgba(255,160,60,.9));animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}}
+.det-box{position:absolute;border:2px solid var(--gold);border-radius:14px;box-shadow:0 0 18px rgba(255,160,60,.8);transition:all .12s linear}
+.det-box span{position:absolute;left:-2px;top:-28px;background:var(--gold);color:#3a1500;border-radius:8px;padding:2px 8px;font-size:.8rem;font-weight:900;white-space:nowrap}
+.found{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--brush);font-size:2.2rem;color:var(--sun2);
+  text-shadow:0 3px 0 #6a2200,0 0 24px rgba(0,0,0,.6);animation:pop 1.2s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.rescue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);transform:translateX(-50%);width:calc(100% - 48px);max-width:380px;pointer-events:auto;animation:riseIn .4s ease-out}
+@keyframes riseIn{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.tap-label{position:absolute;transform:translate(-50%,-100%);background:var(--red);color:#fff;font-weight:900;font-size:1.05rem;border-radius:999px;padding:8px 18px;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:auto;animation:bounce 1s ease-in-out infinite}
+.tap-label::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--red);border-bottom:0}
+@keyframes bounce{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.dir-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(200,50,30,.92);color:#fff;font-weight:900;font-size:1.1rem;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:900;background:rgba(18,13,10,.6);pointer-events:none}
+.spinner{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#flash{position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(circle,#fffaf0,#ffc56b 40%,rgba(255,140,40,0) 75%);opacity:0}
+#flash.on{animation:flash 1s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+
+/* ---- 3. 結果（おみくじの紙） ---- */
+#result{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(18,13,10,.2),rgba(18,13,10,.72) 40%,rgba(18,13,10,.92));
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);-webkit-overflow-scrolling:touch}
+#result.active{display:flex}
+.slip{position:relative;flex-shrink:0;width:100%;max-width:370px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 14px 12px;
+  box-shadow:0 24px 50px -10px rgba(0,0,0,.7);background-image:radial-gradient(circle at 50% 18%,rgba(255,150,50,.12),rgba(255,150,50,0) 45%);
+  transform-origin:50% 100%;animation:slipIn .9s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes slipIn{0%{transform:perspective(900px) rotateX(-80deg) scaleY(.05);opacity:.4}50%{transform:perspective(900px) rotateX(0) scaleY(.05);opacity:1}100%{transform:rotate(-1deg)}}
+.slip > *{animation:fadeup .5s ease-out .7s both}
+.slip .rv{display:none}
+.slip.revealed .lockbox{display:none}
+.slip.revealed .rv{display:block;animation:fadeup .5s ease-out both}
+.slip.revealed .rv.d1{animation-delay:.05s}.slip.revealed .rv.d2{animation-delay:.5s}.slip.revealed .rv.d3{animation-delay:.75s}.slip.revealed .rv.d4{animation-delay:1s}
+.lockbox{position:relative;text-align:center;padding:8px 0 4px}
+.lock-q{font-family:var(--brush);font-size:3.6rem;line-height:1.2;color:#d8c8b6;filter:blur(1.5px)}
+.lockbox::before,.lockbox::after{content:"";position:absolute;left:8%;right:8%;top:46%;height:4px;border-radius:4px;background:var(--red);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.lockbox::before{transform:rotate(-8deg)}.lockbox::after{transform:rotate(7deg)}
+.lock-note{margin:4px 0 0;font-size:13px;font-weight:900;color:#a83a22}
+.comment-card{width:100%;max-width:370px;margin-top:12px;padding:14px;border-radius:16px;background:rgba(18,13,10,.8);border:1px solid rgba(255,179,71,.6);animation:fadeup .5s ease-out 1s both}
+.cc-title{margin:0;font-family:var(--brush);font-weight:400;font-size:21px;color:var(--sun2)}
+.cc-sub{margin:4px 0 10px;font-size:12.5px;color:#e4d6c6}
+.comment-card .chips{margin-bottom:10px}
+.comment-card .chip{min-height:40px;font-size:13px;padding:0 10px}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.slip-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--red);padding-bottom:6px}
+.slip-head h2{margin:0;font-family:var(--brush);font-weight:400;font-size:22px;letter-spacing:.1em;color:var(--red)}
+.slip-head small{font-size:10px;font-weight:700;color:#8a7466;letter-spacing:.1em;text-align:right;line-height:1.4}
+.rank-wrap{position:relative;text-align:center;padding:2px 0 0}
+.rank-sun{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,50,.35),rgba(255,150,50,0) 70%)}
+.rank{position:relative;font-family:var(--brush);font-weight:400;font-size:clamp(3.2rem,9dvh,4.6rem);line-height:1.12;color:var(--red)}
+.slip .stamp-red{position:absolute;right:2px;top:6px;width:56px;height:56px;font-family:var(--brush);font-size:20px;background:rgba(255,250,241,.6);animation:stampIn .5s cubic-bezier(.3,1.6,.5,1) 1.2s both}
+@keyframes stampIn{0%{transform:rotate(14deg) scale(2.4);opacity:0}100%{transform:rotate(14deg) scale(1);opacity:.9}}
+.msg{text-align:center;font-weight:900;font-size:.98rem;line-height:1.6;margin:0 2px 10px}
+.dish{border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.dish-label{background:#fff0e2;color:#a83a22;font-weight:900;font-size:12px;letter-spacing:.08em;padding:6px 10px}
+/* おすすめは横並びでコンパクトに */
+.dish-body{display:flex;align-items:center;gap:10px;padding:8px 10px 4px}
+.dish-img{flex-shrink:0;width:72px;height:72px;border-radius:8px;background:#fff;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
+.dish-img img{width:100%;height:100%;object-fit:cover}
+.dish-name{font-family:var(--brush);font-size:1.35rem;line-height:1.2}
+.dish-desc{font-size:.8rem;line-height:1.5;margin-top:2px}
+.dish-note{font-size:.66rem;color:#8a7466;text-align:center;margin:2px 10px 6px}
+.share{display:block;width:100%;border:0;cursor:pointer;margin-top:10px;text-align:center;font-weight:900;font-size:.95rem;background:linear-gradient(180deg,#ffd9a0,var(--gold));border-radius:10px;padding:10px;color:#3a1500}
+.result-actions{width:100%;max-width:370px;margin-top:4px}
+.result-actions .btn-main{min-height:50px;margin-top:8px}
+#result:not(.done) .result-actions{display:none}
+#result .legal{color:#fff}
+
+/* ---- 4. 記念写真 ---- */
+#photoScreen{position:fixed;inset:0;z-index:40;background:#000}
+#photoCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ph-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 112px);display:flex;justify-content:space-between;padding:0 14px;z-index:2}
+.ph-round{width:46px;height:46px;border-radius:50%;background:rgba(18,13,10,.55);border:1.5px solid rgba(255,255,255,.45);font-size:19px;font-weight:900;color:#fff}
+.ph-shutter{position:absolute;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 62px);width:78px;height:78px;margin-left:-39px;border-radius:50%;
+  background:radial-gradient(circle,#fffaf1 0 56%,transparent 58%);border:4px solid var(--sun2);box-shadow:0 0 22px rgba(255,150,50,.8)}
+.ph-shutter:active{transform:scale(.93)}
+.ph-note{position:absolute;z-index:2;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);margin:0;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+.ph-preview{position:absolute;inset:0;z-index:3;background:rgba(18,13,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.ph-preview img{max-width:100%;max-height:64vh;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.ph-actions{width:100%;max-width:370px}
+</style>
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+
+<!-- ===================== 1. トップ（太陽がのぼり、タップでおみくじ） ===================== -->
+<section id="startScreen" class="screen active">
+  <div class="top-world" aria-hidden="true" id="topPhotos"><div class="tw-shade"></div></div>
+  <div class="sky-trucks" id="skyTrucks" aria-hidden="true"></div>
+  <div class="top-title h-in" style="--d:.15s">
+    <p class="kicker">KUSHIYA TAIYO OMIKUJI</p>
+    <h1><span class="t1">串や太陽</span><span class="t2">みくじ</span></h1>
+    <p class="shop-line"><b id="shopName"></b><span id="shopSub"></span></p>
+  </div>
+  <div class="sun-stage" id="sunStage">
+    <div class="sun-wrap">
+      <div class="sun-glow"></div>
+      <div class="sun-rays"></div>
+      <div class="sun" id="topSun" role="button" aria-label="太陽をタップしておみくじを引く">
+        <div class="sun-disc" id="sunDisc"><video id="heroOmikuji" muted loop playsinline autoplay preload="auto"></video></div>
+      </div>
+    </div>
+    <img class="gate" src="image/taiyo_gate.webp" alt="鳥居と太陽神社">
+    <span class="sun-tap">太陽をタップでおみくじ！</span>
+  </div>
+  <div class="panel">
+    <p class="mystery h-in" style="--d:.7s">何が起きるかは、<b>開けた人</b>にしかわかりません！</p>
+    <ol class="steps h-in" style="--d:.8s">
+      <li><b>1</b><span>グラスを<br>カメラに映す</span></li>
+      <li><b>2</b><span>のぼった<br>太陽をタップ</span></li>
+      <li><b>3</b><span>何かが<br>起こる？</span></li>
+    </ol>
+    <button class="btn-main btn-draw" id="startBtn">☀️ おみくじを引く！</button>
+    <p class="note">このあと「カメラ」と「動きと方向」の許可をお願いします。<br>お酒は20歳になってから。飲酒運転は絶対にやめましょう。</p>
+  </div>
+</section>
+
+<!-- ===================== 2. カメラ＋AR ===================== -->
+<section id="arScreen" class="screen">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="tint"></div>
+  <canvas id="gl"></canvas>
+  <div class="ar-ui">
+    <div class="finder hidden" id="finder"></div>
+    <div class="guide" id="guide">グラスをカメラに映してね</div>
+    <div class="det-box hidden" id="detBox"><span id="detLabel"></span></div>
+    <div id="foundLayer"></div>
+    <div class="tap-label hidden" id="tapLabel">タップして開けてね！</div>
+    <div class="dir-hint hidden" id="dirHint"></div>
+    <button class="btn-main rescue hidden" id="rescueBtn">☀️ 太陽を呼ぶ</button>
+    <div class="status hidden" id="status"></div>
+    <div class="loading hidden" id="loading"><div class="spinner"></div><div id="loadingText">準備中…</div></div>
+  </div>
+</section>
+<div id="flash"></div>
+<video id="omikujiVid" muted loop playsinline preload="auto" crossorigin="anonymous" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+
+<!-- ===================== 4. 記念写真 ===================== -->
+<div id="photoScreen" class="hidden">
+  <canvas id="photoCanvas"></canvas>
+  <div class="ph-top">
+    <button class="ph-round" id="phClose" type="button" aria-label="とじる">✕</button>
+    <button class="ph-round" id="phFlip" type="button" aria-label="カメラを切り替え">⟲</button>
+  </div>
+  <p class="ph-note" id="phNote"></p>
+  <button class="ph-shutter" id="phShutter" type="button" aria-label="撮影"></button>
+  <div class="ph-preview hidden" id="phPreview">
+    <img id="phImg" alt="撮った記念写真">
+    <div class="ph-actions">
+      <button class="btn-main" id="phSave" type="button">保存・シェアする</button>
+      <button class="btn-main btn-ghost" id="phRetake" type="button">撮りなおす</button>
+    </div>
+    <p class="note">保存できないときは、写真を長押しして保存してね</p>
+  </div>
+</div>
+
+<!-- ===================== 3. 結果 ===================== -->
+<section id="result">
+  <div class="slip" id="slip">
+    <div class="slip-head"><h2>串や太陽みくじ</h2><small id="rSeason"></small></div>
+    <div class="lockbox"><div class="lock-q">？？</div><p class="lock-note">ひと言アンケートに答えると、運勢が開きます</p></div>
+    <div class="rank-wrap rv d1"><span class="rank-sun"></span><div class="rank" id="rRank"></div><span class="stamp-red">太陽</span></div>
+    <div class="msg rv d2" id="rMsg"></div>
+    <div class="dish rv d3">
+      <div class="dish-label">今日のおすすめ</div>
+      <div class="dish-body">
+        <div class="dish-img" id="rDishImg"></div>
+        <div><div class="dish-name" id="rDishName"></div><div class="dish-desc" id="rDishDesc"></div></div>
+      </div>
+      <p class="dish-note" id="rDishNote"></p>
+    </div>
+    <button class="share rv d4" id="photoBtn" type="button">📸 鳥居の前で記念写真を撮る</button>
+  </div>
+  <div class="comment-card" id="commentCard">
+    <p class="cc-title">運勢を開く前に、ひと言！</p>
+    <p class="cc-sub">今日の感想を教えてね（タップで入力できます）</p>
+    <div class="chips" id="quickChips"></div>
+    <textarea id="q4" placeholder="例：炭火の香りが最高でした！"></textarea>
+    <p class="err" id="commentErr"></p>
+    <button class="btn-main btn-red" id="commentBtn">送信して運勢を見る</button>
+  </div>
+  <div class="result-actions">
+    <button class="btn-main btn-ghost" id="againBtn">もう一度見る</button>
+  </div>
+  <p class="legal">お酒は20歳になってから。飲酒運転は絶対にやめましょう。</p>
+</section>
+
+<script type="module">
+/* =====================================================================
+   ここから下はプログラム本体です（通常は編集不要）
+   ===================================================================== */
+const C = window.APP_CONFIG;
+const $ = (s) => document.querySelector(s);
+// 古いiPhone（iOS15以前）向け：角丸の四角を描く関数がない場合の代わり
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
+}
+const TABLE_ID = new URLSearchParams(location.search).get('table') || '';
+
+// three.js は先読み（読めなかった場合もアンケート〜結果までは動く）
+let THREE = null;
+const threeReady = import(C.THREE_URL).then(m => (THREE = m)).catch(e => { console.warn('three.js 読み込み失敗', e); return null; });
+
+const SEASON_KEYS = ['haru', 'natsu', 'aki', 'fuyu'];
+const NOW_SEASON = (() => { const m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'haru' : m >= 6 && m <= 8 ? 'natsu' : m >= 9 && m <= 11 ? 'aki' : 'fuyu'; })();
+
+const state = {
+  ageOK: true,
+  season: NOW_SEASON,
+  answers: { drink: '', rating: 0, points: [], comment: '' },
+  fortune: null,
+  camOK: false,
+  mode: 'idle', // idle / searching / delivering / waitTap / opening / result
+};
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+  $('#fx').classList.toggle('hidden', id === 'arScreen');
+}
+
+/* ---------------------------------------------------------------
+   トップ：舞いあがる火の粉・店内写真・太陽
+   --------------------------------------------------------------- */
+function applySeason(k) {
+  state.season = k;
+  const fx = $('#fx'); fx.innerHTML = '';
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = 6 + Math.random() * 7 + 's';
+    p.style.animationDelay = -Math.random() * 12 + 's';
+    p.style.opacity = 0.5 + Math.random() * 0.5;
+    p.style.scale = 0.6 + Math.random() * 0.9;
+    fx.appendChild(p);
+  }
+}
+applySeason(NOW_SEASON);
+(() => {
+  const box = $('#topPhotos'), shade = box.querySelector('.tw-shade');
+  const els = (C.SHOP.photos || []).map((src, i) => {
+    const d = document.createElement('div'); d.className = 'tw-photo' + (i ? '' : ' on'); d.style.backgroundImage = `url("${src}")`;
+    box.insertBefore(d, shade); return d;
+  });
+  let i = 0;
+  if (els.length > 1) setInterval(() => { els[i].classList.remove('on'); i = (i + 1) % els.length; els[i].classList.add('on'); }, 6000);
+  if (C.SUN.image) $('#sunDisc').style.backgroundImage = `url("${C.SCENERY.dir + C.SUN.image}")`;
+})();
+
+/* ---- トップのトラック（右向きにして走らせる） ---- */
+function truckFacingRight(im) { // 左右反転し、荷台の広告だけ元の向きで貼りなおす（鏡文字にしない）
+  const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.save(); x.translate(w, 0); x.scale(-1, 1); x.drawImage(im, 0, 0); x.restore();
+  const a = 0.33, b = 0.945, t = 0.06, bt = 0.70; // 広告の範囲（元の絵での割合）
+  x.drawImage(im, w * a, h * t, w * (b - a), h * (bt - t), w * (1 - b), h * t, w * (b - a), h * (bt - t));
+  return c;
+}
+const truckImg = new Image();
+const truckReady = new Promise(res => { truckImg.onload = () => res(true); truckImg.onerror = () => { console.warn('トラック画像を読み込めませんでした'); res(false); }; });
+truckImg.src = C.DELIVERY.truckImage;
+truckReady.then(ok => {                                          // トップ：空を何台かのトラックが走る
+  if (!ok) return;
+  const right = truckFacingRight(truckImg).toDataURL('image/png');
+  ((C.SKY_TRUCKS && C.SKY_TRUCKS.top) || []).forEach(t => {
+    const d = document.createElement('div'); d.className = 'sky-truck' + (t.dir > 0 ? ' to-r' : '');
+    d.style.top = t.y + '%'; d.style.setProperty('--w', t.w + 'px');
+    d.style.animationDuration = t.sec + 's'; d.style.animationDelay = t.delay + 's';
+    const im = new Image(); im.src = t.dir > 0 ? right : C.DELIVERY.truckImage; im.alt = '';
+    d.appendChild(im); $('#skyTrucks').appendChild(d);
+  });
+});
+
+
+/* ---------------------------------------------------------------
+   1. トップ
+   --------------------------------------------------------------- */
+$('#shopName').textContent = C.SHOP.name;
+$('#shopSub').textContent = C.SHOP.sub || '';
+$('#startBtn').onclick = () => {
+  if (!state.ageOK) return;
+  // ★iOS対策：傾きセンサーとカメラの許可は「タップした瞬間」に要求する必要があるので、
+  //   await より前（このタップ処理の中）で呼び出しておく
+  const sensorP = requestOrientationPermission();
+  const camP = startCamera();
+  preloadDetector();
+  state.fortune = drawFortune();
+  const v = $('#omikujiVid'); v.src = omikujiVideoUrl(); v.play().catch(() => {}); // iPhone はタップの瞬間に再生を始めておく
+  // ※アンケートは、おみくじを開けたあとの「ひと言」だけです（そのときに送信）
+  enterAR(camP, sensorP);
+};
+// トップの太陽をタップしても、おみくじへ
+$('#sunStage').onclick = () => $('#startBtn').click();
+// トップ：太陽の中のおみくじ動画
+(() => {
+  const hv = $('#heroOmikuji'); hv.src = omikujiVideoUrl(); hv.play().catch(() => {});
+})();
+
+/* ---------------------------------------------------------------
+   アンケート送信（送信先は APP_CONFIG.SURVEY_SENDER.type で切り替え）
+   ・新しい送信先を足したいときは、この switch に case を追加するだけ
+   --------------------------------------------------------------- */
+
+function sendAnswers() {
+  if (state.sent) return;
+  state.sent = true;
+  submitSurvey({ comment: state.answers.comment, fortune: state.fortune.rank });
+}
+async function submitSurvey(answers) {
+  const payload = {
+    comment: answers.comment,
+    fortune: answers.fortune,
+    table: TABLE_ID,
+    shop: C.SHOP.name,
+    sentAt: new Date().toISOString()
+  };
+  const S = C.SURVEY_SENDER;
+  try {
+    switch (S.type) {
+      case 'googleForm': {
+        const e = S.googleForm.entries;
+        const body = new URLSearchParams();
+        body.append(e.comment, payload.comment);
+        if (e.fortune) body.append(e.fortune, payload.fortune);
+        if (e.table) body.append(e.table, payload.table);
+        await fetch(S.googleForm.actionUrl, { method: 'POST', mode: 'no-cors', body, keepalive: true });
+        break;
+      }
+      case 'gas':
+        // text/plain にするとCORSのプリフライトが発生せずGASに送れる
+        await fetch(S.gas.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), keepalive: true });
+        break;
+      case 'api':
+        await fetch(S.api.url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...S.api.headers }, body: JSON.stringify(payload), keepalive: true });
+        break;
+      default:
+        console.log('[アンケート回答（送信先未設定）]', payload);
+    }
+  } catch (err) {
+    console.warn('アンケート送信に失敗しました', err); // 失敗してもおみくじは続行
+  }
+}
+
+/* 運勢を weight の比率で抽選 */
+function drawFortune() {
+  const list = C.FORTUNES;
+  const total = list.reduce((s, f) => s + Math.max(0, f.weight), 0);
+  let r = Math.random() * total;
+  for (const f of list) { r -= Math.max(0, f.weight); if (r < 0) return f; }
+  return list[list.length - 1];
+}
+
+/* ---------------------------------------------------------------
+   センサー・カメラ
+   --------------------------------------------------------------- */
+function requestOrientationPermission() {
+  if (typeof DeviceOrientationEvent === 'undefined') return Promise.resolve(false);
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {  // iOS 13+
+    return DeviceOrientationEvent.requestPermission().then(r => r === 'granted').catch(() => false);
+  }
+  return Promise.resolve(true); // Android は許可不要（実際にイベントが来るかは後で確認）
+}
+
+const video = $('#cam');
+async function startCamera() {
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return false;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    return true;
+  } catch (e) {
+    console.warn('カメラを使えません', e);
+    return false;
+  }
+}
+
+/* ---------------------------------------------------------------
+   グラス検出（MediaPipe Object Detector）
+   --------------------------------------------------------------- */
+let detectorPromise = null;
+function preloadDetector() {
+  if (!C.DETECTION.enabled || detectorPromise) return detectorPromise;
+  const D = C.DETECTION;
+  detectorPromise = (async () => {
+    const vision = await import(D.bundleUrl);
+    const fileset = await vision.FilesetResolver.forVisionTasks(D.wasmUrl);
+    const opts = (delegate) => ({
+      baseOptions: { modelAssetPath: D.modelUrl, delegate },
+      runningMode: 'VIDEO', scoreThreshold: D.scoreThreshold, maxResults: 5, categoryAllowlist: D.labels
+    });
+    try { return await vision.ObjectDetector.createFromOptions(fileset, opts('GPU')); }
+    catch (e) { return await vision.ObjectDetector.createFromOptions(fileset, opts('CPU')); }
+  })().catch(e => { console.warn('グラス検出AIを読み込めませんでした', e); return null; });
+  return detectorPromise;
+}
+let detector = null, lastDetectAt = 0, hitCount = 0, lastSeenAt = 0;
+
+function videoBoxToScreen(bb) { // 動画座標 → 画面座標（object-fit: cover の切り抜きを考慮）
+  const vw = video.videoWidth, vh = video.videoHeight, sw = innerWidth, sh = innerHeight;
+  const s = Math.max(sw / vw, sh / vh), ox = (sw - vw * s) / 2, oy = (sh - vh * s) / 2;
+  return { x: ox + bb.originX * s, y: oy + bb.originY * s, w: bb.width * s, h: bb.height * s };
+}
+
+function runDetection(now) {
+  if (!detector || video.readyState < 2 || !video.videoWidth) return;
+  if (now - lastDetectAt < C.DETECTION.intervalMs) return;
+  lastDetectAt = now;
+  let res;
+  try { res = detector.detectForVideo(video, now); } catch (e) { return; }
+  let best = null;
+  for (const d of res.detections || []) {
+    const c = d.categories[0];
+    if (c && C.DETECTION.labels.includes(c.categoryName) && (!best || c.score > best.score)) best = { ...c, box: d.boundingBox };
+  }
+  const box = $('#detBox');
+  if (best) {
+    lastSeenAt = now; hitCount++;
+    const r = videoBoxToScreen(best.box);
+    Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+    $('#detLabel').textContent = `☀️ グラス発見 ${Math.round(best.score * 100)}%`;
+    box.classList.remove('hidden');
+    $('#finder').classList.add('hidden');
+    if (hitCount >= C.DETECTION.requiredHits) onDrinkFound(r);
+  } else {
+    hitCount = 0;
+    if (now - lastSeenAt > 600) { box.classList.add('hidden'); $('#finder').classList.remove('hidden'); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   3. AR画面の開始
+   --------------------------------------------------------------- */
+let rescueTimer = null;
+async function enterAR(camP, sensorP) {
+  show('arScreen');
+  const S = C.SEASONS[state.season];
+  setLoading('カメラを準備中…');
+  const [camOK, sensorOK] = await Promise.all([camP, sensorP, threeReady]);
+  state.camOK = camOK;
+  $('#arScreen').classList.toggle('nocam', !camOK);
+  video.classList.toggle('hidden', !camOK);
+  // カメラ映像に季節の色をうっすら重ねる
+  $('#tint').style.background = camOK ? S.tint : 'transparent';
+  $('#tint').style.opacity = camOK ? S.tintOpacity : 0;
+
+  if (!THREE) { setLoading(null); showResult(); return; } // three.js が読めない環境 → 演出なしで結果へ
+  setLoading('太陽を準備中…');
+  await new Promise(r => setTimeout(r, 30));
+  initThree();
+  setupOrientation(sensorOK);
+  setLoading(null);
+  startSearching();
+}
+
+function setLoading(text) {
+  $('#loading').classList.toggle('hidden', !text);
+  if (text) $('#loadingText').textContent = text;
+}
+function setGuide(main, sub = '') { $('#guide').innerHTML = main + (sub ? `<small>${sub}</small>` : ''); $('#guide').classList.remove('hidden'); }
+function setStatus(text) { $('#status').textContent = text; $('#status').classList.toggle('hidden', !text); }
+
+async function startSearching() {
+  state.mode = 'searching';
+  hitCount = 0;
+  clearTimeout(rescueTimer);
+  $('#rescueBtn').classList.add('hidden');
+
+  if (!state.camOK) {
+    setGuide('串や太陽みくじへようこそ', 'カメラが使えないので3Dモードで遊べます');
+    $('#rescueBtn').classList.remove('hidden');
+    return;
+  }
+  setGuide('グラスをカメラに映してね', 'テーブルの上に、鳥居と神社があらわれるよ');
+  $('#finder').classList.remove('hidden');
+  rescueTimer = setTimeout(() => { if (state.mode === 'searching') $('#rescueBtn').classList.remove('hidden'); }, C.DETECTION.rescueAfterMs);
+
+  if (C.DETECTION.enabled) {
+    setStatus('AIを準備中…');
+    detector = await preloadDetector();
+    if (state.mode === 'searching') setStatus(detector ? 'グラスを探しています…' : 'AIが使えないため、ボタンで呼んでね');
+    if (!detector) $('#rescueBtn').classList.remove('hidden');
+  }
+}
+
+$('#rescueBtn').onclick = () => { if (state.mode === 'searching') onDrinkFound(null); };
+
+function onDrinkFound(screenRect) {
+  if (state.mode !== 'searching') return;
+  clearTimeout(rescueTimer);
+  $('#rescueBtn').classList.add('hidden');
+  $('#detBox').classList.add('hidden');
+  $('#finder').classList.add('hidden');
+  setStatus('');
+  if (screenRect) {
+    const f = document.createElement('div'); f.className = 'found'; f.textContent = 'グラス発見！';
+    $('#foundLayer').appendChild(f); setTimeout(() => f.remove(), 1300);
+  }
+  glassPos = glassWorldPosition(screenRect);
+  startDelivery();
+}
+
+/* =====================================================================
+   three.js（景色・舞うもの・トラック・小包）
+   ===================================================================== */
+let renderer, scene, camera, clock;
+let glassPos = null;           // グラス上端の3D位置
+let parcel = null;             // おみくじの入った小包
+const fireworks = [];
+const FLOOR_Y = -1.25;         // 床の高さ（目の高さ=0 から下へ。座ってスマホを構えた想定）
+const U = { uTime: { value: 0 }, uScale: { value: 500 } }; // シェーダー共通の値
+let viewYaw = -Math.PI / 2;    // いま見ている水平方向（-π/2 = 最初の正面）
+
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+let _glowTex;
+function glowSprite(color, size, opacity = 1) {
+  _glowTex = _glowTex || canvasTex(128, 128, (x) => {
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.2, 'rgba(255,255,255,.55)'); g.addColorStop(0.5, 'rgba(255,255,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: _glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+  s.scale.set(size, size, 1); return s;
+}
+
+/* ---- 光の粒のシェーダー（きらめき・花火で共用） ---- */
+const POINT_VS = `
+  attribute vec3 color; attribute float size; attribute float phase;
+  uniform float uTime; uniform float uScale; uniform float uTwinkle; uniform float uDrift;
+  varying vec3 vC; varying float vA;
+  void main(){
+    vec3 p = position + uDrift * vec3(sin(uTime*0.5+phase*3.0), sin(uTime*0.7+phase*5.0)*0.6, cos(uTime*0.4+phase*2.0));
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = min(size * uScale / max(0.05, -mv.z), 300.0);
+    vA = 1.0 - uTwinkle * (0.5 + 0.5 * sin(uTime * (1.5 + phase) + phase * 10.0));
+    vC = color;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const POINT_FS = `
+  varying vec3 vC; varying float vA;
+  void main(){
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d); a *= a;
+    float core = smoothstep(0.12, 0.0, d);
+    gl_FragColor = vec4(vC + core * 0.6, a * vA);
+  }`;
+function makePoints(n, opts = {}) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1));
+  geo.setAttribute('phase', new THREE.BufferAttribute(new Float32Array(n).map(() => Math.random() * 6.28), 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uScale: U.uScale, uTwinkle: { value: opts.twinkle || 0 }, uDrift: { value: opts.drift || 0 } },
+    vertexShader: POINT_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+  return pts;
+}
+
+function initThree() {
+  if (renderer) return;
+  const P = C.PERFORMANCE;
+  renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), alpha: true, antialias: P.antialias, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, P.maxPixelRatio));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(63, innerWidth / innerHeight, 0.02, 120);
+  camera.position.set(0, 0, 0); // 自分の目＝原点（1人称）
+  clock = new THREE.Clock();
+  updatePointScale();
+
+  // 小包を立体的に見せるライト
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6a4a, 1.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(0.6, 2, 1.2); scene.add(sun);
+
+  if (!state.camOK) buildNoCamStage();
+  buildSeasonParticles();
+  truckReady.then(ok => { if (ok) buildSkyTrucks(); });
+
+  addEventListener('resize', onResize);
+  addEventListener('orientationchange', () => setTimeout(onResize, 300));
+  setupPointer();
+  requestAnimationFrame(loop);
+}
+
+function updatePointScale() {
+  const h = innerHeight * renderer.getPixelRatio();
+  U.uScale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+}
+function onResize() {
+  if (!renderer) return;
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  updatePointScale();
+}
+
+/* ---- 店内に舞いあがる火の粉（炭火のイメージ） ---- */
+const SEASON_VS = `
+  attribute float phase; attribute float size;
+  uniform float uTime; uniform float uScale; uniform float uFall; uniform float uTop; uniform float uBottom; uniform float uSway;
+  varying float vRot; varying float vA;
+  void main(){
+    float H = uTop - uBottom;
+    vec3 p = position;
+    float k = mod(uTime * abs(uFall) + phase * H * 7.0, H);
+    p.y = uFall > 0.0 ? uTop - k : uBottom + k;
+    p.x += sin(uTime * 0.8 + phase * 12.0) * uSway;
+    p.z += cos(uTime * 0.6 + phase * 9.0) * uSway;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = min(size * uScale / max(0.05, -mv.z), 260.0);
+    vRot = uTime * (0.6 + phase * 0.3) + phase * 20.0;
+    float f = (p.y - uBottom) / H;
+    vA = smoothstep(0.0, 0.15, f) * smoothstep(1.0, 0.85, f);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const SEASON_FS = `
+  uniform sampler2D uMap; uniform float uSpin;
+  varying float vRot; varying float vA;
+  void main(){
+    vec2 c = gl_PointCoord - 0.5;
+    float s = sin(vRot * uSpin), co = cos(vRot * uSpin);
+    c = mat2(co, -s, s, co) * c + 0.5;
+    vec4 t = texture2D(uMap, c);
+    if (t.a * vA < 0.02) discard;
+    gl_FragColor = vec4(t.rgb, t.a * vA);
+  }`;
+function drawParticleTex(kind) {
+  return canvasTex(64, 64, (x) => {
+    x.translate(32, 32);
+    if (kind === 'ember') {        // 火の粉
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 30); g.addColorStop(0, 'rgba(255,245,200,1)'); g.addColorStop(0.25, 'rgba(255,180,70,.95)'); g.addColorStop(0.6, 'rgba(255,110,30,.35)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.fill();
+    } else if (kind === 'petal') { // 桜の花びら
+      const g = x.createLinearGradient(-20, -20, 20, 20); g.addColorStop(0, '#fff0f5'); g.addColorStop(1, '#ff9cc2');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, 22); x.bezierCurveTo(-24, 4, -14, -20, -3, -20); x.lineTo(0, -14); x.lineTo(3, -20); x.bezierCurveTo(14, -20, 24, 4, 0, 22); x.fill();
+    } else if (kind === 'leaf') {  // もみじ
+      x.fillStyle = Math.random() < 0.5 ? '#e5322d' : '#ff8a1f';
+      x.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 9 : 26; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(120,20,0,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 28); x.stroke();
+    } else if (kind === 'snow') {  // 雪
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 28); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 28, 0, 7); x.fill();
+    } else {                       // ビールの泡
+      x.strokeStyle = 'rgba(255,224,138,.95)'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.stroke();
+      const g = x.createRadialGradient(-8, -8, 0, 0, 0, 24); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.4, 'rgba(255,240,200,.25)'); g.addColorStop(1, 'rgba(255,197,61,.1)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill();
+    }
+  }, false);
+}
+function buildSeasonParticles() {
+  const n = C.SCENERY.particles; if (!n) return;
+  const kind = C.SEASONS[state.season].particle;
+  const cfg = { petal: { fall: 0.32, size: [0.035, 0.06], sway: 0.35, spin: 1 }, leaf: { fall: 0.4, size: [0.05, 0.08], sway: 0.4, spin: 1 },
+                snow: { fall: 0.28, size: [0.025, 0.05], sway: 0.2, spin: 0 }, ember: { fall: -0.16, size: [0.012, 0.03], sway: 0.18, spin: 0 }, bubble: { fall: -0.22, size: [0.02, 0.05], sway: 0.08, spin: 0 } }[kind];
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, r = 0.5 + Math.pow(Math.random(), 0.7) * 6;
+    pos.set([Math.cos(a) * r, 0, Math.sin(a) * r], i * 3);
+    size[i] = cfg.size[0] + Math.random() * (cfg.size[1] - cfg.size[0]);
+    phase[i] = Math.random();
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+  geo.setAttribute('phase', new THREE.BufferAttribute(phase, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uScale: U.uScale, uFall: { value: cfg.fall }, uTop: { value: 2.6 }, uBottom: { value: FLOOR_Y }, uSway: { value: cfg.sway },
+      uSpin: { value: cfg.spin }, uMap: { value: drawParticleTex(kind) } },
+    vertexShader: SEASON_VS, fragmentShader: SEASON_FS, transparent: true, depthWrite: false,
+    blending: kind === 'ember' ? THREE.AdditiveBlending : THREE.NormalBlending
+  });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+  scene.add(pts);
+}
+
+/* ---- カメラなしモードの舞台（夕焼けの空・床・グラス） ---- */
+let stageGlass = null;
+function buildNoCamStage() {
+  const sky = C.SEASONS[state.season].sky;
+  scene.background = canvasTex(4, 256, (x) => {
+    const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, sky[0]); g.addColorStop(0.55, sky[1]); g.addColorStop(1, '#3a3036');
+    x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  });
+  const floorTex = canvasTex(512, 512, (x) => {
+    const g = x.createRadialGradient(256, 256, 0, 256, 256, 256);
+    g.addColorStop(0, '#8a7a70'); g.addColorStop(0.6, '#5a4e4a'); g.addColorStop(1, 'rgba(60,50,50,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: floorTex, transparent: true }));
+  floor.position.y = FLOOR_Y - 0.01; floor.renderOrder = -10; scene.add(floor); // 先に描いて、上に立つ画像素材を隠さないように
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 32), new THREE.MeshLambertMaterial({ color: 0x6a4428 }));
+  tray.position.set(0, -0.47, -0.7); if (!(C.DIORAMA && C.DIORAMA.enabled)) scene.add(tray); // ジオラマがあるときはお盆の代わりにジオラマ
+  const g = new THREE.Group();
+  const beer = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.13, 20), new THREE.MeshLambertMaterial({ color: 0xf2a51e, emissive: 0x5a3000 }));
+  beer.position.y = 0.065; g.add(beer);
+  const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.042, 0.03, 20), new THREE.MeshLambertMaterial({ color: 0xfff8e8 }));
+  foam.position.y = 0.145; g.add(foam);
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.043, 0.17, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+  shell.position.y = 0.085; g.add(shell);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), shell.material); handle.rotation.z = -Math.PI / 2; handle.position.set(0.047, 0.085, 0); g.add(handle);
+  g.position.set(0, -0.45, -0.7); scene.add(g);
+  stageGlass = new THREE.Vector3(0, -0.45 + C.DETECTION.glassHeightM, -0.7);
+}
+
+/* ---------------------------------------------------------------
+   4. 演出：トラックが鳥居をくぐって神社へおみくじを届け、グラスのむこうから太陽がのぼる
+   --------------------------------------------------------------- */
+// 画面上のグラスの位置と大きさから、3D空間でのグラス上端の位置を推定
+function glassWorldPosition(rect) {
+  if (!state.camOK) return stageGlass.clone();
+  const fovV = THREE.MathUtils.degToRad(camera.fov);
+  let sx = innerWidth / 2, sy = innerHeight * 0.6, dist = 0.6;
+  if (rect) {
+    sx = rect.x + rect.w / 2; sy = rect.y + rect.h * 0.1;
+    const frac = Math.max(0.05, rect.h / innerHeight);
+    dist = THREE.MathUtils.clamp(C.DETECTION.glassHeightM / (2 * Math.tan(fovV / 2) * frac), 0.25, 1.4);
+  }
+  const ndc = new THREE.Vector2((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+  return ray.ray.at(dist, new THREE.Vector3());
+}
+
+function startDelivery() {
+  clearParcel();
+  state.mode = 'delivering';
+  const tableY = glassPos.y - C.DETECTION.glassHeightM;            // グラスの底＝テーブルの高さ（推定）
+  const center = new THREE.Vector3(glassPos.x, tableY, glassPos.z);
+  truckReady.then(ok => {
+    if (state.mode !== 'delivering') return;
+    if (C.DIORAMA && C.DIORAMA.enabled) { startDioramaDelivery(center); return; }
+    setGuide('☀️ グラスのむこうに注目…');                            // トラック画像が無い／ジオラマなし → 太陽だけ
+    setTimeout(() => { if (state.mode === 'delivering') startSunrise(glassPos.clone()); }, 900);
+  });
+}
+
+/* ---- 空を走るトラック：お店のまわりの空を、何台かがぐるりと飛んでいる ---- */
+const skyTrucks = [];
+function buildSkyTrucks() {
+  const S = C.SKY_TRUCKS || {}; const n = S.count || 0; if (!n) return;
+  const texL = new THREE.Texture(truckImg); texL.colorSpace = THREE.SRGBColorSpace; texL.needsUpdate = true;
+  const texR = new THREE.CanvasTexture(truckFacingRight(truckImg)); texR.colorSpace = THREE.SRGBColorSpace;
+  const aspect = truckImg.naturalHeight / truckImg.naturalWidth;
+  for (let i = 0; i < n; i++) {
+    const L = (S.length || 0.7) * (0.8 + (i % 3) * 0.2);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texL, transparent: true, depthWrite: false, fog: false }));
+    sp.scale.set(L, L * aspect, 1); sp.renderOrder = -1;
+    const glow = glowSprite(0xffc070, L * 1.3, 0.35); glow.renderOrder = -2;
+    scene.add(glow, sp);
+    sp.userData = { glow, texL, texR, facing: 'L', L,
+      a: -Math.PI / 2 + (i - (n - 1) / 2) * 0.3,               // 最初は正面の空に見えるように並べ、そこからまわりへ散っていく
+      r: 2.6 + (i % 3) * 0.7, y: 0.12 + (i % 4) * 0.2,
+      sp: (0.16 + (i % 3) * 0.05) * (i % 2 ? -1 : 1), ph: i * 1.9 };
+    skyTrucks.push(sp);
+  }
+}
+const _sv = {};
+function updateSkyTrucks(dt, time) {
+  if (!_sv.a) { _sv.a = new THREE.Vector3(); _sv.b = new THREE.Vector3(); }
+  skyTrucks.forEach(t => {
+    const u = t.userData;
+    const before = _sv.a.copy(t.position).project(camera).x;
+    u.a += u.sp * dt;
+    t.position.set(Math.cos(u.a) * u.r, u.y + Math.sin(time * 1.3 + u.ph) * 0.08, Math.sin(u.a) * u.r);
+    const after = _sv.b.copy(t.position).project(camera).x;
+    const want = after > before ? 'R' : 'L';                     // 画面上で右へ進むなら右向きの絵
+    if (want !== u.facing && Math.abs(after - before) > 0.0003) { u.facing = want; t.material.map = want === 'R' ? u.texR : u.texL; t.material.needsUpdate = true; }
+    t.material.rotation = Math.sin(time * 1.3 + u.ph) * 0.05;  // ふわふわ傾く
+    u.glow.position.copy(t.position);
+  });
+}
+
+/* =====================================================================
+   卓上ジオラマ：グラスを囲む道・鳥居・太陽神社。トラックが神社へおみくじを運ぶ
+   ===================================================================== */
+let diorama = null;
+function lam(color, extra = {}) { return new THREE.MeshLambertMaterial({ color, ...extra }); }
+function labelTex(text, w, h, bg, fg, font) {
+  return canvasTex(w, h, (x) => {
+    x.fillStyle = bg; x.fillRect(0, 0, w, h);
+    x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font;
+    let fs = parseInt(font.match(/(\d+)px/)[1]);
+    while (x.measureText(text).width > w * 0.92 && fs > 8) { fs -= 2; x.font = font.replace(/\d+px/, fs + 'px'); }
+    x.fillText(text, w / 2, h / 2 + 2);
+  });
+}
+function makeTalk(text, bg = '#ffffff', fg = '#1d1b22') { // 吹き出し
+  const tex = canvasTex(320, 120, (x, w, h) => {
+    x.fillStyle = bg; x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 4;
+    x.beginPath(); x.roundRect(6, 6, w - 12, h - 36, 22); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(w / 2 - 14, h - 31); x.lineTo(w / 2, h - 8); x.lineTo(w / 2 + 14, h - 31); x.fill();
+    x.fillStyle = fg; x.font = '900 40px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let fs = 40; while (x.measureText(text).width > w - 40 && fs > 18) { fs -= 2; x.font = `900 ${fs}px sans-serif`; }
+    x.fillText(text, w / 2, (h - 30) / 2 + 6);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
+  sp.center.set(0.5, 0); sp.scale.set(0.075, 0.028, 1); sp.renderOrder = 5;
+  sp.userData.t = 0;
+  return sp;
+}
+let _shadowTex;
+function makeShadow(pos, rotY, w, d) {
+  _shadowTex = _shadowTex || canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, d * 1.25).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: _shadowTex, transparent: true, depthWrite: false }));
+  m.position.set(pos.x, 0.0005, pos.z); m.rotation.y = rotY;
+  return m;
+}
+/* 名古屋城（石垣＋白い壁＋緑青の屋根＋金のしゃちほこ） */
+function assetOr(spec, builder) {
+  if (!spec || !spec.file) return builder();
+  const g = new THREE.Group(); g.userData.sprite = true;
+  g.userData.door = new THREE.Vector3(0, spec.height * 0.15, 0.012); // 樽を届ける位置（建物の正面の足もと）
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08 })); // 前後の重なりを正しく
+  sp.center.set(0.5, 0); sp.scale.set(spec.height, spec.height, 1); sp.visible = false; g.add(sp);
+  new THREE.TextureLoader().load(C.SCENERY.dir + spec.file, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace; sp.material.map = t; sp.material.needsUpdate = true; sp.visible = true;
+    sp.scale.set(spec.height * t.image.width / t.image.height, spec.height, 1);
+  }, undefined, () => console.warn('素材の画像を読み込めませんでした', spec.file));
+  return g;
+}
+
+/* 神社の拝殿（石段・朱の柱・大きな屋根・しめ縄・鈴・さい銭箱）＋ おみくじ掛け＋ 石灯籠 */
+function makeShrine() {
+  const g = new THREE.Group();
+  const stone = lam(0xa8a49a), shu = lam(0xd23a2a, { emissive: 0x3a0a04 }), wood = lam(0x7a5233), roofM = lam(0x4a6a60); // 屋根は緑青色
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.006, 0.05), stone); base.position.y = 0.003; g.add(base);
+  const step = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.003, 0.008), stone); step.position.set(0, 0.0015, 0.029); g.add(step);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.022, 0.034), wood); body.position.y = 0.017; g.add(body);
+  [[-0.021, 0.018], [0.021, 0.018], [-0.021, -0.016], [0.021, -0.016], [-0.007, 0.018], [0.007, 0.018]].forEach(([x, z]) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 0.022, 6), shu); c.position.set(x, 0.017, z); g.add(c); });
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.016), new THREE.MeshBasicMaterial({ color: 0xffc46a })); door.position.set(0, 0.016, 0.0172); g.add(door);
+  // 大きな切妻屋根（反りの代わりに軒を深く）
+  const rs = new THREE.Shape(); rs.moveTo(-0.029, 0); rs.lineTo(0.029, 0); rs.lineTo(0, 0.012); rs.closePath(); // 切妻屋根の断面
+  const roofGeo = new THREE.ExtrudeGeometry(rs, { depth: 0.064, bevelEnabled: false }); roofGeo.translate(0, 0, -0.032); roofGeo.rotateY(Math.PI / 2);
+  const roof = new THREE.Mesh(roofGeo, roofM); roof.position.y = 0.028; g.add(roof);
+  roof.scale.z = 0.85;
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.003, 0.004), lam(0x1d2424)); ridge.position.y = 0.0405; g.add(ridge);
+  [-1, 1].forEach(s => [-1, 1].forEach(t => { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.0018, 0.012, 0.0018), lam(0x1d2424)); ch.position.set(s * 0.031, 0.044, t * 0.003); ch.rotation.x = t * 0.5; g.add(ch); })); // 千木
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.014, 0.008), new THREE.MeshBasicMaterial({ map: labelTex(C.DIORAMA.shrineName, 96, 56, '#1d1b22', '#ffd23a', '900 26px serif') }));
+  plaque.position.set(0, 0.03, 0.0245); g.add(plaque);
+  // しめ縄と紙垂
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.04, 6), lam(0xe8d9a8)); rope.rotation.z = Math.PI / 2; rope.position.set(0, 0.027, 0.0195); g.add(rope);
+  const paper = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  [-0.012, 0, 0.012].forEach(x => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.0025, 0.006), paper); sh.position.set(x, 0.0225, 0.0198); g.add(sh); });
+  // 鈴とさい銭箱
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffcf3a })); bell.position.set(0, 0.024, 0.021); g.add(bell);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.006, 0.006), wood); box.position.set(0, 0.009, 0.024); g.add(box);
+  // 石灯籠（左右）
+  [-0.028, 0.028].forEach(x => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.0028, 0.014, 6), stone); post.position.set(x, 0.007, 0.03); g.add(post);
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.004, 6), stone); hood.position.set(x, 0.0175, 0.03); g.add(hood);
+    const fire = glowSprite(0xffc46a, 0.014, 0.8); fire.position.set(x, 0.0145, 0.03); g.add(fire);
+  });
+  // おみくじ掛け（白いおみくじがたくさん結ばれている）
+  const rack = new THREE.Group(); rack.position.set(0.042, 0, 0.006);
+  [-0.009, 0.009].forEach(x => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0008, 0.0008, 0.018, 5), wood); p.position.set(x, 0.009, 0); rack.add(p); });
+  [0.012, 0.017].forEach(y => { const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.02, 5), wood); bar.rotation.z = Math.PI / 2; bar.position.y = y; rack.add(bar);
+    for (let i = 0; i < 6; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.0018, 0.0035, 0.0012), paper); k.position.set(-0.0075 + i * 0.003, y - 0.0012, 0); k.rotation.z = (Math.random() - 0.5) * 0.4; rack.add(k); } });
+  g.add(rack);
+  g.scale.setScalar(1.25); // 大きめに
+  return g;
+}
+
+/* 大きな鳥居（明神鳥居）。道路をまたいで立ち、トラックがくぐる */
+function makeTorii(W = 0.078, H = 0.1) {          // W＝柱と柱の間、H＝高さ（道路をまたげる立体の鳥居）
+  const g = new THREE.Group();
+  const paint = canvasTex(64, 256, (x, w, h) => {          // 朱塗りの木目
+    x.fillStyle = '#d9431f'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,140,90' : '120,20,0'},${Math.random() * .12})`; x.fillRect(Math.random() * w, 0, 1 + Math.random() * 2, h); }
+  });
+  const shu = new THREE.MeshLambertMaterial({ map: paint, emissive: 0x3a0804 }), black = lam(0x161210), rope = lam(0xc9b27a), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const pr = W * 0.075;
+  [-1, 1].forEach(s => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.08, H, 14), shu); p.position.set(s * W / 2, H / 2, 0); g.add(p);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(pr * 1.35, pr * 1.35, H * 0.12, 14), black); b.position.set(s * W / 2, H * 0.06, 0); g.add(b); // 根巻き
+  });
+  const nuki = new THREE.Mesh(new THREE.BoxGeometry(W * 1.42, pr * 1.1, pr * 1.1), shu); nuki.position.y = H * 0.74; g.add(nuki);           // 貫
+  const shimaki = new THREE.Mesh(new THREE.BoxGeometry(W * 1.5, pr * 1.3, pr * 1.7), shu); shimaki.position.y = H * 0.93; g.add(shimaki); // 島木
+  const kg = new THREE.BoxGeometry(W * 1.85, pr * 1.3, pr * 2.1, 24, 1, 1);                                                                  // 笠木：両端が反り上がる
+  const kp = kg.attributes.position; for (let i = 0; i < kp.count; i++) { const xx = kp.getX(i) / (W * 0.925); kp.setY(i, kp.getY(i) + Math.pow(Math.abs(xx), 3) * H * 0.06); }
+  kg.computeVertexNormals();
+  const kasagi = new THREE.Mesh(kg, black); kasagi.position.y = H * 0.93 + pr * 1.3; g.add(kasagi);
+  const gaku = new THREE.Mesh(new THREE.BoxGeometry(W * 0.16, H * 0.15, pr * 0.6), black); gaku.position.set(0, H * 0.835, pr * 0.5); g.add(gaku); // 額
+  const ropeGeo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-W / 2, H * 0.71, pr), new THREE.Vector3(0, H * 0.6, pr * 1.3), new THREE.Vector3(W / 2, H * 0.71, pr)), 16, pr * 0.32, 6);
+  g.add(new THREE.Mesh(ropeGeo, rope));                                                                                                       // しめ縄
+  [-0.3, -0.1, 0.1, 0.3].forEach(t => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.05, H * 0.12), white);                       // 紙垂
+    sh.position.set(t * W, H * 0.6 - H * 0.08 + Math.abs(t) * H * 0.05, pr * 1.3); g.add(sh); });
+  const glow = glowSprite(0xff6a3c, W * 1.6, 0.25); glow.position.y = H * 0.55; g.add(glow);
+  return g;
+}
+
+function buildDiorama(center) {
+  const DI = C.DIORAMA, H = 0.001;
+  const g = new THREE.Group(); g.position.copy(center); g.scale.setScalar(0.001);
+  const toCam = Math.atan2(-center.z, -center.x);               // グラスから見た「お客さん側」の角度
+  // 地面の台はなし：道路と建物が、本物のテーブルの上に直接立つ
+  // ローカル座標：x＝画面の右方向、f＝お客さん（カメラ）に向かう方向
+  const F = new THREE.Vector3(Math.cos(toCam), 0, Math.sin(toCam)), Rv = new THREE.Vector3(Math.sin(toCam), 0, -Math.cos(toCam));
+  const lp = (x, f, y = H) => Rv.clone().multiplyScalar(x).addScaledVector(F, f).setY(y);
+  // 参道：陸上トラック形（手前と奥がまっすぐ、左右が半円）の石畳
+  const Rr = DI.roadRadius, Ls = DI.roadStraight, rw = 0.04;
+  const L = 4 * Ls + 2 * Math.PI * Rr;                               // 一周の長さ
+  const path = (d, off = 0) => {                                     // 道のり d の位置 [x, f] と外向きの向き [nx, nf]
+    d = ((d % L) + L) % L; const r = Rr + off, s1 = 2 * Ls, s2 = s1 + Math.PI * Rr, s3 = s2 + 2 * Ls;
+    if (d < s1) return [-Ls + d, r, 0, 1];                                            // 手前の直線（左→右）
+    if (d < s2) { const t = (d - s1) / Rr; return [Ls + r * Math.sin(t), r * Math.cos(t), Math.sin(t), Math.cos(t)]; } // 右のカーブ
+    if (d < s3) return [Ls - (d - s2), -r, 0, -1];                                    // 奥の直線（右→左）
+    const t = (d - s3) / Rr; return [-Ls - r * Math.sin(t), -r * Math.cos(t), -Math.sin(t), -Math.cos(t)]; // 左のカーブ
+  };
+  const ribbon = (off, width, color, y) => {                         // 道のりに沿った帯（道路・白線）
+    const n = 160, pos = [], idx = [];
+    for (let i = 0; i <= n; i++) { const [x, f, nx, nf] = path(L * i / n, off);
+      const o = lp(x + nx * width / 2, f + nf * width / 2, y), q = lp(x - nx * width / 2, f - nf * width / 2, y); pos.push(o.x, o.y, o.z, q.x, q.y, q.z);
+      if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, color.isMaterial ? color : new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); g.add(m); return m;
+  };
+  const stone = canvasTex(256, 64, (x, w, h) => {                   // 石畳（車が走る道路ではなく、歩く参道）
+    x.fillStyle = '#8f8678'; x.fillRect(0, 0, w, h);
+    for (let row = 0; row < 2; row++) for (let i = -1; i < 9; i++) {
+      const sx = i * 32 + (row ? 16 : 0), c = 170 + Math.random() * 40 | 0;
+      x.fillStyle = `rgb(${c},${c - 8},${c - 20})`; x.beginPath(); x.roundRect(sx + 2, row * 32 + 2, 28, 28, 5); x.fill();
+    }
+  });
+  stone.wrapS = THREE.RepeatWrapping; stone.repeat.set(Math.round(L / 0.03), 1);
+  const pathMesh = ribbon(0, rw, new THREE.MeshLambertMaterial({ map: stone, side: THREE.DoubleSide }), H + 0.0008);
+  { const uv = []; for (let i = 0; i <= 160; i++) uv.push(i / 160, 0, i / 160, 1); pathMesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }
+  [-rw / 2, rw / 2].forEach(o => ribbon(o, 0.0022, 0x6a6052, H + 0.0012));  // 縁石
+
+  // 配置
+  //   手前の直線：道路をまたぐ大鳥居
+  //   左のカーブ：小さな鳥居が3つ並ぶ参道（トラックがくぐる）
+  //   右のカーブの外：太陽神社（トラックはここでおみくじを届ける）
+  //   奥の直線（グラスのうしろ）は空ける（建物が本物のグラスにかぶらないように）
+  const pops = [];
+  const A = DI.assets || {};
+  const faceFront = (obj) => { obj.rotation.y = Math.atan2(F.x, F.z); };    // 正面をお客さん側へ
+  const place = (obj, x, f, w, d) => { obj.position.copy(lp(x, f)); faceFront(obj); g.add(obj); pops.push(obj);
+    g.add(makeShadow(obj.position, obj.rotation.y, w, d)); return obj; };   // テーブルに落ちる影で「立っている」感じを出す
+  const addTorii = (d, h, tilt) => {                                 // 道のり d の位置で、道路をまたぐ鳥居
+    const [x, f, nx, nf] = path(d); const nw = Rv.clone().multiplyScalar(nx).addScaledVector(F, nf);
+    const torii = makeTorii((rw + 0.03) / Math.cos(tilt), h);
+    torii.position.copy(lp(x, f)); torii.rotation.y = Math.atan2(-nw.z, nw.x) + tilt;
+    g.add(torii); pops.push(torii);
+    g.add(makeShadow(torii.position, torii.rotation.y + Math.PI / 2, 0.02, rw + 0.06));
+  };
+  const s3 = 4 * Ls + Math.PI * Rr;                                  // 左のカーブの始まり（道のり）
+  addTorii(Ls, DI.toriiHeight || 0.11, 0.8);                         // 手前の大鳥居（斜めに置いて、正面から見ても形がわかるように）
+  [0.25, 0.5, 0.75].forEach(k => addTorii(s3 + Math.PI * Rr * k, (DI.toriiHeight || 0.11) * 0.62, 0)); // 左の参道
+  const sw = (A.shrine && A.shrine.file ? A.shrine.height * 1.05 : 0.075) * 0.9;
+  const shrine = place(assetOr(A.shrine, makeShrine), Ls + Rr + rw / 2 + sw * 0.42, 0.0, sw, sw * 0.7);
+  // トラックが止まる場所（道のり）：神社にいちばん近い道路の位置
+  let aS = 0, bd = 1e9;
+  for (let i = 0; i < 400; i++) { const d = L * i / 400, [x, f] = path(d); const dd = lp(x, f).distanceTo(shrine.position); if (dd < bd) { bd = dd; aS = d; } }
+  const talk = makeTalk('');
+  talk.position.copy(shrine.position).add(new THREE.Vector3(0, (A.shrine && A.shrine.file ? A.shrine.height : 0.06) + 0.02, 0));
+  g.add(talk);
+  scene.add(g);
+  pops.forEach((o, i) => { o.userData.base = o.scale.x; o.userData.delay = 0.25 + i * 0.08; o.scale.setScalar(0.001); });
+  return { g, H, aS, shrine, talk, pops, t: 0,
+    L };
+}
+
+function sayTalk(sp, text, sec = 1.8, bg = '#ffffff', fg = '#1d1b22') {
+  const old = sp.material.map; sp.material.map = makeTalk(text, bg, fg).material.map; sp.material.needsUpdate = true; old && old.dispose();
+  sp.userData.t = sec;
+}
+
+function updateDiorama(dt) {
+  const d = diorama; if (!d) return;
+  d.t += dt;
+  d.g.scale.setScalar(Math.max(0.001, easeOutBack(Math.min(1, d.t / 0.8))));  // ジオラマがぽんっと広がる
+  d.pops.forEach(o => { const k = THREE.MathUtils.clamp((d.t - o.userData.delay) / 0.4, 0, 1); o.scale.setScalar(Math.max(0.001, easeOutBack(k) * o.userData.base)); });
+  d.talk.userData.t = (d.talk.userData.t || 0) - dt; d.talk.material.opacity = THREE.MathUtils.clamp(d.talk.userData.t * 3, 0, 1);
+}
+
+// 鳥居と神社が立ち上がる → 空を走るトラックから、神社におみくじが届く → 太陽がのぼる
+function startDioramaDelivery(center) {
+  if (!diorama) diorama = buildDiorama(center);
+  const D = diorama, DI = C.DIORAMA;
+  const rise = (delay) => setTimeout(() => { if (state.mode === 'delivering') startSunrise(glassPos.clone()); }, delay);
+  if (D.started) { setGuide('☀️ グラスのむこうに注目…'); rise(900); return; } // 「もう一度見る」：太陽だけもう一度
+  D.started = true;
+  setGuide('⛩️ テーブルに、鳥居と神社があらわれた！', '空を走るトラックが、おみくじを運んでくるよ');
+  setTimeout(() => {
+    if (state.mode !== 'delivering') return;
+    sayTalk(D.talk, DI.arriveText, 2.6, '#c8321e', '#ffffff');
+    if (navigator.vibrate) navigator.vibrate(30);
+    setGuide(`🚚 ${DI.shrineName}に、空からおみくじが届いた！`, 'つぎは、グラスのむこうに注目…');
+    rise(1300);
+  }, 2600);
+}
+
+function launchParcel(from) {
+  parcel = makeSun();
+  parcel.position.copy(from);
+  parcel.scale.setScalar(0.35);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  const to = camera.position.clone().addScaledVector(fwd, 0.45).addScaledVector(up, -0.03);
+  // グラスのむこうから真上へゆっくりのぼってから、目の前へ
+  const mid = from.clone().add(new THREE.Vector3(0, 0.26, 0));
+  Object.assign(parcel.userData, { phase: 'fly', t: 0, p0: from.clone(), p1: mid, p2: to, dur: 3.4 });
+  scene.add(parcel);
+}
+
+const _q = {};
+function updateParcel(dt, time) {
+  if (!parcel) return;
+  const u = parcel.userData; u.t += dt;
+  u.halo.material.opacity = 0.3 + Math.sin(time * 2) * 0.06;
+  u.rays.rotation.z += dt * (u.phase === 'open' ? 5 : 0.3);           // 光の筋がゆっくり回る（開くときは速く）
+  u.sparks.rotation.y += dt * 0.6; u.glints.rotation.z += dt * 0.15; u.core.rotation.y += dt * 0.12;
+  if (!_q.m) { _q.m = new THREE.Matrix4(); _q.q = new THREE.Quaternion(); _q.up = new THREE.Vector3(0, 1, 0); }
+  const face = () => { _q.m.lookAt(camera.position, parcel.position, _q.up); return _q.q.setFromRotationMatrix(_q.m); }; // 太陽の正面をこちらへ
+  if (u.card && !u.cardFree) u.card.quaternion.copy(camera.quaternion).premultiply(parcel.quaternion.clone().invert()); // おみくじは常にこちら向き
+
+  if (u.phase === 'fly') {               // ① グラスのむこうからのぼって、目の前へ
+    const k = Math.min(1, u.t / u.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const a = u.p0.clone().lerp(u.p1, e), b = u.p1.clone().lerp(u.p2, e);
+    parcel.position.copy(a.lerp(b, e));
+    parcel.scale.setScalar(0.35 + 0.65 * Math.min(1, e * 1.4));
+    parcel.quaternion.copy(face());
+    u.coreU.uWarm.value = 1 - e;                                   // 朝日の赤から、昼の明るさへ
+    if (k >= 1) { u.phase = 'idle'; u.t = 0; u.base = parcel.position.clone(); state.mode = 'waitTap'; onRevealReady(); }
+  } else if (u.phase === 'idle') {       // ② 目の前でふわふわ、ゆっくり脈打つ
+    parcel.position.y = u.base.y + Math.sin(u.t * 2.2) * 0.01;
+    parcel.quaternion.slerp(face(), 0.1);
+    const p = 1 + Math.sin(u.t * 2.4) * 0.05;
+    u.glow.scale.setScalar(u.S * 2.1 * p);
+  } else if (u.phase === 'open') {       // ③ タップ：太陽がふくらんで「パァッ」→ おみくじが目の前に来て開く
+    const t = u.t;
+    if (t < 0.5) { const s = 1 + t * 0.5 + Math.sin(t * 30) * 0.03; u.box.scale.setScalar(s); u.glow.scale.setScalar(u.S * (2.1 + t * 3)); u.coreU.uBoost.value = t * 1.6; }
+    if (t >= 0.5 && !u.popped) {
+      u.popped = true; u.core.visible = false; u.shell.visible = false; u.rays.visible = false; u.halo.visible = false; u.glints.visible = false;
+      const sp = u.splash.geometry.attributes;
+      for (let i = 0; i < u.splashV.length / 3; i++) sp.size.setX(i, 0.006 + Math.random() * 0.012);
+      sp.size.needsUpdate = true;
+      if (navigator.vibrate) navigator.vibrate(40);
+      // おみくじを太陽から取り出して、カメラの目の前へ
+      u.cardFree = true;
+      const wp = u.card.getWorldPosition(new THREE.Vector3());
+      parcel.remove(u.card); scene.add(u.card); u.card.position.copy(wp);
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      u.cFrom = wp; u.cTo = camera.position.clone().addScaledVector(fwd, 0.24);
+    }
+    if (u.popped) {
+      const tt = t - 0.5;
+      const sp = u.splash.geometry.attributes.position;           // 光の粒がはじける
+      for (let i = 0; i < sp.count; i++) sp.setXYZ(i, u.splashV[i * 3] * tt * (1 - tt * 0.4), u.splashV[i * 3 + 1] * tt - 0.1 * tt * tt, u.splashV[i * 3 + 2] * tt * (1 - tt * 0.4));
+      sp.needsUpdate = true;
+      u.glow.material.opacity = Math.max(0, 0.6 - tt);
+      const k = Math.min(1, tt / 0.9), e = 1 - Math.pow(1 - k, 3);
+      u.card.position.lerpVectors(u.cFrom, u.cTo, e);
+      u.card.quaternion.copy(camera.quaternion);
+      const sc = 1 + e * 0.35;
+      // ひらく：ふわっと近づいたあと、紙がほどけるように横に広がって光る
+      const o = THREE.MathUtils.clamp((tt - 0.9) / 0.5, 0, 1);
+      u.card.scale.set(sc * (1 + o * 0.6), sc * (1 - o * 0.85), 1);
+      u.card.rotation.z += Math.sin(tt * 9) * 0.004 * (1 - o);
+      u.card.material.uniforms.uGlow.value = o * 0.9;
+      u.card.material.uniforms.uOpacity.value = 1 - Math.max(0, (o - 0.6) / 0.4);
+      if (o > 0.55 && !u.burst) {
+        u.burst = true;
+        $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+        if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
+      }
+      if (o >= 1 && state.mode === 'opening') { state.mode = 'result'; scene.remove(u.card); showResult(); }
+    }
+  }
+}
+
+function clearParcel() {
+  if (parcel) { scene.remove(parcel); if (parcel.userData.card) scene.remove(parcel.userData.card); parcel = null; }
+  if (sunrise) { scene.remove(sunrise); sunrise = null; }
+  $('#tapLabel').classList.add('hidden'); $('#dirHint').classList.add('hidden');
+}
+
+
+/* ---- のぼる太陽（太陽の泡。中におみくじが入っている） ---- */
+// おみくじの動画を、白い背景をぬいて板に貼る
+const KEY_FS = `
+  uniform sampler2D uMap; uniform float uOpacity; uniform float uGlow;
+  varying vec2 vUv;
+  void main(){
+    vec4 c = texture2D(uMap, vUv);
+    float m = min(c.r, min(c.g, c.b));
+    float a = 1.0 - smoothstep(0.90, 0.975, m);          // 白い背景 → 透明
+    gl_FragColor = vec4(c.rgb + uGlow, a * uOpacity);
+  }`;
+let omikujiTex = null;
+function omikujiVideoUrl() { // MP4 が再生できない環境では WebM を使う
+  const v = document.createElement('video');
+  return (C.REVEAL.videoWebm && !v.canPlayType('video/mp4; codecs="avc1.42E01E"')) ? C.REVEAL.videoWebm : C.REVEAL.video;
+}
+function makeOmikujiCard(h) {
+  const vid = $('#omikujiVid');
+  if (!vid.src) vid.src = omikujiVideoUrl();
+  vid.play().catch(() => {});
+  if (!omikujiTex) { omikujiTex = new THREE.VideoTexture(vid); omikujiTex.minFilter = THREE.LinearFilter; }
+  const aspect = (vid.videoWidth || 388) / (vid.videoHeight || 548);
+  const mat = new THREE.ShaderMaterial({ uniforms: { uMap: { value: omikujiTex }, uOpacity: { value: 1 }, uGlow: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: KEY_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), mat);
+  m.renderOrder = 3;
+  return m;
+}
+let _raysTex = null;
+function raysTex() {                    // まわりの光の筋
+  return _raysTex = _raysTex || canvasTex(512, 512, (x, w, h) => {
+    x.translate(w / 2, h / 2);
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      x.rotate(Math.PI * 2 / n);
+      const g = x.createLinearGradient(0, 0, 0, -w / 2);
+      g.addColorStop(0.2, 'rgba(255,200,110,.9)'); g.addColorStop(1, 'rgba(255,160,60,0)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(-10, 0); x.lineTo(0, -w / 2); x.lineTo(10, 0); x.closePath(); x.fill();
+    }
+  });
+}
+/* ---- 太陽の泡（3D）：ゆらめく太陽の玉を、シャボン玉のような泡がつつむ ---- */
+const SUN_VS = `
+  varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  void main(){ vP = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const SUN_FS = `
+  uniform float uTime; uniform float uBoost; uniform float uWarm;
+  varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float noise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+  float fbm(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+  void main(){
+    vec3 n = normalize(vN); float mu = clamp(dot(n, normalize(vV)), 0.0, 1.0);
+    vec3 p = normalize(vP) * 3.0;
+    float gran = fbm(p * 2.4 + vec3(0.0, uTime * 0.35, uTime * 0.2));   // ぶつぶつ（太陽の粒状斑）
+    float flow = fbm(p * 0.8 - vec3(uTime * 0.12, 0.0, uTime * 0.05)); // ゆっくり流れる明暗
+    vec3 core = vec3(1.0, 0.95, 0.68), mid = vec3(1.0, 0.7, 0.18), edge = vec3(0.92, 0.3, 0.04);
+    vec3 col = mix(edge, mid, smoothstep(0.0, 0.55, mu));
+    col = mix(col, core, smoothstep(0.72, 1.0, mu));                    // まんなかほど白く明るい（周辺減光）
+    col *= 0.72 + 0.45 * gran + 0.18 * flow;
+    col = mix(col, col * vec3(1.0, 0.62, 0.42), uWarm * 0.7);           // のぼりはじめは朝日の赤
+    col += uBoost * vec3(1.0, 0.92, 0.7);
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+const SHELL_FS = `
+  uniform float uTime; uniform float uOpacity;
+  varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  void main(){
+    vec3 n = normalize(vN);
+    float fres = pow(1.0 - abs(dot(n, normalize(vV))), 2.2);
+    vec3 film = 0.5 + 0.5 * cos(6.2832 * (fres * 1.2 + vP.y * 6.0 + uTime * 0.12 + vec3(0.0, 0.33, 0.67))); // 泡の虹色
+    vec3 col = mix(vec3(1.0, 0.78, 0.42), film, 0.35) * fres * 1.4;
+    float spec = pow(max(0.0, dot(n, normalize(vec3(-0.45, 0.55, 0.7)))), 60.0) * 1.6;   // つやの光
+    float spec2 = pow(max(0.0, dot(n, normalize(vec3(0.5, -0.4, 0.75)))), 24.0) * 0.35;
+    gl_FragColor = vec4(col + spec + spec2, (fres * 0.9 + spec + spec2) * uOpacity);
+  }`;
+// きらきら（十字に光る星）
+const GLINT_VS = `
+  attribute vec3 color; attribute float size; attribute float phase;
+  uniform float uTime; uniform float uScale;
+  varying vec3 vC; varying float vA; varying float vR;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = min(size * uScale / max(0.05, -mv.z), 220.0);
+    float tw = 0.5 + 0.5 * sin(uTime * (2.0 + phase) + phase * 9.0);
+    vA = 0.15 + 0.85 * pow(tw, 3.0); vR = phase * 3.0 + uTime * 0.4; vC = color;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const GLINT_FS = `
+  varying vec3 vC; varying float vA; varying float vR;
+  void main(){
+    vec2 c = gl_PointCoord - 0.5; float s = sin(vR), co = cos(vR); c = mat2(co, -s, s, co) * c;
+    float d = length(c);
+    float core = smoothstep(0.16, 0.0, d);
+    float cross = smoothstep(0.03, 0.0, abs(c.x)) * smoothstep(0.5, 0.0, abs(c.y)) + smoothstep(0.03, 0.0, abs(c.y)) * smoothstep(0.5, 0.0, abs(c.x));
+    float a = (core + cross * 0.9) * vA;
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vC * (0.75 + core), a);
+  }`;
+function makeGlints(n, rMin, rMax) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n);
+  const pal = [[1, 1, 1], [1, 0.95, 0.7], [1, 0.85, 0.5], [1, 0.75, 0.6]];
+  for (let i = 0; i < n; i++) {
+    const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().multiplyScalar(rMin + Math.pow(Math.random(), 1.6) * (rMax - rMin));
+    pos.set([v.x, v.y, v.z * 0.5], i * 3); col.set(pal[i % pal.length], i * 3);
+    size[i] = 0.012 + Math.random() * 0.03; phase[i] = Math.random() * 6.28;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+  geo.setAttribute('phase', new THREE.BufferAttribute(phase, 1));
+  const mat = new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, uScale: U.uScale }, vertexShader: GLINT_VS, fragmentShader: GLINT_FS,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 14;
+  return pts;
+}
+let _haloTex = null;
+function sunHaloTex() {                 // まわりの光（白 → 黄 → オレンジ → うすいピンクへ、やわらかく）
+  return _haloTex = _haloTex || canvasTex(256, 256, (x) => {
+    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(0.1, 'rgba(255,250,170,1)'); g.addColorStop(0.22, 'rgba(255,225,90,.9)');
+    g.addColorStop(0.38, 'rgba(255,170,70,.55)'); g.addColorStop(0.58, 'rgba(255,140,120,.2)'); g.addColorStop(0.8, 'rgba(255,150,150,.06)'); g.addColorStop(1, 'rgba(255,150,150,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  });
+}
+function haloSprite(size, opacity) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunHaloTex(), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  s.scale.set(size, size, 1); s.renderOrder = 10; return s;
+}
+function makeSun() {
+  const R = C.SUN.radius || 0.07;
+  const root = new THREE.Group(), box = new THREE.Group(); root.add(box);
+  const halo = haloSprite(R * 12, 0.3); root.add(halo);                 // 大きくやわらかい光
+  const glow = haloSprite(R * 4.2, 0.55); box.add(glow);                   // 太陽のすぐまわりの光
+  const rays = new THREE.Mesh(new THREE.PlaneGeometry(R * 5.5, R * 5.5), new THREE.MeshBasicMaterial({ map: raysTex(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.3 }));
+  rays.visible = C.SUN.rays !== false; rays.renderOrder = 11; box.add(rays);
+  const coreU = { uTime: U.uTime, uBoost: { value: 0 }, uWarm: { value: 1 } };
+  const core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.74, 48, 32), new THREE.ShaderMaterial({ uniforms: coreU, vertexShader: SUN_VS, fragmentShader: SUN_FS, transparent: true, depthTest: false, depthWrite: false })); // transparent にして、光（renderOrder 10）のあとに描く
+  core.renderOrder = 12; box.add(core);
+  const shellU = { uTime: U.uTime, uOpacity: { value: 1 } };
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), new THREE.ShaderMaterial({ uniforms: shellU, vertexShader: SUN_VS, fragmentShader: SHELL_FS,
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  shell.renderOrder = 15; box.add(shell);
+  // 中に浮かぶ、おみくじ（動画）
+  const card = makeOmikujiCard(R * 1.15);
+  card.position.z = R * 0.8; card.material.depthTest = false; card.renderOrder = 13; root.add(card);
+  // きらきら（十字の星）と、こまかい光の粒
+  const glints = makeGlints(70, R * 1.15, R * 3.6); root.add(glints);
+  const sparks = makePoints(40, { twinkle: 0.8, drift: 0.015 });
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * 6.28, r = R * (1.1 + Math.random() * 1.6);
+    sparks.geometry.attributes.position.setXYZ(i, Math.cos(a) * r, Math.sin(a) * r, (Math.random() - 0.5) * R);
+    sparks.geometry.attributes.color.setXYZ(i, 1, 0.85, 0.5); sparks.geometry.attributes.size.setX(i, 0.004 + Math.random() * 0.006);
+  }
+  sparks.material.depthTest = false; sparks.renderOrder = 14;
+  root.add(sparks);
+  // 開いたときにはじける光の粒
+  const N = 90, splash = makePoints(N, {}), splashV = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5).normalize().multiplyScalar(0.12 + Math.random() * 0.14);
+    splashV.set([v.x, v.y, v.z], i * 3); splash.geometry.attributes.color.setXYZ(i, 1, 0.8 + Math.random() * 0.2, 0.45 + Math.random() * 0.3);
+  }
+  splash.material.depthTest = false; splash.renderOrder = 16;
+  box.add(splash);
+  root.userData = { kind: 'sun', box, core, shell, coreU, shellU, rays, card, glow, halo, glints, sparks, splash, splashV, S: R * 2, phase: 'none', t: 0 };
+  return root;
+}
+
+// グラスのむこうが明るくなって、太陽がのぼってくる
+let sunrise = null;
+function startSunrise(at) {
+  if (sunrise) scene.remove(sunrise);
+  sunrise = new THREE.Group(); sunrise.position.copy(at);
+  const glow = haloSprite(0.02, 0.95); sunrise.add(glow);
+  const pts = makePoints(40, { twinkle: 0.6, drift: 0.015 });
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * 6.28, r = Math.random() * 0.06;
+    pts.geometry.attributes.position.setXYZ(i, Math.cos(a) * r, Math.random() * 0.08, Math.sin(a) * r);
+    pts.geometry.attributes.color.setXYZ(i, 1, 0.6 + Math.random() * 0.3, 0.25); pts.geometry.attributes.size.setX(i, 0.004 + Math.random() * 0.006);
+  }
+  sunrise.add(pts);
+  sunrise.userData = { t: 0, glow, pts };
+  scene.add(sunrise);
+  setGuide('🌅 グラスのむこうが、明るくなってきた…！');
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function updateSunrise(dt) {
+  if (!sunrise) return;
+  const u = sunrise.userData; u.t += dt;
+  const k = Math.min(1, u.t / 1.4);
+  u.glow.scale.setScalar(0.02 + k * 0.3);
+  u.glow.material.opacity = 0.9 * (u.t > 2.2 ? Math.max(0, 1 - (u.t - 2.2) / 0.8) : 1);
+  u.pts.position.y += dt * 0.03;
+  if (u.t > 1.2 && !u.launched) { u.launched = true; launchParcel(sunrise.position.clone().add(new THREE.Vector3(0, -0.03, 0))); setGuide('☀️ 太陽がのぼってきた！', '目の前まで来たらタップしてね'); }
+  if (u.t > 3.2) { scene.remove(sunrise); sunrise = null; }
+}
+const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+function onRevealReady() {
+  $('#tapLabel').textContent = 'タップしておみくじを開く！';
+  setGuide('☀️ 太陽をタップしてね！', '中のおみくじが開くよ');
+}
+
+/* ---- 花火（おみくじを開けたとき） ---- */
+const FW_VS = `
+  attribute vec3 vel; attribute vec3 color;
+  uniform float uT; uniform float uScale;
+  varying vec3 vC; varying float vA;
+  void main(){
+    float t = uT;
+    vec3 p = position + vel * (1.0 - exp(-t * 2.4)) - vec3(0.0, 0.6 * t * t, 0.0);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = min(0.45 * uScale / max(0.1, -mv.z), 200.0);
+    vA = clamp(1.0 - t / 2.6, 0.0, 1.0) * (0.65 + 0.35 * sin(t * 28.0 + position.x * 40.0 + vel.y * 9.0));
+    vC = color;
+    gl_Position = projectionMatrix * mv;
+  }`;
+function launchFireworks(count) {
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); fwd.y = 0;
+  if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
+  fwd.normalize();
+  const yaw = Math.atan2(fwd.z, fwd.x);
+  const palette = ['#ffb347', '#ff7a1a', '#c8321e', '#ffd9a0', '#ffffff', '#ffe08a'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const a = yaw + (Math.random() - 0.5) * 1.1, d = 7 + Math.random() * 1.5;
+      const origin = new THREE.Vector3(Math.cos(a) * d, 2.5 + Math.random() * 2, Math.sin(a) * d);
+      const N = 110, geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), col = new Float32Array(N * 3);
+      const c1 = new THREE.Color(palette[Math.floor(Math.random() * palette.length)]), c2 = new THREE.Color(palette[Math.floor(Math.random() * palette.length)]);
+      const radius = 1.4 + Math.random() * 0.8;
+      for (let j = 0; j < N; j++) {
+        const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().multiplyScalar(radius * (0.85 + Math.random() * 0.15));
+        pos.set([origin.x, origin.y, origin.z], j * 3); vel.set([v.x, v.y, v.z], j * 3);
+        const c = j % 3 ? c1 : c2; col.set([c.r, c.g, c.b], j * 3);
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('vel', new THREE.BufferAttribute(vel, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uScale: U.uScale }, vertexShader: FW_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const p = new THREE.Points(geo, mat); p.frustumCulled = false;
+      const flash = glowSprite(c1, radius * 3, 0.8); flash.position.copy(origin);
+      scene.add(p, flash); fireworks.push({ p, flash, t: 0 });
+    }, i * 380 + Math.random() * 200);
+  }
+}
+function updateFireworks(dt) {
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    const f = fireworks[i]; f.t += dt;
+    f.p.material.uniforms.uT.value = f.t;
+    f.flash.material.opacity = Math.max(0, 0.8 - f.t * 2);
+    if (f.t > 2.8) { scene.remove(f.p, f.flash); f.p.geometry.dispose(); f.p.material.dispose(); fireworks.splice(i, 1); }
+  }
+}
+
+/* 「タップして開けてね」ラベル位置／画面外にあるときは方向を案内 */
+function updateLabels() {
+  const label = $('#tapLabel'), hint = $('#dirHint');
+  let target = null, name = '';
+  if (parcel && (state.mode === 'waitTap' || state.mode === 'delivering')) { target = parcel.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, parcel.userData.S * parcel.scale.y * 1.1, 0)); name = '太陽'; }
+  if (!target) { label.classList.add('hidden'); hint.classList.add('hidden'); return; }
+  const local = target.clone().applyMatrix4(camera.matrixWorldInverse);
+  const p = target.clone().project(camera);
+  const onScreen = local.z < 0 && Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92;
+  if (onScreen) {
+    hint.classList.add('hidden');
+    if (state.mode === 'waitTap') {
+      label.style.left = ((p.x + 1) / 2 * innerWidth) + 'px';
+      label.style.top = ((1 - p.y) / 2 * innerHeight) + 'px';
+      label.classList.remove('hidden');
+    }
+  } else {
+    label.classList.add('hidden');
+    let txt;
+    if (Math.abs(local.y) > Math.abs(local.x) && local.z < 0) txt = local.y > 0 ? `${name}は上だよ ↑` : `${name}は下だよ ↓`;
+    else txt = local.x > 0 ? `${name}はこっち →` : `← ${name}はこっち`;
+    hint.textContent = txt; hint.classList.remove('hidden');
+  }
+}
+
+/* ---------------------------------------------------------------
+   操作：傾きセンサー／ドラッグで見回す、タップで太陽を開ける
+   --------------------------------------------------------------- */
+const orient = { has: false, alpha: 0, beta: 90, gamma: 0, offset: null };
+let dragYaw = 0, dragPitch = -0.3; // センサーが無いときの初期の向き（少し下＝テーブルを見る）
+function setupOrientation(sensorOK) {
+  if (sensorOK) {
+    addEventListener('deviceorientation', (e) => {
+      if (e.alpha == null) return;
+      if (orient.offset == null) orient.offset = e.alpha; // 最初に向いていた方向を「正面」にする
+      orient.has = true; orient.alpha = e.alpha; orient.beta = e.beta; orient.gamma = e.gamma;
+    });
+  }
+  // 1.5秒たってもセンサー値が来なければドラッグ操作モード
+  setTimeout(() => { if (!orient.has && !(state.mode === 'searching' && state.camOK)) setStatus('画面をドラッグして見回せます'); }, 1500);
+}
+
+const _o = {};
+function orientationQuaternion() {
+  if (!_o.e) {
+    _o.e = new THREE.Euler(); _o.q = new THREE.Quaternion(); _o.qz = new THREE.Quaternion(); _o.qy = new THREE.Quaternion();
+    _o.q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); _o.z = new THREE.Vector3(0, 0, 1); _o.y = new THREE.Vector3(0, 1, 0);
+  }
+  const deg = THREE.MathUtils.degToRad;
+  const alpha = deg(orient.alpha - orient.offset), beta = deg(orient.beta), gamma = deg(orient.gamma);
+  const screenAngle = deg((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  _o.e.set(beta, alpha, -gamma, 'YXZ');
+  _o.q.setFromEuler(_o.e).multiply(_o.q1).multiply(_o.qz.setFromAxisAngle(_o.z, -screenAngle));
+  _o.qy.setFromAxisAngle(_o.y, dragYaw); // ドラッグでの左右補正
+  return _o.qy.multiply(_o.q);
+}
+
+function setupPointer() {
+  const el = $('#gl');
+  let sx = 0, sy = 0, lx = 0, ly = 0, down = false, moved = false;
+  el.addEventListener('pointerdown', (e) => { down = true; moved = false; sx = lx = e.clientX; sy = ly = e.clientY; });
+  el.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
+    dragYaw += dx * 0.005;
+    if (!orient.has) dragPitch = THREE.MathUtils.clamp(dragPitch + dy * 0.004, -1.2, 0.9);
+  });
+  el.addEventListener('pointerup', (e) => { down = false; if (!moved) onTap(e.clientX, e.clientY); });
+  el.addEventListener('pointercancel', () => { down = false; });
+  $('#tapLabel').addEventListener('click', () => openParcel());
+}
+
+function onTap(x, y) {
+  if (state.mode !== 'waitTap' || !parcel) return;
+  const p = parcel.getWorldPosition(new THREE.Vector3()).project(camera);
+  const px = (p.x + 1) / 2 * innerWidth, py = (1 - p.y) / 2 * innerHeight;
+  if (Math.hypot(x - px, y - py) < Math.max(110, innerWidth * 0.28)) openParcel();
+}
+
+function openParcel() {
+  if (state.mode !== 'waitTap' || !parcel) return;
+  state.mode = 'opening';
+  parcel.userData.phase = 'open'; parcel.userData.t = 0;
+  $('#tapLabel').classList.add('hidden');
+  setGuide('☀️ パァッ……！');
+}
+
+/* ---------------------------------------------------------------
+   描画ループ
+   --------------------------------------------------------------- */
+let lastFrame = 0;
+const camTarget = {};
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (now - lastFrame < 1000 / C.PERFORMANCE.maxFps - 2) return;
+  lastFrame = now;
+  const dt = Math.min(0.05, clock.getDelta()), time = clock.elapsedTime;
+  U.uTime.value = time;
+
+  // カメラの向き（センサー or ドラッグ）
+  if (!camTarget.q) { camTarget.q = new THREE.Quaternion(); camTarget.e = new THREE.Euler(0, 0, 0, 'YXZ'); }
+  if (orient.has) camTarget.q.copy(orientationQuaternion());
+  else camTarget.q.setFromEuler(camTarget.e.set(dragPitch, dragYaw, 0, 'YXZ'));
+  camera.quaternion.slerp(camTarget.q, 0.3);
+  camera.updateMatrixWorld();
+
+  if (state.mode === 'searching') runDetection(now);
+  updateSkyTrucks(dt, time);
+  updateParcel(dt, time);
+  updateSunrise(dt);
+  updateDiorama(dt);
+  updateFireworks(dt);
+  updateLabels();
+  renderer.render(scene, camera);
+}
+
+/* ---------------------------------------------------------------
+   5. 結果
+   --------------------------------------------------------------- */
+function showResult() {
+  const f = state.fortune || drawFortune();
+  const S = C.SEASONS[state.season];
+  state.mode = 'result';
+  const d = new Date();
+  $('#guide').classList.add('hidden');
+  // アニメーションをやり直すため要素を差し替え
+  const slip = $('#slip'); const clone = slip.cloneNode(true); slip.replaceWith(clone);
+  $('#rSeason').innerHTML = `${d.getMonth() + 1}月${d.getDate()}日（${S.jp}）<br>${C.SHOP.name}`;
+  $('#rRank').textContent = f.rank;
+  $('#rMsg').textContent = f.message;
+  $('#rDishName').textContent = f.dish.name;
+  $('#rDishDesc').textContent = f.dish.desc;
+  $('#rDishNote').textContent = C.DISH_NOTE || '';
+  const img = $('#rDishImg');
+  img.innerHTML = '';
+  if (f.dish.image) { const im = new Image(); im.src = f.dish.image; im.alt = f.dish.name; img.appendChild(im); }
+  else img.textContent = f.dish.emoji || '🍽️';
+  $('#result').classList.add('active');
+  $('#result').scrollTop = 0;
+  if (state.revealed) { revealFortune(false); return; } // 2回目以降はすぐ運勢を表示
+  $('#result').classList.remove('done');
+  $('#commentCard').classList.remove('hidden');
+}
+
+/* ひと言アンケート（おみくじを開けたあと、運勢の前） */
+(function buildQuickChips() {
+  const box = $('#quickChips');
+  C.SURVEY.quickComments.forEach(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t;
+    b.onclick = () => {
+      const ta = $('#q4'); const cur = ta.value.trim();
+      if (cur.includes(t)) return;
+      ta.value = (cur ? cur + ' ' : '') + t; b.classList.add('on'); $('#commentErr').textContent = '';
+    };
+    box.appendChild(b);
+  });
+  $('#q4').maxLength = C.SURVEY.commentMaxLength;
+})();
+$('#commentBtn').onclick = () => {
+  const c = $('#q4').value.trim().slice(0, C.SURVEY.commentMaxLength);
+  if (C.SURVEY.commentRequired && !c) { $('#commentErr').textContent = 'ひと言だけ入れてね（上のボタンでもOK）'; return; }
+  state.answers.comment = c;
+  sendAnswers();          // ここでアンケートをまとめて送信
+  revealFortune(true);
+};
+function revealFortune(celebrate) {
+  state.revealed = true;
+  $('#commentCard').classList.add('hidden');
+  $('#slip').classList.add('revealed');
+  $('#result').classList.add('done');
+  if (celebrate) {
+    $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+    if (renderer) launchFireworks(state.fortune.fireworks || 3);
+  }
+}
+
+// 「もう一度見る」：同じ運勢のまま、演出をもう一度
+$('#againBtn').onclick = () => {
+  $('#result').classList.remove('active');
+  if (!renderer || !glassPos) { showResult(); return; }
+  startDelivery();
+};
+
+/* =====================================================================
+   6. 記念写真：鳥居と神社がまんなかにどん。おみくじとメニュー札がひらひら落ちてくる
+   ===================================================================== */
+const PH = { stream: null, facing: 'user', raf: 0, items: [], imgs: {}, ready: null, last: 0, t: 0, open: false };
+const phVideo = document.createElement('video');
+phVideo.muted = true; phVideo.playsInline = true; phVideo.setAttribute('playsinline', '');
+const loadImg = (src) => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+
+function phPrepare() {
+  if (PH.ready) return PH.ready;
+  const P = C.PHOTO;
+  PH.ready = (async () => {
+    try { await document.fonts.load('60px "Yuji Syuku"'); } catch (e) {}
+    const [gate, slip, bg, sun, ...fuda] = await Promise.all([loadImg(C.SCENERY.dir + P.gate), loadImg(C.SCENERY.dir + P.slip), loadImg(C.SHOP.photos[0]),
+      loadImg(C.SCENERY.dir + C.SUN.image), ...P.fuda.map(f => loadImg(C.SCENERY.dir + f))]);
+    PH.imgs = { gate, slip, bg, sun, fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
+  })();
+  return PH.ready;
+}
+
+// 落ちてくるもの（おみくじ・メニュー札）
+function phSpawn(item, W, H, first) {
+  const isSlip = Math.random() < 0.35 || !PH.imgs.fuda.length;
+  const img = isSlip ? PH.imgs.slip : PH.imgs.fuda[Math.floor(Math.random() * PH.imgs.fuda.length)];
+  const w = W * (isSlip ? 0.1 + Math.random() * 0.05 : 0.075 + Math.random() * 0.03);
+  return Object.assign(item || {}, {
+    img, w, h: img ? w * img.height / img.width : w * 2,
+    x: Math.random() * W, y: first ? Math.random() * H * 1.1 - H * 0.2 : -W * 0.3,
+    vy: H * (0.07 + Math.random() * 0.06),                         // ゆっくり落ちる
+    sway: W * (0.03 + Math.random() * 0.05), sf: 0.8 + Math.random() * 1.2, ph: Math.random() * 6.28,
+    rot: Math.random() * 6.28, rs: (Math.random() - 0.5) * 1.6,
+    flip: Math.random() * 6.28, fs: 1.5 + Math.random() * 2.5      // くるくる裏返る（ひらひら）
+  });
+}
+
+function phResize() {
+  const cv = $('#photoCanvas'), r = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r);
+}
+function drawCover(x, src, sw, sh, W, H, mirror) {
+  const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
+  x.save(); if (mirror) { x.translate(W, 0); x.scale(-1, 1); }
+  x.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); x.restore();
+}
+function phDraw(dt) {
+  const cv = $('#photoCanvas'), x = cv.getContext('2d'), W = cv.width, H = cv.height, P = C.PHOTO;
+  PH.t += dt;
+  // 背景：カメラ（使えないときは店内写真）
+  x.fillStyle = '#120d0a'; x.fillRect(0, 0, W, H);
+  if (PH.stream && phVideo.videoWidth) drawCover(x, phVideo, phVideo.videoWidth, phVideo.videoHeight, W, H, PH.facing === 'user');
+  else if (PH.imgs.bg) drawCover(x, PH.imgs.bg, PH.imgs.bg.width, PH.imgs.bg.height, W, H, false);
+  // 太陽（上）：光の筋がゆっくり回る
+  const sr = Math.min(W * P.sunR, H * 0.1), scx = W / 2, scy = H * P.sunY;
+  let g = x.createRadialGradient(scx, scy, sr * 0.6, scx, scy, sr * 3.2);
+  g.addColorStop(0, 'rgba(255,200,110,.7)'); g.addColorStop(0.4, 'rgba(255,150,60,.25)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(scx, scy); x.rotate(PH.t * 0.12); x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 16; i++) {
+    x.rotate(Math.PI / 8); const rg = x.createLinearGradient(0, 0, 0, -sr * 2.8);
+    rg.addColorStop(0.3, 'rgba(255,200,110,.32)'); rg.addColorStop(1, 'rgba(255,170,80,0)');
+    x.fillStyle = rg; x.beginPath(); x.moveTo(-sr * 0.14, 0); x.lineTo(0, -sr * 2.8); x.lineTo(sr * 0.14, 0); x.fill();
+  }
+  x.restore();
+  x.save(); x.shadowColor = 'rgba(255,150,50,.9)'; x.shadowBlur = sr * 0.5;
+  x.beginPath(); x.arc(scx, scy, sr, 0, 7); x.fillStyle = '#ff8a1f'; x.fill(); x.restore();
+  if (PH.imgs.sun) { x.save(); x.beginPath(); x.arc(scx, scy, sr, 0, 7); x.clip(); x.drawImage(PH.imgs.sun, scx - sr, scy - sr, sr * 2, sr * 2); x.restore(); }
+  // 鳥居と神社（太陽の下。太陽にはかぶらない）
+  const gi = PH.imgs.gate;
+  if (gi) {
+    const top = scy + sr * 1.35, maxH = H * 0.86 - top;               // 太陽の下〜日付の上まで
+    const gw = Math.min(W * P.gateWidth, maxH * gi.width / gi.height), gh = gw * gi.height / gi.width;
+    x.save(); x.shadowColor = 'rgba(255,150,60,.55)'; x.shadowBlur = W * 0.05;
+    x.drawImage(gi, (W - gw) / 2, top, gw, gh); x.restore();
+  }
+  // ひらひら落ちてくる、おみくじとメニュー札
+  if (PH.items.length === 0) for (let i = 0; i < P.fall; i++) PH.items.push(phSpawn(null, W, H, true));
+  PH.items.forEach(it => {
+    it.y += it.vy * dt; it.rot += it.rs * dt; it.flip += it.fs * dt;
+    const xx = it.x + Math.sin(PH.t * it.sf + it.ph) * it.sway;
+    if (it.y - it.h > H) phSpawn(it, W, H, false);
+    if (!it.img) return;
+    const fl = Math.cos(it.flip);
+    x.save(); x.translate(xx, it.y); x.rotate(it.rot); x.scale(Math.max(0.08, Math.abs(fl)), 1);
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = W * 0.01; x.shadowOffsetY = W * 0.006;
+    x.globalAlpha = fl < 0 ? 0.85 : 1;                             // 裏がえると少し暗く
+    x.drawImage(it.img, -it.w / 2, -it.h / 2, it.w, it.h); x.restore();
+  });
+  // フレーム：上に「串や太陽みくじ」と運勢、下に日付と店名
+  g = x.createLinearGradient(0, 0, 0, H * 0.16); g.addColorStop(0, 'rgba(18,13,10,.65)'); g.addColorStop(1, 'rgba(18,13,10,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H * 0.16);
+  g = x.createLinearGradient(0, H * 0.86, 0, H); g.addColorStop(0, 'rgba(18,13,10,0)'); g.addColorStop(1, 'rgba(18,13,10,.7)');
+  x.fillStyle = g; x.fillRect(0, H * 0.86, W, H * 0.14);
+  const u = W / 100;
+  x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = u * 1.2;
+  x.fillStyle = '#ffc56b'; x.font = `${u * 8}px "Yuji Syuku", serif`; x.textAlign = 'left';
+  x.fillText('串や太陽みくじ', u * 5, H * 0.06);
+  const rank = state.revealed && state.fortune ? state.fortune.rank : '';
+  if (rank) {                                                      // 運勢のハンコ
+    const cx = W - u * 13, cy = H * 0.065, r = u * 9;
+    x.save(); x.translate(cx, cy); x.rotate(0.22); x.shadowBlur = 0;
+    x.fillStyle = 'rgba(255,250,241,.92)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+    x.strokeStyle = '#c8321e'; x.lineWidth = u * 0.9; x.beginPath(); x.arc(0, 0, r - u * 0.8, 0, 7); x.stroke();
+    x.fillStyle = '#c8321e'; x.textAlign = 'center'; x.font = `${u * (rank.length > 1 ? 6.2 : 8)}px "Yuji Syuku", serif`; x.fillText(rank, 0, u * 0.4);
+    x.restore();
+  }
+  const d = new Date();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `900 ${u * 3.6}px "Zen Kaku Gothic New", sans-serif`;
+  x.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}  ${C.SHOP.name}`, W / 2, H * 0.955);
+  x.shadowBlur = 0;
+}
+function phLoop(now) {
+  if (!PH.open) return;
+  PH.raf = requestAnimationFrame(phLoop);
+  const dt = Math.min(0.05, (now - (PH.last || now)) / 1000); PH.last = now;
+  if (!$('#phPreview').classList.contains('hidden')) return;     // 撮ったあとは止める
+  phDraw(dt);
+}
+function stopStream(s) { if (s) s.getTracks().forEach(t => t.stop()); }
+async function startPhotoCam() {
+  stopStream(PH.stream); PH.stream = null;
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('no camera');
+    PH.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: PH.facing }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+    phVideo.srcObject = PH.stream; await phVideo.play().catch(() => {});
+    $('#phNote').textContent = '';
+  } catch (e) {
+    console.warn('記念写真のカメラを使えません', e);
+    $('#phNote').textContent = 'カメラが使えないので、お店の写真で撮れます';
+  }
+}
+async function openPhoto() {
+  PH.open = true; PH.items = []; PH.last = 0;
+  $('#photoScreen').classList.remove('hidden'); $('#phPreview').classList.add('hidden');
+  // ARのカメラは止める（カメラを同時に2つ使えないスマホがあるため）
+  if (video.srcObject) { stopStream(video.srcObject); video.srcObject = null; }
+  phResize();
+  await phPrepare();
+  cancelAnimationFrame(PH.raf); PH.raf = requestAnimationFrame(phLoop);
+  startPhotoCam();
+}
+function closePhoto() {
+  PH.open = false; cancelAnimationFrame(PH.raf);
+  stopStream(PH.stream); PH.stream = null;
+  $('#photoScreen').classList.add('hidden');
+  if (state.camOK) startCamera();                                  // 「もう一度見る」用にARのカメラを戻す
+}
+let phBlob = null;
+function shootPhoto() {
+  $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+  if (navigator.vibrate) navigator.vibrate(40);
+  $('#photoCanvas').toBlob(b => {
+    phBlob = b; if (!b) return;
+    const img = $('#phImg'); if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(b);
+    $('#phPreview').classList.remove('hidden');
+  }, 'image/jpeg', 0.92);
+}
+async function savePhoto() {
+  if (!phBlob) return;
+  const file = new File([phBlob], `kushiya-taiyo-omikuji-${Date.now()}.jpg`, { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '串や太陽みくじ' }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(phBlob); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener('click', (e) => { if (e.target.closest('#photoBtn')) openPhoto(); }); // 結果の紙は表示のたびに作り直すので、ここで受ける
+$('#phClose').onclick = closePhoto;
+$('#phFlip').onclick = () => { PH.facing = PH.facing === 'user' ? 'environment' : 'user'; startPhotoCam(); };
+$('#phShutter').onclick = shootPhoto;
+$('#phRetake').onclick = () => $('#phPreview').classList.add('hidden');
+$('#phSave').onclick = savePhoto;
+addEventListener('resize', () => { if (PH.open) { phResize(); PH.items = []; } });
+</script>
+</body>
+</html>
