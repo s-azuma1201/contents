@@ -20,11 +20,11 @@
     index.html / omikuji_pop.mp4 / omikuji_pop.webm / image/
       image/shop_*.webp   … 店内写真（トップの背景）
       image/sun_maru.webp … 店内の丸窓を切り抜いた「太陽」
-      image/taiyo_gate.webp … 鳥居＋神社（トップと記念写真のまんなか）
-      image/omikuji_slip.webp … 記念写真で落ちてくるおみくじ
-      image/fuda_01〜11.webp … 記念写真で落ちてくるメニュー札（お店の札の写真）
+      image/taiyo_gate.webp … 鳥居＋神社（トップとカメラ画面）
+      image/omikuji_slip.webp … 運勢がひらいたときに降ってくるおみくじ
+      image/huda/fuda_01〜11.webp … 運勢がひらいたときに降ってくるメニュー札（お店の札の写真）
       image/truck.webp … 空を走るトラック
-    ※画像はすべて image フォルダの中にそのまま入れてください（フォルダの中にフォルダは作りません）
+    ※メニュー札だけ image/huda フォルダ、ほかの画像は image フォルダに入れます
     ※カメラは HTTPS でないと使えません（GitHub Pages ならOK）。
     ※テーブルごとにQRを分けるなら URL に ?table=12 を付けると、回答に入ります。
 
@@ -144,27 +144,23 @@ window.APP_CONFIG = {
     open: "tap"
   },
 
-  /* ---------- 記念写真 ----------
-     結果の画面の「記念写真を撮る」から。鳥居と神社がまんなかに出て、おみくじとメニュー札がひらひら落ちてきます */
-  PHOTO: {
-    sunY: 0.29, sunR: 0.15,      // 上の太陽（位置：0=上〜1=下／半径：画面の横幅に対する割合）
-    gate: "taiyo_gate.webp",     // 太陽の下の鳥居＋神社（太陽にはかぶらない）
-    gateWidth: 0.7,              // 画面の横幅に対する大きさ（0〜1）
-    slip: "omikuji_slip.webp",   // 落ちてくるおみくじ
-    // 落ちてくるメニュー札（お店の札の写真）：ぼんじり・つくね・かわ・せせり・レバー・もも・砂肝・なんこつ・心臓・ささみわさび・山賊焼
-    fuda: ["fuda_01.webp", "fuda_02.webp", "fuda_03.webp", "fuda_04.webp", "fuda_05.webp", "fuda_06.webp",
-           "fuda_07.webp", "fuda_08.webp", "fuda_09.webp", "fuda_10.webp", "fuda_11.webp"],
-    fall: 22                     // 落ちてくる数
+  /* ---------- 運勢がひらいたときに降ってくるもの ---------- */
+  FALL: {
+    slip: "omikuji_slip.webp",   // おみくじ（image フォルダ）
+    // メニュー札（お店の札の写真。image/huda フォルダ）：ぼんじり・つくね・かわ・せせり・レバー・もも・砂肝・なんこつ・心臓・ささみわさび・山賊焼
+    fuda: ["huda/fuda_01.webp", "huda/fuda_02.webp", "huda/fuda_03.webp", "huda/fuda_04.webp", "huda/fuda_05.webp", "huda/fuda_06.webp",
+           "huda/fuda_07.webp", "huda/fuda_08.webp", "huda/fuda_09.webp", "huda/fuda_10.webp", "huda/fuda_11.webp"],
+    count: 20                    // 降ってくる数
   },
 
   /* ---------- グラスの前の神社 ----------
-     グラスが見つかったら、グラスの前をタップ → 鳥居と神社（トップと同じ絵）があらわれ、そこから太陽がのぼります */
+     枠にグラスを合わせてタップ → グラスの前に鳥居と神社（トップと同じ絵）があらわれ、そこから太陽がのぼります */
   GATE: {
     image: "taiyo_gate.webp",  // 鳥居＋神社の絵
     aspect: 1.27,              // 絵の横÷縦
-    height: 0.13,              // 高さ(m)。グラス（約15cm）より少し低め
-    front: 0.1,                // グラスの手前、何mのところに立てるか
-    name: "太陽神社"
+    height: 0.17,              // 高さ(m)。グラス（約15cm）より少し大きめ
+    front: 0.08,               // グラスの手前、何mのところに立てるか
+    name: "串や太陽神社"         // 神社の上に出る名前
   },
 
   /* ---------- トラック（空を走る） ---------- */
@@ -184,7 +180,7 @@ window.APP_CONFIG = {
 
   /* ---------- グラス検出（MediaPipe Object Detector） ---------- */
   DETECTION: {
-    enabled: true,                              // false にするとAI検出を使わず「太陽を呼ぶ」ボタンで進行
+    enabled: false,                             // false＝AIで探さず「枠に合わせてタップ」ですぐ進む（true にするとAIでグラスを見つけたら自動で進む）
     labels: ["cup", "wine glass", "bottle"],    // ドリンクとみなす物体（COCOのラベル名）
     scoreThreshold: 0.35,                       // 検出の確信度（上げると誤検出が減るが反応しにくくなる）
     requiredHits: 2,                            // 何回連続で見つけたら「ドリンク」と判定するか
@@ -343,6 +339,8 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
     linear-gradient(var(--gold),var(--gold)) left bottom/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/3px 26px no-repeat,
     linear-gradient(var(--gold),var(--gold)) right bottom/26px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/3px 26px no-repeat;
   filter:drop-shadow(0 0 5px rgba(255,160,60,.9));animation:breathe 2s ease-in-out infinite}
+.finder-tap{position:absolute;left:50%;top:calc(100% + 16px);translate:-50% 0;white-space:nowrap;background:var(--red);color:#fff;font-weight:900;font-size:1rem;
+  padding:8px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:bounce 1s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}}
 .det-box{position:absolute;border:2px solid var(--gold);border-radius:14px;box-shadow:0 0 18px rgba(255,160,60,.8);transition:all .12s linear}
 .det-box span{position:absolute;left:-2px;top:-28px;background:var(--gold);color:#3a1500;border-radius:8px;padding:2px 8px;font-size:.8rem;font-weight:900;white-space:nowrap}
@@ -374,7 +372,8 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
 #result.active::before{content:"";position:fixed;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;pointer-events:none;
   background:radial-gradient(circle,rgba(255,220,140,.9),rgba(255,160,60,.35) 18%,rgba(255,140,40,0) 45%);animation:openBurst 1.1s ease-out both}
 @keyframes openBurst{0%{transform:scale(.1);opacity:1}100%{transform:scale(1);opacity:0}}
-#fallCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+#fallCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}   /* 運勢の紙のうしろを降る */
+#result > :not(#fallCanvas){position:relative;z-index:1}
 @keyframes slipIn{0%{clip-path:inset(49% 0 49% 0);transform:scale(.92);filter:brightness(2)}55%{clip-path:inset(0 0 0 0);transform:scale(1.03);filter:brightness(1.3)}100%{clip-path:inset(0 0 0 0);transform:rotate(-1deg);filter:none}} /* まんなかから上下にひらく */
 .slip > *{animation:fadeup .5s ease-out .7s both}
 .slip .rv{display:none}
@@ -429,19 +428,6 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
 #result:not(.done) .result-actions{display:none}
 #result .legal{color:#fff}
 
-/* ---- 4. 記念写真 ---- */
-#photoScreen{position:fixed;inset:0;z-index:40;background:#000}
-#photoCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ph-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 112px);display:flex;justify-content:space-between;padding:0 14px;z-index:2}
-.ph-round{width:46px;height:46px;border-radius:50%;background:rgba(18,13,10,.55);border:1.5px solid rgba(255,255,255,.45);font-size:19px;font-weight:900;color:#fff}
-.ph-shutter{position:absolute;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom) + 62px);width:78px;height:78px;margin-left:-39px;border-radius:50%;
-  background:radial-gradient(circle,#fffaf1 0 56%,transparent 58%);border:4px solid var(--sun2);box-shadow:0 0 22px rgba(255,150,50,.8)}
-.ph-shutter:active{transform:scale(.93)}
-.ph-note{position:absolute;z-index:2;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);margin:0;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
-.ph-preview{position:absolute;inset:0;z-index:3;background:rgba(18,13,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
-.ph-preview img{max-width:100%;max-height:64vh;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-.ph-actions{width:100%;max-width:370px}
 </style>
 </head>
 <body>
@@ -484,7 +470,7 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
   <div id="tint"></div>
   <canvas id="gl"></canvas>
   <div class="ar-ui">
-    <div class="finder hidden" id="finder"></div>
+    <div class="finder hidden" id="finder"><span class="finder-tap">グラスを合わせて、タップ！</span></div>
     <div class="guide" id="guide">グラスをカメラに映してね</div>
     <div class="det-box hidden" id="detBox"><span id="detLabel"></span></div>
     <div id="foundLayer"></div>
@@ -498,28 +484,9 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
 <div id="flash"></div>
 <video id="omikujiVid" muted loop playsinline preload="auto" crossorigin="anonymous" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 
-<!-- ===================== 4. 記念写真 ===================== -->
-<div id="photoScreen" class="hidden">
-  <canvas id="photoCanvas"></canvas>
-  <div class="ph-top">
-    <button class="ph-round" id="phClose" type="button" aria-label="とじる">✕</button>
-    <button class="ph-round" id="phFlip" type="button" aria-label="カメラを切り替え">⟲</button>
-  </div>
-  <p class="ph-note" id="phNote"></p>
-  <button class="ph-shutter" id="phShutter" type="button" aria-label="撮影"></button>
-  <div class="ph-preview hidden" id="phPreview">
-    <img id="phImg" alt="撮った記念写真">
-    <div class="ph-actions">
-      <button class="btn-main" id="phSave" type="button">保存・シェアする</button>
-      <button class="btn-main btn-ghost" id="phRetake" type="button">撮りなおす</button>
-    </div>
-    <p class="note">保存できないときは、写真を長押しして保存してね</p>
-  </div>
-</div>
-
-<canvas id="fallCanvas" class="hidden" aria-hidden="true"></canvas>
 <!-- ===================== 3. 結果 ===================== -->
 <section id="result">
+  <canvas id="fallCanvas" class="hidden" aria-hidden="true"></canvas>
   <div class="slip" id="slip">
     <div class="slip-head"><h2>串や太陽みくじ</h2><small id="rSeason"></small></div>
     <div class="lockbox">
@@ -537,7 +504,6 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
       </div>
       <p class="dish-note" id="rDishNote"></p>
     </div>
-    <button class="share rv d4" id="photoBtn" type="button">📸 鳥居の前で記念写真を撮る</button>
   </div>
   <div class="comment-card" id="commentCard">
     <p class="cc-title">あと ひと言で、運勢オープン！</p>
@@ -833,23 +799,15 @@ async function startSearching() {
   hitCount = 0;
   clearTimeout(rescueTimer);
   $('#rescueBtn').classList.add('hidden');
-
-  if (!state.camOK) {
-    setGuide('串や太陽みくじへようこそ', 'カメラが使えないので3Dモードで遊べます');
-    $('#rescueBtn').classList.remove('hidden');
-    return;
-  }
-  setGuide('グラスをカメラに映してね', 'テーブルの上に、鳥居と神社があらわれるよ');
+  setStatus('');
   $('#finder').classList.remove('hidden');
-  rescueTimer = setTimeout(() => { if (state.mode === 'searching') $('#rescueBtn').classList.remove('hidden'); }, C.DETECTION.rescueAfterMs);
-
-  if (C.DETECTION.enabled) {
-    setStatus('AIを準備中…');
+  if (!state.camOK) setGuide('⛩️ 枠の中をタップしてね', 'カメラが使えないので3Dモードで遊べます');
+  else setGuide('⛩️ 枠にグラスを合わせて、タップ！', 'グラスの前に、神社があらわれるよ');
+  if (C.DETECTION.enabled) {                                       // （AIを使う設定のときだけ）見つけたら自動で進む
     detector = await preloadDetector();
-    if (state.mode === 'searching') setStatus(detector ? 'グラスを探しています…' : 'AIが使えないため、ボタンで呼んでね');
-    if (!detector) $('#rescueBtn').classList.remove('hidden');
   }
 }
+function finderRect() { const r = $('#finder').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
 
 $('#rescueBtn').onclick = () => { if (state.mode === 'searching') onDrinkFound(null); };
 
@@ -861,7 +819,7 @@ function onDrinkFound(screenRect) {
   $('#finder').classList.add('hidden');
   setStatus('');
   if (screenRect) {
-    const f = document.createElement('div'); f.className = 'found'; f.textContent = 'グラス発見！';
+    const f = document.createElement('div'); f.className = 'found'; f.textContent = 'えいっ！';
     $('#foundLayer').appendChild(f); setTimeout(() => f.remove(), 1300);
   }
   glassPos = glassWorldPosition(screenRect);
@@ -1106,7 +1064,9 @@ function startDelivery() {
     return;
   }
   const tableY = glassPos.y - C.DETECTION.glassHeightM;            // グラスの底＝テーブルの高さ（推定）
-  startGatePlacement(new THREE.Vector3(glassPos.x, tableY, glassPos.z));
+  gateSpot = gateSpotFor(new THREE.Vector3(glassPos.x, tableY, glassPos.z));
+  state.mode = 'placeGate';
+  spawnGate();                                                     // タップしたらすぐ、グラスの前に神社
 }
 
 /* ---- 空を走るトラック：お店のまわりの空を、何台かがぐるりと飛んでいる ---- */
@@ -1181,11 +1141,26 @@ function makeGate() {
     burstV.set([v.x, v.y, v.z], i * 3); burst.geometry.attributes.color.setXYZ(i, 1, 0.8 + Math.random() * 0.2, 0.4); burst.geometry.attributes.size.setX(i, 0.004 + Math.random() * 0.006);
   }
   burst.geometry.attributes.size.needsUpdate = true; burst.position.y = H * 0.3;
-  const g = new THREE.Group(); g.add(halo, sp, burst);
+  // 神社の名前の額（串や太陽神社）
+  const drawPlaque = (x, w, h) => {
+    x.clearRect(0, 0, w, h);
+    const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#4a2a16'); bg.addColorStop(1, '#2a160c');
+    x.fillStyle = bg; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 18); x.fill();
+    x.strokeStyle = '#ffb347'; x.lineWidth = 6; x.stroke();
+    const tg = x.createLinearGradient(0, 20, 0, h - 20); tg.addColorStop(0, '#fff1c8'); tg.addColorStop(0.5, '#ffc56b'); tg.addColorStop(1, '#ff8a1f');
+    x.fillStyle = tg; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let fs = 76; x.font = `${fs}px "Yuji Syuku", serif`; while (x.measureText(C.GATE.name).width > w - 60 && fs > 30) { fs -= 4; x.font = `${fs}px "Yuji Syuku", serif`; }
+    x.shadowColor = 'rgba(255,150,50,.8)'; x.shadowBlur = 14; x.fillText(C.GATE.name, w / 2, h / 2 + 4);
+  };
+  const plaqueTex = canvasTex(560, 140, drawPlaque);
+  document.fonts.load('60px "Yuji Syuku"').then(() => { drawPlaque(plaqueTex.image.getContext('2d'), 560, 140); plaqueTex.needsUpdate = true; }).catch(() => {});
+  const plaque = new THREE.Sprite(new THREE.SpriteMaterial({ map: plaqueTex, transparent: true }));
+  plaque.center.set(0.5, 0); plaque.scale.set(H * 1.05, H * 1.05 * 140 / 560, 1); plaque.position.y = H * 1.04;
+  const g = new THREE.Group(); g.add(halo, sp, plaque, burst);
   g.userData = { sp, halo, burst, burstV, t: 0, H };
   return g;
 }
-function gateSunStart() { return gate.position.clone().add(new THREE.Vector3(0, C.GATE.height * 0.62, 0)); } // 神社のうしろ（鳥居の中）から
+function gateSunStart() { return gate.position.clone().add(new THREE.Vector3(0, C.GATE.height * 0.55, 0)); } // 神社のうしろ（鳥居の中）から
 function startGatePlacement(center) {
   gateSpot = gateSpotFor(center);
   if (gateMarker) scene.remove(gateMarker);
@@ -1200,7 +1175,7 @@ function spawnGate() {
   gate = makeGate(); gate.position.copy(gateSpot); gate.scale.setScalar(0.001); scene.add(gate);
   state.mode = 'delivering';
   if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
-  setGuide(`⛩️ ${C.GATE.name}があらわれた！`, '鳥居のむこうに注目…');
+  setGuide(`⛩️ ${C.GATE.name}があらわれた！`, '鳥居のむこうから、なにかが…');
   setTimeout(() => { if (state.mode === 'delivering') startSunrise(gateSunStart()); }, 1500);
 }
 function updateGate(dt, time) {
@@ -1638,7 +1613,8 @@ function setupPointer() {
 }
 
 function onTap(x, y) {
-  if (state.mode === 'placeGate') { spawnGate(); return; }        // グラスの前（どこをタップしてもOK）
+  if (state.mode === 'searching') { onDrinkFound(finderRect()); return; } // 枠にグラスを合わせてタップ（どこをタップしてもOK）
+  if (state.mode === 'placeGate') { spawnGate(); return; }
   if (state.mode !== 'waitTap' || !parcel) return;
   const p = parcel.getWorldPosition(new THREE.Vector3()).project(camera);
   const px = (p.x + 1) / 2 * innerWidth, py = (1 - p.y) / 2 * innerHeight;
@@ -1672,7 +1648,7 @@ function loop(now) {
   camera.quaternion.slerp(camTarget.q, 0.3);
   camera.updateMatrixWorld();
 
-  if (state.mode === 'searching') runDetection(now);
+  if (state.mode === 'searching' && C.DETECTION.enabled) runDetection(now);
   updateSkyTrucks(dt, time);
   updateParcel(dt, time);
   updateSunrise(dt);
@@ -1745,8 +1721,8 @@ function revealFortune(celebrate) {
   if (celebrate) {
     $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
     if (renderer) launchFireworks(state.fortune.fireworks || 3);
-    celebrateFall();                                                // おみくじとメニュー札がひらひら降ってくる
   }
+  celebrateFall();                                                  // おみくじとメニュー札がひらひら降ってくる
 }
 
 // 「もう一度見る」：同じ運勢のまま、演出をもう一度
@@ -1757,22 +1733,18 @@ $('#againBtn').onclick = () => {
 };
 
 /* =====================================================================
-   6. 記念写真：鳥居と神社がまんなかにどん。おみくじとメニュー札がひらひら落ちてくる
+   6. 運勢がひらいたら、おみくじとメニュー札がひらひら降ってくる
    ===================================================================== */
-const PH = { stream: null, facing: 'user', raf: 0, items: [], imgs: {}, ready: null, last: 0, t: 0, open: false };
-const phVideo = document.createElement('video');
-phVideo.muted = true; phVideo.playsInline = true; phVideo.setAttribute('playsinline', '');
+const PH = { imgs: {}, ready: null };
 const loadImg = (src) => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 
 function phPrepare() {
   if (PH.ready) return PH.ready;
-  const P = C.PHOTO;
+  const F = C.FALL;
   PH.ready = (async () => {
-    try { await document.fonts.load('60px "Yuji Syuku"'); } catch (e) {}
-    const [gate, slip, bg, sun, ...fuda] = await Promise.all([loadImg(C.SCENERY.dir + P.gate), loadImg(C.SCENERY.dir + P.slip), loadImg(C.SHOP.photos[0]),
-      loadImg(C.SCENERY.dir + C.SUN.image), ...P.fuda.map(f => loadImg(C.SCENERY.dir + f))]);
-    PH.imgs = { gate, slip: slip || makeSlipFallback(), bg, sun, fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
-    if (!PH.imgs.fuda.length) console.warn('メニュー札の画像が見つかりません（image フォルダに fuda_01.webp などがあるか確認してください）');
+    const [slip, ...fuda] = await Promise.all([loadImg(C.SCENERY.dir + F.slip), ...F.fuda.map(f => loadImg(C.SCENERY.dir + f))]);
+    PH.imgs = { slip: slip || makeSlipFallback(), fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
+    if (!PH.imgs.fuda.length) console.warn('メニュー札の画像が見つかりません（image/huda フォルダに fuda_01.webp などがあるか確認してください）');
   })();
   return PH.ready;
 }
@@ -1801,71 +1773,6 @@ function phSpawn(item, W, H, first) {
   });
 }
 
-function phResize() {
-  const cv = $('#photoCanvas'), r = Math.min(devicePixelRatio || 1, 2);
-  cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r);
-}
-function drawCover(x, src, sw, sh, W, H, mirror) {
-  const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
-  x.save(); if (mirror) { x.translate(W, 0); x.scale(-1, 1); }
-  x.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); x.restore();
-}
-function phDraw(dt) {
-  const cv = $('#photoCanvas'), x = cv.getContext('2d'), W = cv.width, H = cv.height, P = C.PHOTO;
-  PH.t += dt;
-  // 背景：カメラ（使えないときは店内写真）
-  x.fillStyle = '#120d0a'; x.fillRect(0, 0, W, H);
-  if (PH.stream && phVideo.videoWidth) drawCover(x, phVideo, phVideo.videoWidth, phVideo.videoHeight, W, H, PH.facing === 'user');
-  else if (PH.imgs.bg) drawCover(x, PH.imgs.bg, PH.imgs.bg.width, PH.imgs.bg.height, W, H, false);
-  // 太陽（上）：光の筋がゆっくり回る
-  const sr = Math.min(W * P.sunR, H * 0.1), scx = W / 2, scy = H * P.sunY;
-  let g = x.createRadialGradient(scx, scy, sr * 0.6, scx, scy, sr * 3.2);
-  g.addColorStop(0, 'rgba(255,200,110,.7)'); g.addColorStop(0.4, 'rgba(255,150,60,.25)'); g.addColorStop(1, 'rgba(255,120,40,0)');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.save(); x.translate(scx, scy); x.rotate(PH.t * 0.12); x.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 16; i++) {
-    x.rotate(Math.PI / 8); const rg = x.createLinearGradient(0, 0, 0, -sr * 2.8);
-    rg.addColorStop(0.3, 'rgba(255,200,110,.32)'); rg.addColorStop(1, 'rgba(255,170,80,0)');
-    x.fillStyle = rg; x.beginPath(); x.moveTo(-sr * 0.14, 0); x.lineTo(0, -sr * 2.8); x.lineTo(sr * 0.14, 0); x.fill();
-  }
-  x.restore();
-  x.save(); x.shadowColor = 'rgba(255,150,50,.9)'; x.shadowBlur = sr * 0.5;
-  x.beginPath(); x.arc(scx, scy, sr, 0, 7); x.fillStyle = '#ff8a1f'; x.fill(); x.restore();
-  if (PH.imgs.sun) { x.save(); x.beginPath(); x.arc(scx, scy, sr, 0, 7); x.clip(); x.drawImage(PH.imgs.sun, scx - sr, scy - sr, sr * 2, sr * 2); x.restore(); }
-  // 鳥居と神社（太陽の下。太陽にはかぶらない）
-  const gi = PH.imgs.gate;
-  if (gi) {
-    const top = scy + sr * 1.35, maxH = H * 0.86 - top;               // 太陽の下〜日付の上まで
-    const gw = Math.min(W * P.gateWidth, maxH * gi.width / gi.height), gh = gw * gi.height / gi.width;
-    x.save(); x.shadowColor = 'rgba(255,150,60,.55)'; x.shadowBlur = W * 0.05;
-    x.drawImage(gi, (W - gw) / 2, top, gw, gh); x.restore();
-  }
-  // ひらひら落ちてくる、おみくじとメニュー札
-  if (PH.items.length === 0) for (let i = 0; i < P.fall; i++) PH.items.push(phSpawn(null, W, H, true));
-  drawFalling(x, W, H, PH.items, dt, PH.t, true);
-  // フレーム：上に「串や太陽みくじ」と運勢、下に日付と店名
-  g = x.createLinearGradient(0, 0, 0, H * 0.16); g.addColorStop(0, 'rgba(18,13,10,.65)'); g.addColorStop(1, 'rgba(18,13,10,0)');
-  x.fillStyle = g; x.fillRect(0, 0, W, H * 0.16);
-  g = x.createLinearGradient(0, H * 0.86, 0, H); g.addColorStop(0, 'rgba(18,13,10,0)'); g.addColorStop(1, 'rgba(18,13,10,.7)');
-  x.fillStyle = g; x.fillRect(0, H * 0.86, W, H * 0.14);
-  const u = W / 100;
-  x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = u * 1.2;
-  x.fillStyle = '#ffc56b'; x.font = `${u * 8}px "Yuji Syuku", serif`; x.textAlign = 'left';
-  x.fillText('串や太陽みくじ', u * 5, H * 0.06);
-  const rank = state.revealed && state.fortune ? state.fortune.rank : '';
-  if (rank) {                                                      // 運勢のハンコ
-    const cx = W - u * 13, cy = H * 0.065, r = u * 9;
-    x.save(); x.translate(cx, cy); x.rotate(0.22); x.shadowBlur = 0;
-    x.fillStyle = 'rgba(255,250,241,.92)'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
-    x.strokeStyle = '#e8650f'; x.lineWidth = u * 0.9; x.beginPath(); x.arc(0, 0, r - u * 0.8, 0, 7); x.stroke();
-    x.fillStyle = '#e8650f'; x.textAlign = 'center'; x.font = `${u * (rank.length > 1 ? 6.2 : 8)}px "Yuji Syuku", serif`; x.fillText(rank, 0, u * 0.4);
-    x.restore();
-  }
-  const d = new Date();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `900 ${u * 3.6}px "Zen Kaku Gothic New", sans-serif`;
-  x.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}  ${C.SHOP.name}`, W / 2, H * 0.955);
-  x.shadowBlur = 0;
-}
 function drawFalling(x, W, H, items, dt, t, respawn) {
   items.forEach(it => {
     it.y += it.vy * dt; it.rot += it.rs * dt; it.flip += it.fs * dt;
@@ -1879,86 +1786,28 @@ function drawFalling(x, W, H, items, dt, t, respawn) {
     x.drawImage(it.img, -it.w / 2, -it.h / 2, it.w, it.h); x.restore();
   });
 }
-// 運勢がひらいたときも、結果の画面におみくじとメニュー札がひらひら降ってくる
+// 結果の画面：最初はどさっと、そのあとも結果を見ているあいだ、ひらひら降りつづける
 async function celebrateFall() {
+  const run = PH.run = (PH.run || 0) + 1;                          // 前の降らせかたは止める
   await phPrepare();
   const cv = $('#fallCanvas'), r = Math.min(devicePixelRatio || 1, 2);
   cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r);
   const x = cv.getContext('2d'), W = cv.width, H = cv.height;
-  const items = []; for (let i = 0; i < 26; i++) { const it = phSpawn(null, W, H, false); it.y = -it.h - Math.random() * H * 0.8; it.vy *= 2.2; items.push(it); }
+  const items = [];
+  for (let i = 0; i < C.FALL.count; i++) { const it = phSpawn(null, W, H, false); it.y = -it.h - Math.random() * H * 0.9; items.push(it); }
   let last = 0, t = 0;
   cv.classList.remove('hidden');
   (function frame(now) {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; t += dt;
     x.clearRect(0, 0, W, H);
-    drawFalling(x, W, H, items, dt, t, false);
-    if (items.some(it => it.y - it.h <= H) && t < 12) requestAnimationFrame(frame); else cv.classList.add('hidden');
+    const fast = Math.max(1, 2.4 - t * 0.5);                       // はじめは速く、だんだんゆっくりに
+    items.forEach(it => { it.y += it.vy * dt * (fast - 1); });
+    drawFalling(x, W, H, items, dt, t, true);
+    if (PH.run === run && $('#result').classList.contains('active')) requestAnimationFrame(frame);
+    else if (PH.run !== run) return; else { x.clearRect(0, 0, W, H); cv.classList.add('hidden'); }
   })(performance.now());
 }
 
-function phLoop(now) {
-  if (!PH.open) return;
-  PH.raf = requestAnimationFrame(phLoop);
-  const dt = Math.min(0.05, (now - (PH.last || now)) / 1000); PH.last = now;
-  if (!$('#phPreview').classList.contains('hidden')) return;     // 撮ったあとは止める
-  phDraw(dt);
-}
-function stopStream(s) { if (s) s.getTracks().forEach(t => t.stop()); }
-async function startPhotoCam() {
-  stopStream(PH.stream); PH.stream = null;
-  try {
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('no camera');
-    PH.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: PH.facing }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
-    phVideo.srcObject = PH.stream; await phVideo.play().catch(() => {});
-    $('#phNote').textContent = '';
-  } catch (e) {
-    console.warn('記念写真のカメラを使えません', e);
-    $('#phNote').textContent = 'カメラが使えないので、お店の写真で撮れます';
-  }
-}
-async function openPhoto() {
-  PH.open = true; PH.items = []; PH.last = 0;
-  $('#photoScreen').classList.remove('hidden'); $('#phPreview').classList.add('hidden');
-  // ARのカメラは止める（カメラを同時に2つ使えないスマホがあるため）
-  if (video.srcObject) { stopStream(video.srcObject); video.srcObject = null; }
-  phResize();
-  await phPrepare();
-  cancelAnimationFrame(PH.raf); PH.raf = requestAnimationFrame(phLoop);
-  startPhotoCam();
-}
-function closePhoto() {
-  PH.open = false; cancelAnimationFrame(PH.raf);
-  stopStream(PH.stream); PH.stream = null;
-  $('#photoScreen').classList.add('hidden');
-  if (state.camOK) startCamera();                                  // 「もう一度見る」用にARのカメラを戻す
-}
-let phBlob = null;
-function shootPhoto() {
-  $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
-  if (navigator.vibrate) navigator.vibrate(40);
-  $('#photoCanvas').toBlob(b => {
-    phBlob = b; if (!b) return;
-    const img = $('#phImg'); if (img.src) URL.revokeObjectURL(img.src);
-    img.src = URL.createObjectURL(b);
-    $('#phPreview').classList.remove('hidden');
-  }, 'image/jpeg', 0.92);
-}
-async function savePhoto() {
-  if (!phBlob) return;
-  const file = new File([phBlob], `kushiya-taiyo-omikuji-${Date.now()}.jpg`, { type: 'image/jpeg' });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '串や太陽みくじ' }); return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(phBlob); a.download = file.name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-document.addEventListener('click', (e) => { if (e.target.closest('#photoBtn')) openPhoto(); }); // 結果の紙は表示のたびに作り直すので、ここで受ける
-$('#phClose').onclick = closePhoto;
-$('#phFlip').onclick = () => { PH.facing = PH.facing === 'user' ? 'environment' : 'user'; startPhotoCam(); };
-$('#phShutter').onclick = shootPhoto;
-$('#phRetake').onclick = () => $('#phPreview').classList.add('hidden');
-$('#phSave').onclick = savePhoto;
-addEventListener('resize', () => { if (PH.open) { phResize(); PH.items = []; } });
 </script>
 </body>
 </html>
