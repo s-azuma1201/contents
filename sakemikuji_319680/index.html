@@ -150,7 +150,8 @@ window.APP_CONFIG = {
     // メニュー札（お店の札の写真。image/huda フォルダ）：ぼんじり・つくね・かわ・せせり・レバー・もも・砂肝・なんこつ・心臓・ささみわさび・山賊焼
     fuda: ["huda/fuda_01.webp", "huda/fuda_02.webp", "huda/fuda_03.webp", "huda/fuda_04.webp", "huda/fuda_05.webp", "huda/fuda_06.webp",
            "huda/fuda_07.webp", "huda/fuda_08.webp", "huda/fuda_09.webp", "huda/fuda_10.webp", "huda/fuda_11.webp"],
-    count: 20                    // 降ってくる数
+    names: ["ぼんじり", "つくね", "かわ", "せせり", "レバー", "もも", "砂肝", "なんこつ", "心臓"], // 札の画像が読めないときに描く札
+    count: 24                    // 降ってくる数
   },
 
   /* ---------- グラスの前の神社 ----------
@@ -158,8 +159,8 @@ window.APP_CONFIG = {
   GATE: {
     image: "taiyo_gate.webp",  // 鳥居＋神社の絵
     aspect: 1.27,              // 絵の横÷縦
-    height: 0.17,              // 高さ(m)。グラス（約15cm）より少し大きめ
-    front: 0.08,               // グラスの手前、何mのところに立てるか
+    height: 0.1,               // 高さ(m)。グラス（約15cm）より低くして、グラスが見えるように
+    front: 0.13,               // グラスの手前、何mのところに立てるか（はなすほどグラスが隠れにくい）
     name: "串や太陽神社"         // 神社の上に出る名前
   },
 
@@ -374,6 +375,7 @@ textarea::placeholder{color:rgba(255,255,255,.4)}
 @keyframes openBurst{0%{transform:scale(.1);opacity:1}100%{transform:scale(1);opacity:0}}
 #fallCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}   /* 運勢の紙のうしろを降る */
 #result > :not(#fallCanvas){position:relative;z-index:1}
+#fallCanvas.front{z-index:2}
 @keyframes slipIn{0%{clip-path:inset(49% 0 49% 0);transform:scale(.92);filter:brightness(2)}55%{clip-path:inset(0 0 0 0);transform:scale(1.03);filter:brightness(1.3)}100%{clip-path:inset(0 0 0 0);transform:rotate(-1deg);filter:none}} /* まんなかから上下にひらく */
 .slip > *{animation:fadeup .5s ease-out .7s both}
 .slip .rv{display:none}
@@ -1155,7 +1157,7 @@ function makeGate() {
   const plaqueTex = canvasTex(560, 140, drawPlaque);
   document.fonts.load('60px "Yuji Syuku"').then(() => { drawPlaque(plaqueTex.image.getContext('2d'), 560, 140); plaqueTex.needsUpdate = true; }).catch(() => {});
   const plaque = new THREE.Sprite(new THREE.SpriteMaterial({ map: plaqueTex, transparent: true }));
-  plaque.center.set(0.5, 0); plaque.scale.set(H * 1.05, H * 1.05 * 140 / 560, 1); plaque.position.y = H * 1.04;
+  plaque.center.set(0.5, 1); plaque.scale.set(H * 1.05, H * 1.05 * 140 / 560, 1); plaque.position.y = -H * 0.04;   // 名前の額は神社の足もと（グラスにかぶらない）
   const g = new THREE.Group(); g.add(halo, sp, plaque, burst);
   g.userData = { sp, halo, burst, burstV, t: 0, H };
   return g;
@@ -1743,8 +1745,11 @@ function phPrepare() {
   const F = C.FALL;
   PH.ready = (async () => {
     const [slip, ...fuda] = await Promise.all([loadImg(C.SCENERY.dir + F.slip), ...F.fuda.map(f => loadImg(C.SCENERY.dir + f))]);
-    PH.imgs = { slip: slip || makeSlipFallback(), fuda: fuda.filter(Boolean) };   // メニュー札は、お店の札の写真
-    if (!PH.imgs.fuda.length) console.warn('メニュー札の画像が見つかりません（image/huda フォルダに fuda_01.webp などがあるか確認してください）');
+    // メニュー札は、お店の札の写真。読めなかった札は、名前を筆文字で描いた札で代わりに降らせる（かならず木札が降る）
+    const ok = fuda.filter(Boolean);
+    if (ok.length < F.fuda.length) console.warn(`メニュー札の画像が ${F.fuda.length - ok.length} 枚読めませんでした（image/huda フォルダを確認してください）。代わりの札を使います`);
+    try { await Promise.race([document.fonts.load('60px "Yuji Syuku"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+    PH.imgs = { slip: slip || makeSlipFallback(), fuda: ok.length ? ok : (F.names || []).map(makeFudaFallback) };
   })();
   return PH.ready;
 }
@@ -1758,11 +1763,23 @@ function makeSlipFallback() {          // おみくじの画像が読めない�
   return c;
 }
 
+function makeFudaFallback(name) {     // メニュー札の画像が読めないときの代わり（木の札に筆文字）
+  const w = 120, h = 330, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#d6ad74'); g.addColorStop(0.5, '#f1d9ad'); g.addColorStop(1, '#cfa468');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(70,40,20,.55)'; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4);
+  const chars = [...name], area = h - 70, fs = Math.min(80, area / chars.length);
+  x.fillStyle = '#1a120c'; x.font = `${fs}px "Yuji Syuku", serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  chars.forEach((ch, i) => { const y = 35 + (area - fs * chars.length) / 2 + fs * (i + 0.5);
+    if (ch === 'ー') { x.save(); x.translate(w / 2, y); x.rotate(Math.PI / 2); x.fillText(ch, 0, 0); x.restore(); } else x.fillText(ch, w / 2, y); });
+  return c;
+}
+
 // 落ちてくるもの（おみくじ・メニュー札）
 function phSpawn(item, W, H, first) {
-  const isSlip = Math.random() < 0.4 || !PH.imgs.fuda.length;
+  const isSlip = Math.random() < 0.3 || !PH.imgs.fuda.length;     // 木札を多めに
   const img = isSlip ? PH.imgs.slip : PH.imgs.fuda[Math.floor(Math.random() * PH.imgs.fuda.length)];
-  const w = W * (isSlip ? 0.11 + Math.random() * 0.05 : 0.08 + Math.random() * 0.03);
+  const w = W * (isSlip ? 0.11 + Math.random() * 0.05 : 0.1 + Math.random() * 0.04);
   return Object.assign(item || {}, {
     img, w, h: img ? w * img.height / img.width : w * 2,
     x: Math.random() * W, y: first ? Math.random() * H * 1.1 - H * 0.2 : -W * 0.3,
@@ -1796,7 +1813,8 @@ async function celebrateFall() {
   const items = [];
   for (let i = 0; i < C.FALL.count; i++) { const it = phSpawn(null, W, H, false); it.y = -it.h - Math.random() * H * 0.9; items.push(it); }
   let last = 0, t = 0;
-  cv.classList.remove('hidden');
+  cv.classList.remove('hidden'); cv.classList.add('front');         // 最初の数秒は紙の手前を、どさっと
+  setTimeout(() => cv.classList.remove('front'), 4500);             // そのあとは紙のうしろで、ひらひら
   (function frame(now) {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; t += dt;
     x.clearRect(0, 0, W, H);
