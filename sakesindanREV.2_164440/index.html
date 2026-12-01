@@ -57,7 +57,7 @@ b{color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- 波の背景（線画の波模様） ---------- */
-.app{background:linear-gradient(180deg,#143d58 0%,#0e2e45 55%,#0a2336 100%)!important}
+.app{background:linear-gradient(180deg,#4a4d52 0%,#3a3d41 55%,#2c2e31 100%)!important}
 .sea{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
 .sea.on{opacity:1}
 /* ゆらゆら：青の波模様が、流れながら揺れる */
@@ -157,7 +157,7 @@ b{color:inherit}
 .tiles.wide .tile .im img{transform:none}
 .tiles.wide .tile.picked .im img{transform:scale(1.05)}
 .tiles.wide .tile .tx{position:absolute;left:0;bottom:0;top:0;width:46%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 0 0 16px;
-  background:linear-gradient(90deg,rgba(10,30,46,.88) 0%,rgba(10,30,46,.65) 70%,rgba(10,30,46,0) 100%);text-align:left}
+  background:linear-gradient(90deg,rgba(30,31,34,.88) 0%,rgba(30,31,34,.65) 70%,rgba(30,31,34,0) 100%);text-align:left}
 .tiles.wide .tile .tx b{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:27px;color:#fff;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tiles.wide .tile .tx small{font-size:14px;font-weight:700;color:var(--gold);margin-top:2px}
 #question{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -262,7 +262,7 @@ b{color:inherit}
 .tcenter .tfoam i + i{opacity:.25;bottom:-12px;animation-duration:1.7s;animation-direction:reverse}
 @keyframes waveRun3{to{transform:translateX(-120px)}}
 .tcenter .tbg{inset:-25%;background:center/cover no-repeat}
-.tcenter .tsh{inset:0;z-index:1;background:radial-gradient(circle,rgba(8,28,44,.62) 0%,rgba(8,28,44,.35) 55%,rgba(8,28,44,.1) 100%)}
+.tcenter .tsh{inset:0;z-index:1;background:radial-gradient(circle,rgba(30,31,34,.62) 0%,rgba(30,31,34,.35) 55%,rgba(30,31,34,.1) 100%)}
 .tcenter small,.tcenter em{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tcenter b{text-shadow:0 0 14px rgba(0,0,0,.6),0 0 18px rgba(214,171,85,.5)!important}
 /* さざなみ：さらさら 横に静かに流れる */
@@ -275,7 +275,7 @@ b{color:inherit}
 /* うずしお：くるくる 渦を巻いて回る */
 .m-uzushio .tbg{inset:-30%;animation:spin 3s linear infinite,uzuP 1.5s ease-in-out infinite alternate}
 @keyframes uzuP{to{scale:1.15}}
-.m-uzushio .tsh{background:radial-gradient(circle,rgba(8,28,44,.5) 0%,rgba(8,28,44,.25) 60%,rgba(8,28,44,.05) 100%)}
+.m-uzushio .tsh{background:radial-gradient(circle,rgba(30,31,34,.5) 0%,rgba(30,31,34,.25) 60%,rgba(30,31,34,.05) 100%)}
 /* あらなみ：ざぶざぶ 大波が押し寄せる */
 .m-aranami .tbg{transform-origin:60% 80%;animation:aranami 1.9s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes aranami{0%,100%{transform:translate(-22%,16%) rotate(-12deg) scale(1)}42%{transform:translate(8%,-10%) rotate(10deg) scale(1.28)}52%{transform:translate(10%,-12%) rotate(12deg) scale(1.32)}70%{transform:translate(-6%,6%) rotate(-4deg) scale(1.08)}}
@@ -430,11 +430,11 @@ b{color:inherit}
 
 /* ---------- ③ お酒を選ぶ（1画面で全部見える一覧） ---------- */
 .ilist{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;margin-top:12px}
-.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(8,28,44,.72);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px;
+.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(30,31,34,.72);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px;
   opacity:0;transform:translateY(18px);transition:opacity .5s,transform .6s cubic-bezier(.22,1,.36,1),border-color .2s}
 .irow.show{opacity:1;transform:none}
 .irow:active{transform:scale(.98)}
-.irow.r1{border-color:var(--gold);background:linear-gradient(90deg,rgba(214,171,85,.22),rgba(8,28,44,.72) 60%)}
+.irow.r1{border-color:var(--gold);background:linear-gradient(90deg,rgba(214,171,85,.22),rgba(30,31,34,.72) 60%)}
 .irow .m{flex:1;min-width:0}
 .irow .hd{display:flex;align-items:center;gap:8px}
 .irow .nm{font-size:20px;font-weight:900;line-height:1.3;margin-top:4px}
@@ -460,7 +460,7 @@ b{color:inherit}
 /* ---------- 詳細カード（ソムリエのひとこと） ---------- */
 .detail{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .detail.open{opacity:1;visibility:visible;transition:opacity .3s}
-.detail .sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#174566,#0c2a40);border-top:2px solid var(--gold);border-radius:24px 24px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));
+.detail .sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#4a4d52,#2e3033);border-top:2px solid var(--gold);border-radius:24px 24px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));
   transform:translateY(40px);transition:transform .45s cubic-bezier(.22,1,.36,1);max-height:92dvh;overflow-y:auto;text-align:center}
 .detail.open .sheet{transform:none}
 .detail .x{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--muted)}
@@ -551,7 +551,7 @@ b{color:inherit}
 /* ---------- スタッフに見せる画面 ---------- */
 .staff{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .staff.open{opacity:1;visibility:visible;transition:opacity .3s}
-.staff .box{width:100%;max-width:400px;background:linear-gradient(180deg,#174566,#0c2a40);border:1px solid rgba(214,171,85,.5);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.92);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.staff .box{width:100%;max-width:400px;background:linear-gradient(180deg,#4a4d52,#2e3033);border:1px solid rgba(214,171,85,.5);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.92);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .staff.open .box{transform:none}
 .staff .hd{font-size:14px;letter-spacing:.3em;color:var(--gold)}
 .staff .ttl{font-size:18px;font-weight:600;letter-spacing:.14em;margin-top:4px}
@@ -678,15 +678,15 @@ body{font-weight:800}
 /* ===== 店名：1行・同じ大きさ、タイトルの後ろに薄い背景 ===== */
 .titlebox{position:relative;width:calc(100% + 36px);margin:-6px -18px 0;padding:22px 18px 20px}
 .titlebox::before{content:'';position:absolute;inset:-10px 0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 60% 58% at 50% 50%,rgba(6,22,36,.82) 0%,rgba(6,22,36,.6) 45%,rgba(6,22,36,.25) 75%,rgba(6,22,36,0) 100%);
+  background:radial-gradient(ellipse 60% 58% at 50% 50%,rgba(30,31,34,.82) 0%,rgba(30,31,34,.6) 45%,rgba(30,31,34,.25) 75%,rgba(30,31,34,0) 100%);
   filter:blur(10px)}
 .titlebox > *{position:relative}
 .brand h1{font-size:clamp(34px,11vw,50px)!important;letter-spacing:.08em;white-space:nowrap}
 .titlebox .diag{margin-top:10px}
 
 /* ===== スキップボタン ===== */
-.skip{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:36;font-size:15px;font-weight:800;color:var(--text);
-  background:rgba(8,26,42,.75);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .3s}
+.skip{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:36;font-size:15px;font-weight:800;color:var(--text);
+  background:rgba(30,31,34,.75);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .3s}
 .skip.on{opacity:1;pointer-events:auto}
 /* ===== 詳細ページ：メリハリ ===== */
 .detail .dn{font-size:27px!important;color:#fff;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -747,6 +747,36 @@ body{font-weight:800}
 .gauge svg circle:first-child{stroke:#ddd0b3}
 .gauge svg circle.v{stroke:var(--shu)}
 .drk{color:var(--sumi2)!important}
+
+/* ===== 詳細：濃淡でメリハリ（元の酒診断の商品紹介にならう） ===== */
+.dhero{position:relative}
+.dhanko{position:absolute;left:calc(50% + 46px);bottom:6px;z-index:3;writing-mode:vertical-rl;font-size:15px;font-weight:800;letter-spacing:.15em;color:#fff8f0;background:var(--shu);
+  padding:8px 5px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--shu),inset 0 0 0 3px rgba(255,248,240,.85);transform:rotate(-5deg);opacity:0;animation:dhk .45s cubic-bezier(.3,1.6,.5,1) .5s forwards}
+@keyframes dhk{from{opacity:0;transform:scale(1.8) rotate(-20deg)}to{opacity:.95;transform:rotate(-5deg)}}
+@media (max-height:780px){.dhanko{left:calc(50% + 34px);bottom:58px}}
+.dname{display:flex;flex-direction:column;align-items:center;margin:10px 0 0;text-align:center;color:var(--sumi)}
+.dname .mk{font-size:28px;font-weight:800;letter-spacing:.06em;line-height:1.6;padding:0 .35em;
+  background:linear-gradient(transparent 58%,rgba(214,171,85,.55) 58%,rgba(214,171,85,.55) 92%,transparent 92%) no-repeat 0 0/0% 100%;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;animation:mkDraw .8s cubic-bezier(.6,0,.3,1) .4s forwards}
+@keyframes mkDraw{to{background-size:100% 100%}}
+.dname small{font-size:14px;color:var(--sumi2);letter-spacing:.2em;margin-top:2px}
+.detail .dcatch{font-size:21px!important;margin:10px 4px 0!important}
+.detail .dcatch::after{display:none}
+.kws{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 4px;padding:0;list-style:none}
+.kws li{font-size:14px;font-weight:800;color:var(--shu);background:rgba(181,53,42,.1);border-radius:3px;padding:3px 10px;letter-spacing:.06em}
+.dsec{margin:14px -20px 0;padding:14px 22px 16px;text-align:left}
+.dsec.tint{background:rgba(120,90,50,.09);border-top:1px solid rgba(120,90,50,.15);border-bottom:1px solid rgba(120,90,50,.15)}
+.wrule{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;letter-spacing:.35em;color:var(--shu);margin:0 0 10px;justify-content:center}
+.wrule::before,.wrule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#b8964f,transparent)}
+.dsec .ddesc{padding:0!important;margin:0!important;font-size:17px!important;line-height:1.85;color:#3d362f!important}
+.tipp{font-size:16px;line-height:1.8;color:#3d362f;margin:0;padding:10px 12px;border:1.5px dashed rgba(181,53,42,.55);border-radius:4px;background:rgba(255,255,255,.45)}
+.detail .dbox{border-top:none!important;padding-top:6px!important}
+.detail .dbox h4{display:flex!important;align-items:center;gap:10px;justify-content:center;color:var(--shu)!important;letter-spacing:.35em;font-size:15px!important;margin-bottom:10px}
+.detail .dbox h4::before,.detail .dbox h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#b8964f,transparent)!important;transform:none!important;width:auto!important;margin:0!important;display:block!important}
+.detail .dbox:last-of-type{background:rgba(120,90,50,.09);margin:10px -20px 0;padding:12px 20px 14px!important}
+
+/* ===== グレーの背景：波模様もグレーに ===== */
+.sea .pat{filter:grayscale(1) brightness(1.6);opacity:.12!important}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1290,13 +1320,14 @@ function openDetail(i){
     <div class="dhero">
       ${bottleOnWave(d, 220, 160)}
       <div class="gauge">${ring}<b><span class="num">0</span><small>%</small></b><em>あなたとの相性</em></div>
+      <span class="dhanko">${T.name}</span>
       <div class="drk">${rb(i)}<span>${i === 0 ? 'いちばんのおすすめ' : `第${i + 1}位`}</span></div>
     </div>
-    <div class="dn">${d.name}</div>
-    <div class="dchips"><span>${d.kind}</span><span class="tt">${T.name}タイプ</span></div>
+    <h2 class="dname"><span class="mk">${d.name}</span><small>${d.kind}</small></h2>
     <p class="dcatch">${d.catch}</p>
-    <p class="ddesc">${d.desc}</p>
-    ${d.tip ? `<div class="tip"><span class="tl">豆知識</span><p>${d.tip}</p></div>` : ''}
+    <ul class="kws">${[d.kaori >= 3.5 ? '華やかな香り' : d.kaori <= 2.2 ? '穏やかな香り' : 'ほどよい香り', d.karakuchi >= 3.5 ? '辛口' : d.karakuchi <= 2.2 ? '甘口・旨口' : 'やや辛口', T.feel].map(k => `<li>${k}</li>`).join('')}</ul>
+    <section class="dsec tint"><h4 class="wrule">店主からのひとこと</h4><p class="ddesc">${d.desc}</p></section>
+    ${d.tip ? `<section class="dsec"><h4 class="wrule">豆知識</h4><p class="tipp">${d.tip}</p></section>` : ''}
     <div class="dbox"><h4>味わい</h4>
       <div class="meter2">
         <div class="mr"><b>香り</b><span class="e">穏やか</span><div class="tr"><i data-v="${(d.kaori - 1) / 4}"></i></div><span class="e">華やか</span></div>
@@ -1396,7 +1427,7 @@ function phrase(html){
     return out.length > 1 ? out.map(x => `<span class="ph">${x}</span>`).join('') : t;
   }).join('');
 }
-const PH_SEL = '.tip p,.drk span,.pc .nm,.irow .nm,.dn,.q-title,.q-sub,.page-head p,.r-desc,.dcatch,.ddesc,.irow .ct2,.intro-sub,.catch,.tap-hint,.nx small';
+const PH_SEL = '.tipp,.tip p,.drk span,.pc .nm,.irow .nm,.dn,.q-title,.q-sub,.page-head p,.r-desc,.dcatch,.ddesc,.irow .ct2,.intro-sub,.catch,.tap-hint,.nx small';
 function applyPhrase(root){
   (root || document).querySelectorAll(PH_SEL).forEach(el => { if (el.dataset.ph === el.innerHTML) return; el.innerHTML = phrase(el.innerHTML); el.dataset.ph = el.innerHTML; });
 }
