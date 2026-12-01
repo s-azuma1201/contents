@@ -320,7 +320,7 @@ b{color:inherit}
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.16);border-bottom:0}
 .pc.p1 .fall{--h:190px}.pc.p2 .fall{--h:140px}.pc.p3 .fall{--h:100px}
 .water{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0;overflow:hidden;
-  background:linear-gradient(180deg,rgba(170,232,248,.95) 0%,rgba(70,178,222,.92) 30%,rgba(18,98,156,.96) 100%);transition:height 1.6s cubic-bezier(.45,.05,.3,1);
+  background:linear-gradient(180deg,rgba(170,232,248,.95) 0%,rgba(70,178,222,.92) 30%,rgba(18,98,156,.96) 100%);transition:height 1s cubic-bezier(.45,.05,.3,1);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 C20 0 40 0 60 10 S100 20 120 10 V20 H0Z' fill='black'/%3E%3C/svg%3E") 0 0/120px 20px repeat-x,linear-gradient(#000,#000) 0 19px/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 C20 0 40 0 60 10 S100 20 120 10 V20 H0Z' fill='black'/%3E%3C/svg%3E") 0 0/120px 20px repeat-x,linear-gradient(#000,#000) 0 19px/100% 100% no-repeat;
   animation:surf 1.8s linear infinite}
 .water.back{opacity:.45;filter:brightness(1.25);animation:surf 2.6s linear infinite reverse,slosh 1.3s ease-in-out infinite alternate;-webkit-mask-position:60px 0,0 19px;mask-position:60px 0,0 19px}
@@ -349,7 +349,7 @@ b{color:inherit}
 .pc.done .rk{opacity:1}
 /* 魚 */
 .fish{position:absolute;left:50%;bottom:0;width:var(--fw);height:auto;z-index:3;transform:translate(-50%,60%);opacity:0;
-  transition:bottom 1.6s cubic-bezier(.45,.05,.3,1),opacity .3s;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+  transition:bottom 1s cubic-bezier(.45,.05,.3,1),opacity .3s;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .pc.p1 .fish{--fw:62px}.pc.p2 .fish{--fw:70px}.pc.p3 .fish{--fw:66px}
 .pc.go .fish{bottom:100%;opacity:1;animation:swim .32s ease-in-out infinite alternate}
 @keyframes swim{from{transform:translate(-50%,60%) rotate(-8deg)}to{transform:translate(-50%,60%) rotate(8deg)}}
@@ -596,6 +596,7 @@ h1,h2,h3,.q-title,.page-head p,.r-desc,.dcatch,.ddesc,.irow .ct2,.intro-sub,.cat
 #question .tiles{margin-top:12px}
 /* 最初の画面：上下に余白を均等に */
 #intro{justify-content:space-evenly}
+.intro-sub{margin-top:14px!important}
 /* 背の低いスマホ（iPhoneのブラウザ表示など）では全体を詰める */
 @media (max-height:780px){
   .brand h1{font-size:52px}.brand small{font-size:22px}
@@ -683,6 +684,70 @@ body{font-weight:800}
 .brand h1{font-size:clamp(34px,11vw,50px)!important;letter-spacing:.08em;white-space:nowrap}
 .titlebox .diag{margin-top:10px}
 
+/* ===== スキップボタン ===== */
+.skip{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:36;font-size:15px;font-weight:800;color:var(--text);
+  background:rgba(8,26,42,.75);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .3s}
+.skip.on{opacity:1;pointer-events:auto}
+/* ===== 詳細ページ：メリハリ ===== */
+.detail .dn{font-size:27px!important;color:#fff;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.dchips .tt{background:var(--gold);color:#1b1714!important;border-color:var(--gold)}
+.dchips span:not(.tt){background:rgba(255,255,255,.12)}
+.dcatch{background:linear-gradient(90deg,rgba(214,171,85,0),rgba(214,171,85,.16) 20%,rgba(214,171,85,.16) 80%,rgba(214,171,85,0));padding:8px 6px;border-radius:6px}
+.ddesc{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 14px;color:#fff!important}
+.tip{position:relative;margin:12px 0 0;background:#f8f1e1;color:#2b2622;border-radius:12px;padding:16px 14px 12px;text-align:left}
+.tip .tl{position:absolute;left:12px;top:-11px;background:var(--enji);color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.15em;padding:2px 12px;border-radius:99px}
+.tip p{font-size:16px;line-height:1.7;font-weight:800;margin:0;color:#2b2622}
+.dbox h4{display:inline-block;background:var(--gold);color:#1b1714!important;padding:2px 12px;border-radius:99px;font-size:14px;margin-bottom:8px}
+.dbox h4::before{display:none}
+/* 味わいのバー：ラベル｜両端の言葉｜バー を1行に */
+.meter2{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.mr{display:grid;grid-template-columns:40px auto 1fr auto;align-items:center;gap:8px}
+.mr b{font-size:16px;color:var(--gold)}
+.mr .e{font-size:14px;font-weight:800;color:#efe6d4;white-space:nowrap}
+.mr .tr{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(214,171,85,.45))}
+.mr .tr i{position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:left .9s cubic-bezier(.3,1.4,.5,1) .2s}
+
+/* ===== お品書き風（和紙×墨×朱）：一覧と詳細 ===== */
+:root{--washi:#f6efdf;--sumi:#231d18;--sumi2:#5a4c40;--shu:#b5352a}
+.irow,.detail .sheet{font-family:'Shippori Mincho B1','Shippori Mincho',serif}
+/* 一覧のカード */
+.irow{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--washi)!important;border:1px solid #d9c9a4!important;color:var(--sumi);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.irow.r1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#fbf3dc,#f6efdf)!important;border:2px solid var(--gold)!important}
+.irow .nm{color:var(--sumi)!important;font-size:21px}
+.irow .ct2{color:var(--sumi2)!important;text-shadow:none!important;border-left:3px solid var(--shu);padding-left:8px}
+.irow .ty{color:var(--shu)!important;border-color:var(--shu)!important;background:transparent}
+.irow .pc2{color:var(--shu)!important}
+.irow .go{color:var(--sumi2)!important}
+.irow .go::after{color:var(--shu)!important}
+.irow.sub .nm{color:var(--sumi)!important}
+.others{color:var(--text)!important}
+/* 詳細（お品書き） */
+.detail .sheet{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--washi)!important;color:var(--sumi);border-top:4px solid var(--shu)!important}
+.detail .x{color:var(--sumi2)!important}
+.detail .dn{color:var(--sumi)!important;text-shadow:none!important;font-size:29px!important;padding:6px 0;border-top:1px solid var(--sumi);border-bottom:1px solid var(--sumi);margin:10px 18px 0!important;
+  box-shadow:0 3px 0 var(--washi),0 4px 0 var(--sumi),0 -3px 0 var(--washi),0 -4px 0 var(--sumi)}
+.dchips span:not(.tt){background:transparent!important;border-color:var(--sumi2)!important;color:var(--sumi2)!important}
+.dchips .tt{background:var(--shu)!important;border-color:var(--shu)!important;color:#fff!important}
+.dcatch{background:none!important;color:var(--shu)!important;text-shadow:none!important;font-size:22px!important;padding:4px 0!important}
+.dcatch::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' fill='none' stroke='%23b5352a' stroke-width='1.6'/%3E%3C/svg%3E")!important}
+.ddesc{background:none!important;color:var(--sumi)!important;text-shadow:none!important;padding:0 8px!important;font-size:17.5px!important}
+.tip{background:transparent!important;border:1.5px solid var(--sumi2);border-radius:4px!important;margin:18px 4px 0!important}
+.tip .tl{background:var(--washi)!important;color:var(--shu)!important;border:1.5px solid var(--shu);border-radius:3px!important}
+.tip p{color:var(--sumi)!important}
+.dbox{background:transparent!important;border:none!important;border-top:1px solid #cdbb95!important;border-radius:0!important;padding:12px 6px 4px!important}
+.dbox h4{background:none!important;color:var(--sumi)!important;padding:0!important;font-size:17px!important;letter-spacing:.2em}
+.dbox h4::before{content:'';display:inline-block!important;width:8px;height:8px;margin-right:8px;background:var(--shu)!important;transform:rotate(45deg) translateY(-2px)}
+.mr b{color:var(--sumi)!important}
+.mr .e{color:var(--sumi2)!important}
+.mr .tr{background:#ddd0b3!important}
+.mr .tr i{background:var(--shu)!important;border-color:var(--washi)!important}
+.foods b{color:var(--sumi)!important}.foods small{color:var(--sumi2)!important}
+.foods .fi span{color:#fff}.foods .m3 .fi{border-color:var(--shu)!important}.foods .m3 .fi span{color:#fff;text-shadow:0 0 4px var(--shu),0 1px 4px rgba(0,0,0,.8)}
+.gauge b{color:var(--shu)!important}.gauge em{color:var(--sumi2)!important;text-shadow:none!important}
+.gauge svg circle:first-child{stroke:#ddd0b3}
+.gauge svg circle.v{stroke:var(--shu)}
+.drk{color:var(--sumi2)!important}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -715,7 +780,7 @@ body{font-weight:800}
       <!-- ロゴ：image フォルダに logo.png を入れると表示されます -->
       <div class="center"><img src="image/logo.png" alt="" onerror="this.remove();document.getElementById('logoPh').style.display='block'"><span class="ph" id="logoPh" style="display:none">LOGO</span></div>
     </div>
-    <p class="intro-sub">3つの質問で、<b>相性ランキング</b>を発表！</p>
+    <p class="intro-sub">3つの質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！</p>
     <div class="intro-cta" style="margin-top:16px">
       <button class="btn-main shine" id="startBtn">診断をはじめる</button>
       <div class="intro-note">質問は3つだけ・約30秒</div>
@@ -787,12 +852,8 @@ body{font-weight:800}
     <button data-go="items"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4M10.5 2.5v3.2c0 1-3.5 2.6-3.5 6.3v8.2c0 .9.7 1.3 1.5 1.3h7c.8 0 1.5-.4 1.5-1.3V12c0-3.7-3.5-5.3-3.5-6.3V2.5"/><path d="M7 14h10"/></svg></i>お酒を選ぶ</button>
   </nav>
 
+  <button class="skip" id="skip">スキップ ›</button>
   <canvas id="confetti"></canvas>
-  <div class="bigwave" id="bigwave" aria-hidden="true">
-    <div class="sweep"></div>
-    <img class="bw" src="image/bigwave.png" alt="">
-    <div class="spray"></div>
-  </div>
   <div class="react" id="react"></div>
 </div>
 
@@ -876,19 +937,19 @@ const TYPES = {
      kaori     … 香りの華やかさ 1（穏やか）〜 5（華やか）
      karakuchi … 甘辛           1（甘口）  〜 5（辛口）
      food      … [さっぱり刺身系, しっとり肉・鰻系, がっつり天ぷら・揚げ物系, ほっこり小鉢系] との相性 3=◎ 2=○ 1=△
-     catch     … ひとこと      desc … 説明
+     catch     … ひとこと      desc … 説明      tip … 豆知識（2行くらい）
    ※タイプ（さざなみ・しらなみ・うずしお・あらなみ）は kaori と karakuchi から自動で決まります
    ※今入っている4本は仮のサンプルです。源喜さんの日本酒に入れ替えてください
    --------------------------------------------------------- */
 const SAKE = [
   { name:'加茂錦 荷札酒 黄水仙', grade:'純米大吟醸', img:'drinks/sarasaranihonsyu.webp', kaori:3.5, karakuchi:3.8, food:[3,2,2,2],
-    catch:'飲み疲れしない、フレッシュでライトな1杯', desc:'アルコール度数13%。軽やかで澄んだ味わいの純米大吟醸です。' },
+    catch:'飲み疲れしない、フレッシュでライトな1杯', desc:'アルコール度数13%。軽やかで澄んだ味わいの純米大吟醸です。' , tip:'新潟・加茂錦酒造の人気シリーズ。荷札に酒米や精米歩合を書き、ロットごとに造りを変えています。' },
   { name:'産土', grade:'', img:'drinks/ururunihonsyu.webp', kaori:4.1, karakuchi:2.2, food:[3,2,1,2],
-    catch:'もぎたて果実のような、シュワっと華やかな1杯', desc:'メロンや洋梨を思わせる香りに、ほのかな発泡。とろみのある旨み。' },
+    catch:'もぎたて果実のような、シュワっと華やかな1杯', desc:'メロンや洋梨を思わせる香りに、ほのかな発泡。とろみのある旨み。' , tip:'熊本・花の香酒造の一本。自然栽培のお米と、木桶などの昔ながらの造りにこだわっています。' },
   { name:'にいだしぜんしゅ 燗誂', grade:'', img:'drinks/torotoronihonsyu.webp', kaori:2.0, karakuchi:2.2, food:[2,3,2,3],
-    catch:'心身を温める、大人を癒す優しい燗酒', desc:'滑らかな口当たりに、コクのある旨みと自然な甘み。やわらかなお燗で。' },
+    catch:'心身を温める、大人を癒す優しい燗酒', desc:'滑らかな口当たりに、コクのある旨みと自然な甘み。やわらかなお燗で。' , tip:'福島・仁井田本家の「自然酒」。自社田のお米と蔵の天然水で、お燗に合うよう仕立てた一本です。' },
   { name:'長珍 特別純米', grade:'特別純米', img:'drinks/utoutonihonsyu.webp', kaori:1.8, karakuchi:3.8, food:[3,3,2,3],
-    catch:'約一年熟成、燗でふくらむお米の旨み', desc:'炊きたてのお米の香りと柔らかなコク。燗にすると旨みがさらに広がります。' }
+    catch:'約一年熟成、燗でふくらむお米の旨み', desc:'炊きたてのお米の香りと柔らかなコク。燗にすると旨みがさらに広がります。' , tip:'愛知・長珍酒造の代表銘柄。じっくり寝かせて旨みをのせ、燗にすると味がぐっとふくらみます。' }
 ];
 // 地図の位置に変換（さわらない）
 const DRINKS = SAKE.map((s, i) => ({ ...s, glass: s.glass || ['green', 'brown'][i % 2], kind: s.grade || '日本酒', x: (s.karakuchi - 1) / 4, y: (s.kaori - 1) / 4 }));
@@ -1007,7 +1068,7 @@ async function runAnalyze(){
   await sleep(300);
   mix.classList.add('merge');
   await sleep(450);
-  await zabun(() => showResult());
+  showResult();
 }
 /* 大波がざぶんと画面を覆い、引いていくと結果が現れる */
 async function zabun(during){
@@ -1069,10 +1130,29 @@ async function showResult(){
   setTimeout(() => confetti(T.color, .3), reduce ? 0 : 1300);
 
   // タイプ発表のあと、ランキングまで自動でスクロールして発表
-  await sleep(3200); if (my !== runId) return;
+  $('skip').classList.add('on');
+  await sleep(2200); if (my !== runId) return;
   $('result').scrollTo({ top: $('rankTitle').offsetTop - 10, behavior: reduce ? 'auto' : 'smooth' });
-  await sleep(700); if (my !== runId) return;
+  await sleep(450); if (my !== runId) return;
   await revealPodium(TOP, my); if (my !== runId) return;
+  finishReveal();
+}
+/* 発表を飛ばして、すぐに結果を出す */
+function finishReveal(){
+  $('skip').classList.remove('on');
+  const my = ++runId;
+  [0, 1, 2].forEach(i => {
+    const d = TOP[i], c = $('podium').querySelector('.p' + (i + 1)); if (!d || !c) return;
+    if (!c.classList.contains('show')){
+      c.classList.add('go', 'done', 'show');
+      c.querySelector('circle.v').setAttribute('stroke-dasharray', `${(d.score / 100 * 97.4).toFixed(1)} 97.4`);
+      c.querySelector('.num').textContent = d.score;
+    }
+  });
+  $('result').scrollTo({ top: $('rankTitle').offsetTop - 10, behavior: 'auto' });
+  $('spot').classList.add('on');
+  $('drum').textContent = 'いちばん合う1杯！';
+  $('tapHint').classList.add('show');
   $('nexts').classList.add('show');
   $('tabs').classList.add('on');
 }
@@ -1119,10 +1199,10 @@ async function revealPodium(top, my){
     const c = $('podium').querySelector('.p' + (i + 1));
     say(i === 0 ? '第1位は……' : `第${i + 1}位は…`);
     c.classList.add('go');                       // 水が昇り、魚が滝を登る
-    await sleep(i === 0 ? 1900 : 1650); if (my !== runId) return;
+    await sleep(i === 0 ? 1200 : 1000); if (my !== runId) return;
     c.classList.add('done'); splash(c);          // ぱしゃっ
     if (navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
-    await sleep(350); if (my !== runId) return;
+    await sleep(200); if (my !== runId) return;
     c.classList.add('show');
     setTimeout(() => {
       c.querySelector('circle.v').setAttribute('stroke-dasharray', `${(d.score / 100 * 97.4).toFixed(1)} 97.4`);
@@ -1135,7 +1215,7 @@ async function revealPodium(top, my){
       confetti(TYPES[d.type].color, .5);
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch(_){}
     }
-    await sleep(700); if (my !== runId) return;
+    await sleep(i === 0 ? 500 : 350); if (my !== runId) return;
   }
   $('tapHint').classList.add('show');
 }
@@ -1216,10 +1296,11 @@ function openDetail(i){
     <div class="dchips"><span>${d.kind}</span><span class="tt">${T.name}タイプ</span></div>
     <p class="dcatch">${d.catch}</p>
     <p class="ddesc">${d.desc}</p>
+    ${d.tip ? `<div class="tip"><span class="tl">豆知識</span><p>${d.tip}</p></div>` : ''}
     <div class="dbox"><h4>味わい</h4>
-      <div class="meter">
-        <b>香り</b><div class="bar"><i data-v="${(d.kaori - 1) / 4}"></i><span>穏やか</span><span>華やか</span></div>
-        <b>味</b><div class="bar"><i data-v="${(d.karakuchi - 1) / 4}"></i><span>甘口</span><span>辛口</span></div>
+      <div class="meter2">
+        <div class="mr"><b>香り</b><span class="e">穏やか</span><div class="tr"><i data-v="${(d.kaori - 1) / 4}"></i></div><span class="e">華やか</span></div>
+        <div class="mr"><b>味</b><span class="e">甘口</span><div class="tr"><i data-v="${(d.karakuchi - 1) / 4}"></i></div><span class="e">辛口</span></div>
       </div></div>
     <div class="dbox"><h4>よく合う料理</h4>
       <div class="foods">${foods.map(({ o, m }) => `<div class="f m${m}"><div class="fi"><img src="${o.img}" alt=""><span>${MARK[m]}</span></div><b>${o.label}</b><small>${o.note}</small></div>`).join('')}</div></div>
@@ -1229,7 +1310,7 @@ function openDetail(i){
   $('dSheet').scrollTop = 0;
   $('detail').classList.add('open');
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    $('dSheet').querySelectorAll('.bar i').forEach(x => x.style.left = (x.dataset.v * 100) + '%');
+    $('dSheet').querySelectorAll('.tr i').forEach(x => x.style.left = (x.dataset.v * 100) + '%');
     $('dSheet').querySelector('circle.v').setAttribute('stroke-dasharray', `${(d.score / 100 * 97.4).toFixed(1)} 97.4`);
     countUp($('dSheet').querySelector('.num'), d.score);
   }));
@@ -1246,7 +1327,8 @@ function goPage(id){
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) goPage(g.dataset.go);
-  if (e.target.closest('[data-retry]')){ runId++; closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
+  if (e.target.closest('#skip')){ finishReveal(); return; }
+  if (e.target.closest('[data-retry]')){ runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
 });
 
 function countUp(node, to){
@@ -1308,13 +1390,13 @@ function phrase(html){
     const isH = c => /[\u3041-\u309F]/.test(c), isP = c => /[、。！？!?）」』…・ 　]/.test(c);
     [...t].forEach((c, i, a) => {
       cur += c; const n = a[i + 1];
-      if (n && (isP(c) && !isP(n) || isH(c) && !isH(n) && !/[ーっゃゅょ]/.test(n) && !isP(n))){ out.push(cur); cur = ''; }
+      if (n && (isP(c) && !isP(n) || isH(c) && !isH(n) && !/[ーっゃゅょ]/.test(n) && !isP(n) && !/[おご]/.test(c))){ out.push(cur); cur = ''; }
     });
     if (cur) out.push(cur);
     return out.length > 1 ? out.map(x => `<span class="ph">${x}</span>`).join('') : t;
   }).join('');
 }
-const PH_SEL = '.drk span,.pc .nm,.irow .nm,.dn,.q-title,.q-sub,.page-head p,.r-desc,.dcatch,.ddesc,.irow .ct2,.intro-sub,.catch,.tap-hint,.nx small';
+const PH_SEL = '.tip p,.drk span,.pc .nm,.irow .nm,.dn,.q-title,.q-sub,.page-head p,.r-desc,.dcatch,.ddesc,.irow .ct2,.intro-sub,.catch,.tap-hint,.nx small';
 function applyPhrase(root){
   (root || document).querySelectorAll(PH_SEL).forEach(el => { if (el.dataset.ph === el.innerHTML) return; el.innerHTML = phrase(el.innerHTML); el.dataset.ph = el.innerHTML; });
 }
