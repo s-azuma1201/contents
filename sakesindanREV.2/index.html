@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -299,12 +298,12 @@ b{color:inherit}
           <path d="M135 37 L219.9 184 L50.1 184 Z" fill="rgba(214,171,85,.06)" stroke="rgba(214,171,85,.35)" stroke-width="2"/>
           <path class="flow" d="M135 37 L219.9 184 L50.1 184 Z" fill="none" stroke="#d6ab55" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
-        <div class="ico" style="left:135px;top:37px"><div><img src="kaori2_hana.webp" alt=""><em>香り</em></div></div>
-        <div class="ico" style="left:219.9px;top:184px"><div><img src="aji1_amami.webp" alt=""><em>味</em></div></div>
-        <div class="ico" style="left:50.1px;top:184px"><div><img src="ryouri2_sakana.webp" alt=""><em>料理</em></div></div>
+        <div class="ico" style="left:135px;top:37px"><div><img src="image/kaori2_hana.webp" alt=""><em>香り</em></div></div>
+        <div class="ico" style="left:219.9px;top:184px"><div><img src="image/aji1_amami.webp" alt=""><em>味</em></div></div>
+        <div class="ico" style="left:50.1px;top:184px"><div><img src="image/ryouri2_sakana.webp" alt=""><em>料理</em></div></div>
       </div>
-      <!-- ロゴ：このフォルダに logo.png を入れると表示されます -->
-      <div class="center"><img src="logo.png" alt="" onerror="this.remove();document.getElementById('logoPh').style.display='block'"><span class="ph" id="logoPh" style="display:none">LOGO</span></div>
+      <!-- ロゴ：image フォルダに logo.png を入れると表示されます -->
+      <div class="center"><img src="image/logo.png" alt="" onerror="this.remove();document.getElementById('logoPh').style.display='block'"><span class="ph" id="logoPh" style="display:none">LOGO</span></div>
     </div>
     <p class="intro-sub">3つの質問で、当店のお酒から<br><b>あなたとの相性ランキング</b>を発表します。</p>
     <div class="intro-cta" style="margin-top:22px">
@@ -388,6 +387,9 @@ b{color:inherit}
 
 <script>
 /* =========================================================
+   ファイルの置き場所
+     image/   … 質問のイラスト12枚・ロゴ（logo.png）
+     drinks/  … ドリンクの写真
    ★ お店ごとに変えるのは主にここ（質問・ドリンク）
    ========================================================= */
 
@@ -398,24 +400,24 @@ b{color:inherit}
 const QUESTIONS = [
   { key:'kaori', step:'香り', title:'ふと嗅ぎたい、<br>惹かれる香りは？', sub:'いちばん気になるものをタッチ',
     options:[
-      { label:'柑橘・果実',   note:'レモン・オレンジ・メロン', img:'kaori1_kankitsu.webp', y:.80, react:'みずみずしい果実派ですね！' },
-      { label:'花',           note:'ジャスミン・ラベンダー',   img:'kaori2_hana.webp',     y:.93, react:'華やかな花の香り、素敵です' },
-      { label:'お米・穀物',   note:'炊きたてご飯・稲穂',       img:'kaori3_okome.webp',    y:.32, react:'お米のふくよかさ、いいですね' },
-      { label:'木・スパイス', note:'杉・シナモン・ハーブ',     img:'kaori4_ki.webp',       y:.12, react:'スパイス派、通ですね！' }
+      { label:'柑橘・果実',   note:'レモン・オレンジ・メロン', img:'image/kaori1_kankitsu.webp', y:.80, react:'みずみずしい果実派ですね！' },
+      { label:'花',           note:'ジャスミン・ラベンダー',   img:'image/kaori2_hana.webp',     y:.93, react:'華やかな花の香り、素敵です' },
+      { label:'お米・穀物',   note:'炊きたてご飯・稲穂',       img:'image/kaori3_okome.webp',    y:.32, react:'お米のふくよかさ、いいですね' },
+      { label:'木・スパイス', note:'杉・シナモン・ハーブ',     img:'image/kaori4_ki.webp',       y:.12, react:'スパイス派、通ですね！' }
     ]},
   { key:'aji', step:'味', title:'今の口が<br>いちばん求めているのは？', sub:'直感で選んでください',
     options:[
-      { label:'やさしい甘み',   note:'はちみつ・白桃のような', img:'aji1_amami.webp',  x:.12, react:'やさしい甘み、癒やされます' },
-      { label:'まろやかな旨み', note:'なめらかでコクがある',   img:'aji2_umami.webp',  x:.38, react:'まろやか派、わかります…' },
-      { label:'キリッと爽快',   note:'すっきり辛口のキレ',     img:'aji3_soukai.webp', x:.76, react:'爽快なキレ、たまりません！' },
-      { label:'ほろ苦ドライ',   note:'甘さ控えめで大人な味',   img:'aji4_dry.webp',    x:.92, react:'ほろ苦ドライ、大人ですね' }
+      { label:'やさしい甘み',   note:'はちみつ・白桃のような', img:'image/aji1_amami.webp',  x:.12, react:'やさしい甘み、癒やされます' },
+      { label:'まろやかな旨み', note:'なめらかでコクがある',   img:'image/aji2_umami.webp',  x:.38, react:'まろやか派、わかります…' },
+      { label:'キリッと爽快',   note:'すっきり辛口のキレ',     img:'image/aji3_soukai.webp', x:.76, react:'爽快なキレ、たまりません！' },
+      { label:'ほろ苦ドライ',   note:'甘さ控えめで大人な味',   img:'image/aji4_dry.webp',    x:.92, react:'ほろ苦ドライ、大人ですね' }
     ]},
   { key:'ryouri', step:'料理', title:'今日、合わせたい<br>料理はどれ系？', sub:'頼んだもの・これから頼むもの、どちらでもOK',
     options:[
-      { label:'お肉系',     note:'焼き物・煮込み', img:'ryouri1_niku.webp',    react:'お肉に合う一杯、探します！' },
-      { label:'お魚系',     note:'お刺身・焼き魚', img:'ryouri2_sakana.webp',  react:'お魚に寄り添う一杯ですね' },
-      { label:'揚げ物系',   note:'唐揚げ・天ぷら', img:'ryouri3_agemono.webp', react:'揚げ物にはキレが大事です！' },
-      { label:'さっぱり系', note:'サラダ・酢の物', img:'ryouri4_sappari.webp', react:'さっぱり軽やかにいきましょう' }
+      { label:'お肉系',     note:'焼き物・煮込み', img:'image/ryouri1_niku.webp',    react:'お肉に合う一杯、探します！' },
+      { label:'お魚系',     note:'お刺身・焼き魚', img:'image/ryouri2_sakana.webp',  react:'お魚に寄り添う一杯ですね' },
+      { label:'揚げ物系',   note:'唐揚げ・天ぷら', img:'image/ryouri3_agemono.webp', react:'揚げ物にはキレが大事です！' },
+      { label:'さっぱり系', note:'サラダ・酢の物', img:'image/ryouri4_sappari.webp', react:'さっぱり軽やかにいきましょう' }
     ]}
 ];
 
