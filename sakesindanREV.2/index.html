@@ -38,6 +38,7 @@ b{color:inherit}
   box-shadow:0 0 40px rgba(0,0,0,.5)}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 18px calc(24px + env(safe-area-inset-bottom));
   opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .45s;overflow-y:auto;scroll-behavior:smooth}
+.screen > *{flex-shrink:0}
 .screen.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
 .screen.leave{transform:translateX(-24px)}
 
@@ -152,36 +153,50 @@ b{color:inherit}
 .an-bar{width:220px;height:3px;border-radius:2px;background:var(--line);margin:14px auto 0;overflow:hidden}
 .an-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s ease}
 
-/* ---------- 結果：タイプ ---------- */
-#result{padding-top:0}
+/* ---------- 結果：共通 ---------- */
+#result,#compat,#items{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .flash{position:absolute;inset:0;background:var(--text);z-index:40;pointer-events:none;opacity:0}
 .flash.go{animation:flash 1s ease forwards}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
-.r-hero{position:relative;text-align:center;padding:26px 10px 6px;z-index:1}
-.r-hero .lead{font-size:16px;letter-spacing:.36em;color:var(--muted)}
-.r-type{display:flex;justify-content:center;gap:2px;margin-top:4px}
-.r-type span{font-family:'Shippori Mincho',serif;font-size:54px;font-weight:800;letter-spacing:.06em;color:var(--gold);text-shadow:0 0 26px rgba(214,171,85,.55);display:inline-block;opacity:0;transform:scale(2.2) rotate(-8deg);filter:blur(8px)}
-.go .r-type span{animation:typeIn .65s cubic-bezier(.3,1.5,.5,1) forwards}
-@keyframes typeIn{to{opacity:1;transform:none;filter:none}}
-.r-roma{font-family:'Dancing Script',cursive;color:var(--muted);font-size:22px;opacity:0}
-.go .r-roma{animation:fadeUp .6s ease .9s forwards}
-.r-desc{font-size:16px;line-height:1.9;color:var(--muted);margin-top:6px;opacity:0}
-.go .r-desc{animation:fadeUp .6s ease 1.1s forwards}
-.r-ans{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;opacity:0}
-.go .r-ans{animation:fadeUp .6s ease 1.25s forwards}
-.r-ans span{display:flex;align-items:center;gap:6px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px}
-.r-ans img{width:28px;height:28px;border-radius:50%;object-fit:cover}
-.sec-title{display:flex;align-items:center;gap:10px;margin:32px 2px 14px;font-size:20px;font-weight:800;letter-spacing:.12em;position:relative;z-index:1}
+.sec-title{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;font-size:20px;font-weight:800;letter-spacing:.12em;position:relative;z-index:1}
 .sec-title::before,.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(214,171,85,.6))}
 .sec-title::after{background:linear-gradient(90deg,rgba(214,171,85,.6),transparent)}
+.page-head{text-align:center;padding:26px 6px 4px;position:relative;z-index:1}
+.page-head h2{font-size:24px;font-weight:900;letter-spacing:.08em}
+.page-head p{font-size:15px;color:var(--muted);margin-top:4px}
 
-/* ---------- 結果：表彰台 ---------- */
-.stage{position:relative;z-index:1;border-radius:20px;padding:8px 4px 0}
+/* ---------- ① タイプ（3つの丸が輪でつながる） ---------- */
+.tring{position:relative;width:320px;height:380px;margin:6px auto 0;z-index:1}
+.tring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tring .rline{stroke-dasharray:700;stroke-dashoffset:700;transition:stroke-dashoffset 1.4s cubic-bezier(.6,0,.3,1)}
+.tring.go .rline{stroke-dashoffset:0}
+.tring .rflow{stroke-dasharray:3 9;opacity:0;transition:opacity .6s 1.4s;animation:flow 1.4s linear infinite}
+.tring.go .rflow{opacity:1}
+.tc{position:absolute;width:96px;margin-left:-48px;text-align:center;opacity:0;transform:scale(.3);transition:opacity .4s,transform .55s cubic-bezier(.3,1.6,.5,1)}
+.tring.go .tc{opacity:1;transform:none}
+.tc .ci{width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--text);border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(214,171,85,.12),0 8px 20px rgba(0,0,0,.4)}
+.tc .ci img{width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
+.tc .lb{display:inline-block;margin-top:6px;background:var(--bg);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:3px 10px 4px;white-space:nowrap}
+.tc .lb small{display:block;font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.15em;line-height:1.2}
+.tc .lb b{font-size:14px;font-weight:700}
+.tc.top .lb{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);margin:0}
+.tcenter{position:absolute;left:50%;top:208px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#55504b,#403c39);border:2px solid var(--gold);box-shadow:0 0 0 10px rgba(214,171,85,.1),0 0 40px rgba(214,171,85,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.2) rotate(-30deg);transition:opacity .5s 1s,transform .8s cubic-bezier(.3,1.5,.5,1) 1s}
+.tring.go .tcenter{opacity:1;transform:none}
+.tcenter small{font-size:13px;color:var(--muted);letter-spacing:.2em}
+.tcenter b{font-family:'Shippori Mincho',serif;font-size:31px;white-space:nowrap;font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(214,171,85,.6);letter-spacing:.04em;line-height:1.2}
+.tcenter em{font-style:normal;font-size:13px;color:var(--muted);letter-spacing:.2em}
+.r-desc{text-align:center;font-size:16px;line-height:1.85;color:var(--muted);margin-top:4px;opacity:0;transition:opacity .6s 1.8s;position:relative;z-index:1}
+.r-desc.go{opacity:1}
+
+/* ---------- ① 表彰台 ---------- */
+.stage{position:relative;z-index:1;padding:4px 4px 0}
 .drum{text-align:center;font-size:22px;font-weight:900;letter-spacing:.08em;height:38px;color:var(--gold)}
 .drum.pop{animation:drumPop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drumPop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:360px;padding-top:40px;position:relative}
-.spot{position:absolute;left:50%;top:0;width:200px;height:380px;margin-left:-100px;background:radial-gradient(50% 60% at 50% 30%,rgba(214,171,85,.32),rgba(214,171,85,0) 70%);opacity:0;pointer-events:none;transition:opacity .8s}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:430px;padding-top:40px;position:relative}
+.spot{position:absolute;left:50%;top:0;width:200px;height:430px;margin-left:-100px;background:radial-gradient(50% 60% at 50% 30%,rgba(214,171,85,.32),rgba(214,171,85,0) 70%);opacity:0;pointer-events:none;transition:opacity .8s}
 .spot.on{opacity:1}
 .pc{width:31%;max-width:132px;text-align:center;position:relative;cursor:pointer}
 .pc .up{opacity:0;transform:translateY(30px) scale(.8);transition:opacity .5s,transform .6s cubic-bezier(.3,1.5,.5,1)}
@@ -201,66 +216,108 @@ b{color:inherit}
 .crown{position:absolute;left:50%;top:-34px;font-size:30px;margin-left:-16px;opacity:0;transform:translateY(-40px) rotate(-20deg)}
 .pc.show .crown{animation:crown .7s cubic-bezier(.3,1.6,.5,1) .5s forwards}
 @keyframes crown{to{opacity:1;transform:none}}
-.block{margin-top:8px;border-radius:10px 10px 0 0;font-size:24px;font-weight:900;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;
-  height:0;overflow:hidden;transition:height .6s cubic-bezier(.3,1.3,.5,1);background:var(--surface2);color:var(--text);border:1px solid var(--line);border-bottom:0}
+.block{margin-top:8px;border-radius:10px 10px 0 0;font-size:28px;font-weight:900;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;
+  height:0;overflow:hidden;transition:height .7s cubic-bezier(.3,1.3,.5,1);background:var(--surface2);color:var(--text);border:1px solid var(--line);border-bottom:0}
 .pc.p1 .block{background:var(--gold);color:var(--bg);border-color:var(--gold)}
-.pc.p1.show .block{height:96px}.pc.p2.show .block{height:66px}.pc.p3.show .block{height:44px}
-.floor{height:2px;margin:0 2px;background:rgba(214,171,85,.5)}
-.fourth{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:16px;font-weight:700;opacity:0;transform:translateY(12px);transition:all .5s;cursor:pointer}
-.fourth.show{opacity:1;transform:none}
-.fourth .no{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
-.fourth img{width:30px;height:40px;object-fit:cover;border-radius:5px;background:var(--text)}
-.fourth b{margin-left:auto}
-.tap-hint{text-align:center;font-size:14px;color:var(--muted);margin-top:8px;opacity:0;transition:opacity .5s}
+.pc.p1.show .block{height:150px}.pc.p2.show .block{height:108px}.pc.p3.show .block{height:76px}
+.floor{height:3px;margin:0 2px;background:rgba(214,171,85,.6)}
+.tap-hint{text-align:center;font-size:14px;color:var(--muted);margin-top:10px;opacity:0;transition:opacity .5s}
 .tap-hint.show{opacity:1}
 
-/* ---------- 結果：相性表 ---------- */
-.tbl{position:relative;z-index:1;background:var(--surface);border-radius:16px;padding:10px 10px 8px;border:1px solid var(--line)}
-.th,.tr{display:grid;grid-template-columns:1fr 40px 40px 40px 52px;align-items:center;gap:2px}
-.th{padding:0 4px 8px;border-bottom:1px solid var(--line)}
-.th div{text-align:center;font-size:13px;color:var(--muted);line-height:1.3}
-.th img{width:32px;height:32px;border-radius:50%;object-fit:cover;margin:0 auto 3px;background:var(--text);border:1px solid rgba(214,171,85,.5)}
-.th .who{text-align:left;font-size:13px}
-.tr{padding:9px 4px;border-bottom:1px solid var(--line);opacity:0;transform:translateX(-14px);transition:all .45s cubic-bezier(.22,1,.36,1)}
-.tr:last-child{border-bottom:0}
-.tr.show{opacity:1;transform:none}
-.tr.best{background:var(--gold-soft);border-radius:10px;border-bottom-color:transparent}
-.tr .dn{display:flex;align-items:center;gap:7px;min-width:0}
-.tr .dn span:not(.no){font-size:14.5px;font-weight:800;line-height:1.3}
-.tr.best .dn span:not(.no){color:var(--gold)}
-.mk{text-align:center;font-size:28px;line-height:1;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.tr.show .mk{transform:none}
-.mk.m3{color:var(--gold)}.mk.m2{color:var(--text)}.mk.m1{color:rgba(242,233,216,.45)}
-.tr .pct{text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-.tr.best .pct{color:var(--gold)}
-.mk-legend{display:flex;justify-content:center;gap:16px;font-size:15px;color:var(--muted);margin-top:8px}
+/* 次のページへのボタン */
+.nexts{display:flex;flex-direction:column;gap:10px;margin-top:22px;position:relative;z-index:1;opacity:0;transform:translateY(14px);transition:all .6s}
+.nexts.show{opacity:1;transform:none}
+.nx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid rgba(214,171,85,.55);border-radius:16px;padding:14px 16px}
+.nx .ic{font-size:26px;width:44px;height:44px;border-radius:50%;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nx b{display:block;font-size:17px;font-weight:800}
+.nx small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.nx::after{content:'›';margin-left:auto;font-size:30px;color:var(--gold);line-height:1}
+.nx.main{background:var(--enji);border-color:var(--enji)}
+.nx.main small{color:rgba(242,233,216,.85)}
+.nx.main .ic{background:rgba(255,255,255,.15)}
+.nx.main::after{color:var(--text)}
+
+/* ---------- ② 相性チェック ---------- */
+.cc{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 12px 12px;margin-top:14px;opacity:0;transform:translateY(20px);transition:all .55s cubic-bezier(.22,1,.36,1)}
+.cc.show{opacity:1;transform:none}
+.cc.best{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--surface) 70%)}
+.cc-h{display:flex;align-items:center;gap:10px}
+.cc-h .bt{width:46px;height:62px;border-radius:8px;overflow:hidden;background:var(--text);flex-shrink:0}
+.cc-h .bt img{width:100%;height:100%;object-fit:cover}
+.cc-h .nm{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.35}
+.cc.best .cc-h .nm{color:var(--gold)}
+.cc-h .pt{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.cc-h .pt small{font-size:13px}
+.cc.best .cc-h .pt{color:var(--gold)}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mcell{text-align:center}
+.mcell .ph{position:relative;width:76px;height:76px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--text);border:2px solid var(--line)}
+.mcell .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
+.mcell .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;line-height:1;
+  background:rgba(43,41,39,.55);opacity:0;transform:scale(2.4) rotate(-18deg)}
+.mcell.m3 .st{color:var(--gold);text-shadow:0 0 12px rgba(214,171,85,.8)}
+.mcell.m2 .st{color:var(--text)}
+.mcell.m1 .st{color:rgba(242,233,216,.55)}
+.mcell.m3 .ph{border-color:var(--gold)}
+.cc.stamp .mcell .st{animation:hanko .45s cubic-bezier(.3,1.6,.5,1) forwards}
+.cc.stamp .mcell:nth-child(2) .st{animation-delay:.25s}.cc.stamp .mcell:nth-child(3) .st{animation-delay:.5s}
+@keyframes hanko{to{opacity:1;transform:none}}
+.mcell .ax{font-size:13px;color:var(--muted);margin-top:5px}
+.mcell .wd{font-size:15px;font-weight:800}
+.mcell.m3 .wd{color:var(--gold)}
+.mcell.m1 .wd{color:var(--muted)}
+.cc .cm{margin-top:10px;font-size:15px;line-height:1.7;text-align:center;background:rgba(0,0,0,.15);border-radius:10px;padding:8px 10px}
+.cc .cm b{color:var(--gold)}
+.mk-legend{display:flex;justify-content:center;gap:16px;font-size:15px;color:var(--muted);margin-top:8px;position:relative;z-index:1}
 .mk-legend b{font-size:18px}
-.why{position:relative;z-index:1;margin-top:12px;font-size:16px;line-height:1.85;background:var(--surface);border-radius:12px;padding:10px 12px;border-left:3px solid var(--gold);color:var(--muted)}
-.why b{color:var(--text)}
+
+/* ---------- ③ お酒を選ぶ（スワイプのカード） ---------- */
+.swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -18px 0;padding:6px 32px 12px;scrollbar-width:none;position:relative;z-index:1}
+.swipe::-webkit-scrollbar{display:none}
+.ic3{flex:0 0 100%;scroll-snap-align:center;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;
+  opacity:0;transform:translateY(24px) scale(.96);transition:opacity .5s,transform .6s cubic-bezier(.22,1,.36,1)}
+.ic3.show{opacity:1;transform:none}
+.ic3.best{border-color:var(--gold)}
+.ic3 .hero{position:relative;height:250px;background:radial-gradient(circle at 50% 60%,#5a554f,#3f3b38);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+.ic3 .hero img{height:220px;width:auto;max-width:70%;object-fit:contain;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.45);background:var(--text)}
+.ic3 .rib{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:14px;font-weight:800}
+.ic3.best .rib{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.ic3.best .rib .no{background:var(--bg);color:var(--gold);border-color:var(--bg)}
+.ic3 .pct{position:absolute;top:12px;right:12px;width:66px;height:66px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ic3 .pct b{font-size:22px;font-weight:900;color:var(--gold)}
+.ic3 .pct small{font-size:10px;color:var(--muted);margin-top:2px}
+.ic3 .bd{padding:14px 16px 16px}
+.ic3 .nm{font-size:21px;font-weight:900;line-height:1.35}
+.ic3.best .nm{color:var(--gold)}
+.ic3 .tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:13px;letter-spacing:.04em;padding:2px 9px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.ic3 .ct{font-size:16px;font-weight:700;color:var(--gold);margin-top:10px;line-height:1.55}
+.ic3 .ds{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.75}
+.ic3 .chips{display:flex;gap:6px;margin-top:12px}
+.ic3 .chips span{flex:1;text-align:center;font-size:14px;padding:6px 0;border-radius:10px;background:rgba(0,0,0,.15);border:1px solid var(--line)}
+.ic3 .chips span b{font-size:18px;margin-left:3px}
+.ic3 .chips span.m3{border-color:rgba(214,171,85,.7)}
+.ic3 .chips span.m3 b{color:var(--gold)}
+.ic3 .pick{display:block;width:100%;margin-top:14px;padding:15px;border-radius:14px;font-size:18px;font-weight:800;letter-spacing:.08em;background:var(--enji);color:var(--text);box-shadow:0 8px 20px rgba(184,74,50,.35)}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:6px;position:relative;z-index:1}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:all .3s}
+.dots i.on{width:26px;border-radius:5px;background:var(--gold)}
+.swipe-hint{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:var(--muted);margin-top:8px;position:relative;z-index:1}
+.swipe-hint button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:20px;color:var(--text)}
+.swipe-hint button:disabled{opacity:.3}
 
 /* 順位の丸（共通） */
 .no{flex-shrink:0;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--text);background:var(--bg)}
 .no.first{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 
-/* ---------- 結果：くわしいカード ---------- */
-.cards{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
-.dcard{position:relative;display:flex;gap:12px;background:var(--surface);border-radius:16px;padding:12px;border:1px solid var(--line);opacity:0;transform:translateY(22px)}
-.dcard.in{animation:cardIn .6s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes cardIn{to{opacity:1;transform:none}}
-.dcard.best{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--surface))}
-.dcard .ph{width:80px;flex-shrink:0;border-radius:10px;overflow:hidden;background:var(--text);position:relative}
-.dcard .ph img{width:100%;height:100%;object-fit:cover;min-height:116px}
-.dcard .ph .no{position:absolute;top:6px;left:6px;width:28px;height:28px;font-size:15px}
-.dcard .m{flex:1;min-width:0;display:flex;flex-direction:column}
-.tags{display:flex;gap:5px;align-items:center}
-.tag{font-size:12.5px;letter-spacing:.06em;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
-.dcard .nm{font-size:19px;font-weight:800;margin-top:6px;line-height:1.35}
-.dcard.best .nm{color:var(--gold)}
-.dcard .ct{font-size:14.5px;color:var(--text);margin-top:3px;line-height:1.5}
-.dcard .ds{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.65}
-.order{margin-top:12px;align-self:stretch;font-size:15px;font-weight:700;letter-spacing:.04em;padding:10px 12px;border-radius:99px;border:1px solid var(--line);color:var(--text)}
-.dcard.best .order{background:var(--enji);border-color:var(--enji)}
-.r-foot{margin-top:24px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+/* ---------- 下のタブ ---------- */
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:35;display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(50,48,46,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.tabs.on{transform:none}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.tabs button i{font-style:normal;font-size:21px;line-height:1.1}
+.tabs button.on{background:var(--gold-soft);color:var(--gold)}
+.retry{display:block;margin:26px auto 0;font-size:15px;color:var(--muted);padding:10px 18px;border:1px solid var(--line);border-radius:99px;position:relative;z-index:1}
 #confetti{position:absolute;inset:0;pointer-events:none;z-index:30}
 
 /* ---------- スタッフに見せる画面 ---------- */
@@ -334,16 +391,20 @@ b{color:inherit}
     <div class="an-bar"><i id="anBar"></i></div>
   </section>
 
-  <!-- ============ 結果 ============ -->
+  <!-- ============ ① 結果：タイプ ＋ ランキング ============ -->
   <section class="screen" id="result">
     <div class="flash" id="flash"></div>
-    <div class="r-hero" id="rHero">
-      <div class="lead">あなたは</div>
-      <div class="r-type" id="rType"></div>
-      
-      <p class="r-desc" id="rDesc"></p>
-      <div class="r-ans" id="rAns"></div>
+    <div class="tring" id="tring">
+      <svg viewBox="0 0 320 380">
+        <circle class="rline" cx="160" cy="208" r="112" fill="none" stroke="rgba(214,171,85,.55)" stroke-width="2" transform="rotate(-90 160 208)"/>
+        <circle class="rflow" cx="160" cy="208" r="112" fill="none" stroke="#d6ab55" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="tc top" style="left:160px;top:48px"><div class="ci"><img id="tc0" alt=""></div><div class="lb"><small>香り</small><b id="tl0"></b></div></div>
+      <div class="tc" style="left:257px;top:216px;transition-delay:.25s"><div class="ci"><img id="tc1" alt=""></div><div class="lb"><small>味</small><b id="tl1"></b></div></div>
+      <div class="tc" style="left:63px;top:216px;transition-delay:.5s"><div class="ci"><img id="tc2" alt=""></div><div class="lb"><small>料理</small><b id="tl2"></b></div></div>
+      <div class="tcenter"><small>あなたは</small><b id="rType"></b><em>タイプ</em></div>
     </div>
+    <p class="r-desc" id="rDesc"></p>
 
     <div class="sec-title" id="rankTitle">あなたとの相性ランキング</div>
     <div class="stage">
@@ -351,22 +412,38 @@ b{color:inherit}
       <div class="podium" id="podium"><div class="spot" id="spot"></div></div>
       <div class="floor"></div>
     </div>
-    <div class="fourth" id="fourth"></div>
     <div class="tap-hint" id="tapHint">👆 お酒をタッチすると、注文画面になります</div>
 
-    <div class="sec-title">相性表（なぜ合うの？）</div>
-    <div class="tbl" id="tbl"></div>
-    <div class="mk-legend"><span><b style="color:var(--gold)">◎</b> ぴったり</span><span><b>○</b> 合う</span><span><b style="opacity:.4">△</b> ふつう</span></div>
-    <div class="why" id="why"></div>
-
-    <div class="sec-title">4杯のくわしい説明</div>
-    <div class="cards" id="cards"></div>
-
-    <div class="r-foot">
-      <button class="btn-main" id="orderBest">1位のお酒を注文する</button>
-      <button class="btn-sub" id="retryBtn">↺ もう一度診断する</button>
+    <div class="nexts" id="nexts">
+      <button class="nx main" data-go="items"><span class="ic">🍶</span><span><b>お酒をくわしく見て選ぶ</b><small>写真と説明で、じっくり選べます</small></span></button>
+      <button class="nx" data-go="compat"><span class="ic">💡</span><span><b>なぜ合うの？相性チェック</b><small>香り・味・料理の相性を見る</small></span></button>
     </div>
+    <button class="retry" data-retry>↺ もう一度診断する</button>
   </section>
+
+  <!-- ============ ② 相性チェック ============ -->
+  <section class="screen" id="compat">
+    <div class="page-head"><h2>なぜ合うの？相性チェック</h2><p>あなたの答えと、それぞれのお酒の相性です</p></div>
+    <div class="mk-legend"><span><b style="color:var(--gold)">◎</b> ぴったり</span><span><b>○</b> 合う</span><span><b style="opacity:.5">△</b> ふつう</span></div>
+    <div id="ccList"></div>
+    <div class="nexts show" style="margin-top:18px"><button class="nx main" data-go="items"><span class="ic">🍶</span><span><b>お酒をくわしく見て選ぶ</b><small>気になる1杯を注文できます</small></span></button></div>
+  </section>
+
+  <!-- ============ ③ お酒を選ぶ ============ -->
+  <section class="screen" id="items">
+    <div class="page-head"><h2>あなたにおすすめの3杯</h2><p>横にスワイプして、気になる1杯を選んでください</p></div>
+    <div class="swipe" id="swipe"></div>
+    <div class="dots" id="dots"></div>
+    <div class="swipe-hint"><button id="prevB" aria-label="前へ">‹</button><span id="pageNo">1 / 3</span><button id="nextB" aria-label="次へ">›</button></div>
+    <button class="retry" data-retry>↺ もう一度診断する</button>
+  </section>
+
+  <!-- 下のタブ（結果のページで表示） -->
+  <nav class="tabs" id="tabs">
+    <button data-go="result"><i>🏆</i>ランキング</button>
+    <button data-go="compat"><i>💡</i>相性チェック</button>
+    <button data-go="items"><i>🍶</i>お酒を選ぶ</button>
+  </nav>
 
   <canvas id="confetti"></canvas>
   <div class="react" id="react"></div>
@@ -450,7 +527,7 @@ const DRINKS = [
   { name:'ドラムシャンボ ガンパウダージン', kind:'クラフトジン', img:'drinks/utoutojin.webp', x:.84, y:.40, food:[2,2,3,3],
     catch:'柑橘と茶葉、東洋のボタニカルのジン', desc:'柑橘の爽やかさに、スパイスと茶葉のほろ苦さ。エキゾチックな余韻。' }
 ];
-const SHOW_COUNT = 4;              // 結果に出す本数
+const SHOW_COUNT = 3;              // 結果に出す本数
 const WEIGHT = { kaori:.36, aji:.38, ryouri:.26 }; // 相性％の計算の重み
 
 /* ========================================================= */
@@ -579,30 +656,39 @@ function calc(){
 }
 
 /* ---------- 結果 ---------- */
+const AXIS = ['香り', '味', '料理'];
+const WORD = { 3:'ぴったり', 2:'合う', 1:'ふつう' };
+let TOP = [], seen = {};
+
 async function showResult(){
   const my = ++runId;
-  const { list, type } = calc(), T = TYPES[type], top = list.slice(0, SHOW_COUNT);
-  const hero = $('rHero'); hero.classList.remove('go');
-  hero.style.setProperty('--tc', T.color); hero.style.setProperty('--trgb', T.rgb);
-  $('rType').innerHTML = [...T.name].map((c, i) => `<span style="animation-delay:${.25 + i*.13}s">${c}</span>`).join('');
-  $('rDesc').innerHTML = T.desc;
-  $('rAns').innerHTML = answers.map((a, i) => { const o = QUESTIONS[i].options[a]; return `<span><img src="${o.img}" alt="">${QUESTIONS[i].step}：${o.label}</span>`; }).join('');
+  const { list, type } = calc(), T = TYPES[type];
+  TOP = list.slice(0, SHOW_COUNT); seen = {};
 
-  buildPodium(top);
-  buildTable(top);
-  buildCards(top);
-  $('orderBest').onclick = () => openStaff(top[0]);
+  // ① タイプ：選んだ3枚を輪でつなぐ
+  answers.forEach((a, i) => { const o = QUESTIONS[i].options[a]; $('tc' + i).src = o.img; $('tl' + i).textContent = o.label; });
+  $('rType').textContent = T.name;
+  $('rDesc').innerHTML = T.desc; $('rDesc').classList.remove('go');
+  const tr = $('tring'); tr.classList.remove('go');
+  buildPodium(TOP);
+  $('nexts').classList.remove('show');
+  buildCompat(TOP);
+  buildItems(TOP);
 
   show('result');
-  requestAnimationFrame(() => { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); hero.classList.add('go'); });
-  setTimeout(() => confetti(T.color, .18), reduce ? 0 : 350);
+  requestAnimationFrame(() => {
+    const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    requestAnimationFrame(() => { tr.classList.add('go'); $('rDesc').classList.add('go'); });
+  });
+  setTimeout(() => confetti(T.color, .3), reduce ? 0 : 1300);
 
-  // タイプ発表のあと、ランキングまで自動でスクロールして発表スタート
-  await sleep(2300); if (my !== runId) return;
-  const sc = $('result'); sc.scrollTo({ top: $('rankTitle').offsetTop - 10, behavior: reduce ? 'auto' : 'smooth' });
+  // タイプ発表のあと、ランキングまで自動でスクロールして発表
+  await sleep(3200); if (my !== runId) return;
+  $('result').scrollTo({ top: $('rankTitle').offsetTop - 10, behavior: reduce ? 'auto' : 'smooth' });
   await sleep(700); if (my !== runId) return;
-  await revealPodium(top, my);
-  watchReveal();
+  await revealPodium(TOP, my); if (my !== runId) return;
+  $('nexts').classList.add('show');
+  $('tabs').classList.add('on');
 }
 
 /* 表彰台 */
@@ -613,7 +699,7 @@ function ringSVG(color){
 function buildPodium(top){
   const pod = $('podium');
   pod.querySelectorAll('.pc').forEach(n => n.remove());
-  $('spot').classList.remove('on'); $('drum').textContent = '';
+  $('spot').classList.remove('on'); $('drum').textContent = ''; $('tapHint').classList.remove('show');
   [1, 0, 2].forEach(i => { // 並びは 2位・1位・3位
     const d = top[i]; if (!d) return;
     const c = document.createElement('div');
@@ -626,9 +712,6 @@ function buildPodium(top){
     c.addEventListener('click', () => openStaff(d));
     pod.appendChild(c);
   });
-  const f = $('fourth'), d4 = top[3];
-  f.className = 'fourth'; $('tapHint').classList.remove('show');
-  if (d4){ f.innerHTML = `<span class="no">4</span><img src="${d4.img}" alt="">${d4.name}<b>${d4.score}%</b>`; f.onclick = () => openStaff(d4); }
 }
 async function revealPodium(top, my){
   const drum = $('drum');
@@ -652,51 +735,80 @@ async function revealPodium(top, my){
     }
     await sleep(900); if (my !== runId) return;
   }
-  $('fourth').classList.add('show');
   $('tapHint').classList.add('show');
 }
 
-/* 相性表 */
-function buildTable(top){
-  const head = QUESTIONS.map((q, i) => { const o = q.options[answers[i]]; return `<div><img src="${o.img}" alt="">${q.step}</div>`; }).join('');
-  $('tbl').innerHTML = `<div class="th"><div class="who">あなたの答え</div>${head}<div>相性</div></div>` +
-    top.map((d, i) => `<div class="tr${i === 0 ? ' best' : ''}">
-      <div class="dn"><span class="no${i === 0 ? ' first' : ''}">${i + 1}</span><span>${d.name}</span></div>
-      ${d.mk.map((m, k) => `<div class="mk m${m}" style="transition-delay:${.15 + k*.12}s">${MARK[m]}</div>`).join('')}
-      <div class="pct">${d.score}%</div></div>`).join('');
-  // ひとことで理由
-  const axis = ['香り', '味', '料理'];
-  const reason = d => { const g = d.mk.map((m, k) => m === 3 ? axis[k] : null).filter(Boolean); return g.length ? g.join('・') + 'がぴったり' : '全体のバランスが良い1杯'; };
-  const best = top[0], alt = top.find((d, i) => i > 0 && d.mk.some((m, k) => m === 3 && best.mk[k] < 3));
-  $('why').innerHTML = `💡 <b>① ${best.name}</b> は、${reason(best)}。` + (alt ? `<br>　 2杯目には、${axis[alt.mk.findIndex((m, k) => m === 3 && best.mk[k] < 3)]}が近い <b>${alt.name}</b> もおすすめです。` : '');
+/* ② 相性チェック：選んだ絵に ◎○△ のハンコが押される */
+function buildCompat(top){
+  const reason = d => { const g = d.mk.map((m, k) => m === 3 ? AXIS[k] : null).filter(Boolean); return g.length ? `<b>${g.join('・')}</b>がぴったり！` : '全体のバランスが良い1杯です'; };
+  $('ccList').innerHTML = top.map((d, i) => `
+    <div class="cc${i === 0 ? ' best' : ''}">
+      <div class="cc-h"><span class="no${i === 0 ? ' first' : ''}">${i + 1}</span><div class="bt"><img src="${d.img}" alt=""></div>
+        <div class="nm">${d.name}</div><div class="pt">${d.score}<small>%</small></div></div>
+      <div class="marks">${d.mk.map((m, k) => { const o = QUESTIONS[k].options[answers[k]];
+        return `<div class="mcell m${m}"><div class="ph"><img src="${o.img}" alt=""><span class="st">${MARK[m]}</span></div><div class="ax">${AXIS[k]}</div><div class="wd">${WORD[m]}</div></div>`; }).join('')}</div>
+      <div class="cm">${reason(d)}</div>
+    </div>`).join('');
+}
+async function playCompat(){
+  const cs = [...document.querySelectorAll('#ccList .cc')];
+  cs.forEach(c => c.classList.remove('show', 'stamp'));
+  for (const c of cs){
+    await sleep(160); c.classList.add('show');
+    await sleep(320); c.classList.add('stamp');
+    setTimeout(() => { if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){} }, 300);
+    await sleep(500);
+  }
 }
 
-/* くわしいカード */
-function buildCards(top){
-  const cards = $('cards'); cards.innerHTML = '';
-  top.forEach((d, i) => {
-    const DT = TYPES[d.type], c = document.createElement('div');
-    c.className = 'dcard' + (i === 0 ? ' best' : '');
-    c.style.setProperty('--pc', DT.color); c.style.setProperty('--tc', DT.color); c.style.setProperty('--trgb', DT.rgb);
-    c.innerHTML = `<div class="ph"><img src="${d.img}" alt=""><span class="no${i === 0 ? ' first' : ''}">${i + 1}</span></div>
-      <div class="m"><div class="tags"><span class="tag k">${d.kind}</span><span class="tag">${DT.name}タイプ</span></div>
-      <div class="nm">${d.name}</div><div class="ct">${d.catch}</div><div class="ds">${d.desc}</div>
-      <button class="order">これを注文する</button></div>`;
-    c.querySelector('.order').addEventListener('click', () => openStaff(d));
-    cards.appendChild(c);
-  });
+/* ③ お酒を選ぶ：スワイプのカード */
+function buildItems(top){
+  $('swipe').innerHTML = top.map((d, i) => `
+    <article class="ic3${i === 0 ? ' best' : ''}">
+      <div class="hero"><img src="${d.img}" alt="">
+        <span class="rib"><span class="no${i === 0 ? ' first' : ''}">${i + 1}</span>${i === 0 ? 'いちばんのおすすめ' : `第${i + 1}位`}</span>
+        <span class="pct"><b>${d.score}%</b><small>相性</small></span></div>
+      <div class="bd">
+        <div class="nm">${d.name}</div>
+        <div class="tags"><span class="tag">${d.kind}</span><span class="tag">${TYPES[d.type].name}タイプ</span></div>
+        <div class="ct">${d.catch}</div>
+        <div class="ds">${d.desc}</div>
+        <div class="chips">${d.mk.map((m, k) => `<span class="m${m}">${AXIS[k]}<b>${MARK[m]}</b></span>`).join('')}</div>
+        <button class="pick" data-i="${i}">これにする！</button>
+      </div>
+    </article>`).join('');
+  $('dots').innerHTML = top.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
+  $('swipe').querySelectorAll('.pick').forEach(b => b.onclick = e => { burst(e.clientX, e.clientY); openStaff(top[+b.dataset.i]); });
+  $('swipe').scrollLeft = 0; updateDots();
+}
+function updateDots(){
+  const sw = $('swipe'), n = sw.children.length; if (!n) return;
+  const i = Math.round(sw.scrollLeft / (sw.children[0].offsetWidth + 14));
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+  $('pageNo').textContent = `${i + 1} / ${n}`;
+  $('prevB').disabled = i === 0; $('nextB').disabled = i === n - 1;
+}
+$('swipe').addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive:true });
+const slide = dir => { const sw = $('swipe'); sw.scrollBy({ left: dir * (sw.children[0].offsetWidth + 14), behavior:'smooth' }); };
+$('prevB').onclick = () => slide(-1); $('nextB').onclick = () => slide(1);
+async function playItems(){
+  const cs = [...document.querySelectorAll('#swipe .ic3')];
+  cs.forEach(c => c.classList.remove('show'));
+  for (const c of cs){ await sleep(140); c.classList.add('show'); }
 }
 
-/* スクロールで表と カードを順に出す */
-function watchReveal(){
-  const root = $('result');
-  const io = new IntersectionObserver(es => es.forEach(en => {
-    if (!en.isIntersecting) return; io.unobserve(en.target);
-    const sib = [...en.target.parentNode.children].filter(n => n.classList.contains(en.target.classList.contains('tr') ? 'tr' : 'dcard'));
-    setTimeout(() => en.target.classList.add(en.target.classList.contains('tr') ? 'show' : 'in'), sib.indexOf(en.target) * 160);
-  }), { root, threshold: .3 });
-  document.querySelectorAll('#tbl .tr, #cards .dcard').forEach(n => io.observe(n));
+/* 結果のページ切り替え（下のタブ・ボタン） */
+function goPage(id){
+  show(id);
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  $('tabs').classList.add('on');
+  if (id === 'compat') playCompat();
+  if (id === 'items' && !seen.items){ seen.items = true; playItems(); }
 }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) goPage(g.dataset.go);
+  if (e.target.closest('[data-retry]')){ runId++; $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
+});
 
 function countUp(node, to){
   if (reduce){ node.textContent = to; return; }
@@ -745,7 +857,6 @@ $('backBtn').onclick = () => {
   if (step === 0){ show('intro'); return; }
   step--; answers.length = step; renderQuestion();
 };
-$('retryBtn').onclick = () => { runId++; step = 0; answers = []; renderQuestion(); show('question'); };
 
 QUESTIONS.forEach(q => q.options.forEach(o => { const i = new Image(); i.src = o.img; }));
 DRINKS.forEach(d => { const i = new Image(); i.src = d.img; });
