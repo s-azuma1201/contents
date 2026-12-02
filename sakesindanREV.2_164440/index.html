@@ -778,6 +778,8 @@ body{font-weight:800}
 /* ===== グレーの背景：波模様もグレーに ===== */
 .sea .pat{filter:grayscale(1) brightness(1.6);opacity:.12!important}
 
+.btl.photo img{object-fit:contain;background:#fff;border-radius:8px;padding:4%;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -907,95 +909,216 @@ body{font-weight:800}
 
 <script>
 /* =========================================================
-   ファイルの置き場所
-     image/   … 質問のイラスト12枚・ロゴ（logo.png）
-     drinks/  … ドリンクの写真
-   ★ お店ごとに変えるのは主にここ（質問・ドリンク）
+   ★ 日本酒の一覧は data.json で管理しています
+     data.json … 日本酒（メニュー名・ラベルの文字・説明文など）
+     image/    … 画像
+   店名・タイプ・質問は、すぐ下の SETTINGS で変えられます
    ========================================================= */
-
-// 質問（香り → 味 → 料理）
-//   香り … y：0（穏やか）〜 1（華やか）
-//   味   … x：0（甘口）  〜 1（辛口）
-//   料理 … 下の DRINKS の food で、お酒ごとに ◎○△ を決めます
-const QUESTIONS = [
-  { key:'kaori', step:'香り', title:'ふと嗅ぎたい、<br>惹かれる香りは？', sub:'いちばん気になるものをタッチ',
-    options:[
-      { label:'柑橘・果実',   note:'レモン・オレンジ・メロン', img:'image/kaori1_kankitsu.webp', y:.80, react:'みずみずしい果実派ですね！' },
-      { label:'花',           note:'ジャスミン・ラベンダー',   img:'image/kaori2_hana.webp',     y:.93, react:'華やかな花の香り、素敵です' },
-      { label:'お米・穀物',   note:'炊きたてご飯・稲穂',       img:'image/kaori3_okome.webp',    y:.32, react:'お米のふくよかさ、いいですね' },
-      { label:'木・スパイス', note:'杉・シナモン・ハーブ',     img:'image/kaori4_ki.webp',       y:.12, react:'スパイス派、通ですね！' }
-    ]},
-  { key:'aji', step:'味', title:'今の口が<br>いちばん求めているのは？', sub:'直感で選んでください',
-    options:[
-      { label:'やさしい甘み',   note:'はちみつ・白桃のような', img:'image/aji1_amami.webp',  x:.12, react:'やさしい甘み、癒やされます' },
-      { label:'まろやかな旨み', note:'なめらかでコクがある',   img:'image/aji2_umami.webp',  x:.38, react:'まろやか派、わかります…' },
-      { label:'キリッと爽快',   note:'すっきり辛口のキレ',     img:'image/aji3_soukai.webp', x:.76, react:'爽快なキレ、たまりません！' },
-      { label:'ほろ苦ドライ',   note:'甘さ控えめで大人な味',   img:'image/aji4_dry.webp',    x:.92, react:'ほろ苦ドライ、大人ですね' }
-    ]},
-  { key:'ryouri', step:'料理', title:'今日、合わせたい<br>料理はどれ？', sub:'注文済み・これからでもOK', wide:true,
-    options:[
-      { label:'さっぱり', note:'刺身系',             img:'image/ryouri_sakana.webp',   react:'お魚に寄り添う一杯ですね' },
-      { label:'しっとり', note:'肉・鰻系',           img:'image/ryouri_niku.webp',     react:'しっとり旨みに合う一杯を！' },
-      { label:'がっつり', note:'天ぷら・揚げ物系',   img:'image/ryouri_agemono2.webp', react:'揚げ物にはキレが大事です！' },
-      { label:'ほっこり', note:'小鉢系',             img:'image/ryouri_hokkori.webp',  react:'ほっこり、やさしくいきましょう' }
-    ]}
-];
-
-// タイプ（香りと味の組み合わせで決まります）波の名前
-//   さざなみ … 香り華やか × 辛口      うずしお … 香り華やか × 甘口
-//   しらなみ … 香り穏やか × 甘口(旨み) あらなみ … 香り穏やか × 辛口(コク)
-const TYPES = {
-  sarasara:{ temp:['冷や'], img:'image/type_sazanami.webp', motion:'m-sazanami', name:'さざなみ', kanji:'細波', feel:'静・揺らぎ',   ono:'さらさら', color:'#d6ab55', rgb:'214,171,85',
-             tag:'澄みきった、静かなひと口',
-             desc:'さらさらと澄んだ香りに、<br>キレのよい後口ですっきり。' },
-  torotoro:{ temp:['常温', 'ぬる燗'], img:'image/type_shiranami.webp', motion:'m-shiranami', name:'しらなみ', kanji:'白波', feel:'重・広がり',   ono:'ゆらゆら', color:'#d6ab55', rgb:'214,171,85',
-             tag:'ふくよかに、ゆったり広がる',
-             desc:'ゆらゆら広がる、やわらかな旨み。<br>ふくよかな余韻にほっとします。' },
-  ururu:   { temp:['冷や', '常温'], img:'image/type_uzushio.webp', motion:'m-uzushio', name:'うずしお', kanji:'渦潮', feel:'動・弾け',     ono:'くるくる', color:'#d6ab55', rgb:'214,171,85',
-             tag:'弾ける香りに、心おどる',
-             desc:'くるくる弾ける、果実のような香り。<br>華やかで心おどる味わいです。' },
-  utouto:  { temp:['ぬる燗', '熱燗'], img:'image/type_aranami.webp', motion:'m-aranami', name:'あらなみ', kanji:'荒波', feel:'激・荒々しさ', ono:'ざぶざぶ', color:'#d6ab55', rgb:'214,171,85',
-             tag:'力強く、骨太な味わい',
-             desc:'ざぶざぶ押し寄せる、コクとキレ。<br>料理に負けない骨太な味わいです。' }
+let QUESTIONS = [], TYPES = {}, SAKE = [], DRINKS = [], FISH = [], SHOW_COUNT = 3, TYPE_AT = {};
+const MOTION = { 'さざなみ':'m-sazanami', 'しらなみ':'m-shiranami', 'うずしお':'m-uzushio', 'あらなみ':'m-aranami' };
+const to01 = v => Math.max(0, Math.min(1, (Number(v) - 1) / 4));   // 1〜5 を 0〜1 に
+const SETTINGS = {
+  "お店": {
+    "店名": "生簀炉ばた源喜",
+    "見出し": "日本酒診断",
+    "キャッチ": "〜 あなたに合う源喜の1杯を 〜",
+    "説明文": "3つの質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！",
+    "ロゴ": "image/logo.png"
+  },
+  "タイプ": [
+    {
+      "名前": "さざなみ",
+      "漢字": "細波",
+      "ひとこと": "静・揺らぎ",
+      "説明": "さらさらと澄んだ香りに、<br>キレのよい後口ですっきり。",
+      "画像": "image/type_sazanami.webp",
+      "動き": "さざなみ",
+      "香り": "華やか",
+      "味": "辛口"
+    },
+    {
+      "名前": "しらなみ",
+      "漢字": "白波",
+      "ひとこと": "重・広がり",
+      "説明": "ゆらゆら広がる、やわらかな旨み。<br>ふくよかな余韻にほっとします。",
+      "画像": "image/type_shiranami.webp",
+      "動き": "しらなみ",
+      "香り": "穏やか",
+      "味": "甘口"
+    },
+    {
+      "名前": "うずしお",
+      "漢字": "渦潮",
+      "ひとこと": "動・弾け",
+      "説明": "くるくる弾ける、果実のような香り。<br>華やかで心おどる味わいです。",
+      "画像": "image/type_uzushio.webp",
+      "動き": "うずしお",
+      "香り": "華やか",
+      "味": "甘口"
+    },
+    {
+      "名前": "あらなみ",
+      "漢字": "荒波",
+      "ひとこと": "激・荒々しさ",
+      "説明": "ざぶざぶ押し寄せる、コクとキレ。<br>料理に負けない骨太な味わいです。",
+      "画像": "image/type_aranami.webp",
+      "動き": "あらなみ",
+      "香り": "穏やか",
+      "味": "辛口"
+    }
+  ],
+  "質問": [
+    {
+      "見出し": "香り",
+      "質問文": "ふと嗅ぎたい、<br>惹かれる香りは？",
+      "補足": "いちばん気になるものをタッチ",
+      "選択肢": [
+        {
+          "名前": "柑橘・果実",
+          "説明": "レモン・オレンジ・メロン",
+          "画像": "image/kaori1_kankitsu.webp",
+          "香りの華やかさ": 4.2,
+          "ひとこと": "みずみずしい果実派ですね！"
+        },
+        {
+          "名前": "花",
+          "説明": "ジャスミン・ラベンダー",
+          "画像": "image/kaori2_hana.webp",
+          "香りの華やかさ": 4.7,
+          "ひとこと": "華やかな花の香り、素敵です"
+        },
+        {
+          "名前": "お米・穀物",
+          "説明": "炊きたてご飯・稲穂",
+          "画像": "image/kaori3_okome.webp",
+          "香りの華やかさ": 2.3,
+          "ひとこと": "お米のふくよかさ、いいですね"
+        },
+        {
+          "名前": "木・スパイス",
+          "説明": "杉・シナモン・ハーブ",
+          "画像": "image/kaori4_ki.webp",
+          "香りの華やかさ": 1.5,
+          "ひとこと": "スパイス派、通ですね！"
+        }
+      ]
+    },
+    {
+      "見出し": "味",
+      "質問文": "今の口が<br>いちばん求めているのは？",
+      "補足": "直感で選んでください",
+      "選択肢": [
+        {
+          "名前": "やさしい甘み",
+          "説明": "はちみつ・白桃のような",
+          "画像": "image/aji1_amami.webp",
+          "辛口度": 1.5,
+          "ひとこと": "やさしい甘み、癒やされます"
+        },
+        {
+          "名前": "まろやかな旨み",
+          "説明": "なめらかでコクがある",
+          "画像": "image/aji2_umami.webp",
+          "辛口度": 2.5,
+          "ひとこと": "まろやか派、わかります…"
+        },
+        {
+          "名前": "キリッと爽快",
+          "説明": "すっきり辛口のキレ",
+          "画像": "image/aji3_soukai.webp",
+          "辛口度": 4.0,
+          "ひとこと": "爽快なキレ、たまりません！"
+        },
+        {
+          "名前": "ほろ苦ドライ",
+          "説明": "甘さ控えめで大人な味",
+          "画像": "image/aji4_dry.webp",
+          "辛口度": 4.7,
+          "ひとこと": "ほろ苦ドライ、大人ですね"
+        }
+      ]
+    },
+    {
+      "見出し": "料理",
+      "質問文": "今日、合わせたい<br>料理はどれ？",
+      "補足": "注文済み・これからでもOK",
+      "選択肢": [
+        {
+          "名前": "さっぱり",
+          "説明": "刺身系",
+          "画像": "image/ryouri_sakana.webp",
+          "ひとこと": "お魚に寄り添う一杯ですね"
+        },
+        {
+          "名前": "しっとり",
+          "説明": "肉・鰻系",
+          "画像": "image/ryouri_niku.webp",
+          "ひとこと": "しっとり旨みに合う一杯を！"
+        },
+        {
+          "名前": "がっつり",
+          "説明": "天ぷら・揚げ物系",
+          "画像": "image/ryouri_agemono2.webp",
+          "ひとこと": "揚げ物にはキレが大事です！"
+        },
+        {
+          "名前": "ほっこり",
+          "説明": "小鉢系",
+          "画像": "image/ryouri_hokkori.webp",
+          "ひとこと": "ほっこり、やさしくいきましょう"
+        }
+      ]
+    }
+  ],
+  "設定": {
+    "結果に出す本数": 3,
+    "ランキングの魚": [
+      "image/fish_maguro.png",
+      "image/fish_ika.png",
+      "image/fish_tai.png"
+    ]
+  }
 };
-
-/* ---------------------------------------------------------
-   日本酒リスト（★ ここに銘柄を足していきます）
-     name      … 銘柄名
-     grade     … 特定名称（純米大吟醸 など。なければ ''）
-     img       … 写真（drinks フォルダ）
-     kaori     … 香りの華やかさ 1（穏やか）〜 5（華やか）
-     karakuchi … 甘辛           1（甘口）  〜 5（辛口）
-     food      … [さっぱり刺身系, しっとり肉・鰻系, がっつり天ぷら・揚げ物系, ほっこり小鉢系] との相性 3=◎ 2=○ 1=△
-     catch     … ひとこと      desc … 説明      tip … 豆知識（2行くらい）
-   ※タイプ（さざなみ・しらなみ・うずしお・あらなみ）は kaori と karakuchi から自動で決まります
-   ※今入っている4本は仮のサンプルです。源喜さんの日本酒に入れ替えてください
-   --------------------------------------------------------- */
-const SAKE = [
-  { name:'加茂錦 荷札酒 黄水仙', grade:'純米大吟醸', img:'drinks/sarasaranihonsyu.webp', kaori:3.5, karakuchi:3.8, food:[3,2,2,2],
-    catch:'飲み疲れしない、フレッシュでライトな1杯', desc:'アルコール度数13%。軽やかで澄んだ味わいの純米大吟醸です。' , tip:'新潟・加茂錦酒造の人気シリーズ。荷札に酒米や精米歩合を書き、ロットごとに造りを変えています。' },
-  { name:'産土', grade:'', img:'drinks/ururunihonsyu.webp', kaori:4.1, karakuchi:2.2, food:[3,2,1,2],
-    catch:'もぎたて果実のような、シュワっと華やかな1杯', desc:'メロンや洋梨を思わせる香りに、ほのかな発泡。とろみのある旨み。' , tip:'熊本・花の香酒造の一本。自然栽培のお米と、木桶などの昔ながらの造りにこだわっています。' },
-  { name:'にいだしぜんしゅ 燗誂', grade:'', img:'drinks/torotoronihonsyu.webp', kaori:2.0, karakuchi:2.2, food:[2,3,2,3],
-    catch:'心身を温める、大人を癒す優しい燗酒', desc:'滑らかな口当たりに、コクのある旨みと自然な甘み。やわらかなお燗で。' , tip:'福島・仁井田本家の「自然酒」。自社田のお米と蔵の天然水で、お燗に合うよう仕立てた一本です。' },
-  { name:'長珍 特別純米', grade:'特別純米', img:'drinks/utoutonihonsyu.webp', kaori:1.8, karakuchi:3.8, food:[3,3,2,3],
-    catch:'約一年熟成、燗でふくらむお米の旨み', desc:'炊きたてのお米の香りと柔らかなコク。燗にすると旨みがさらに広がります。' , tip:'愛知・長珍酒造の代表銘柄。じっくり寝かせて旨みをのせ、燗にすると味がぐっとふくらみます。' }
-];
-// 地図の位置に変換（さわらない）
-const DRINKS = SAKE.map((s, i) => ({ ...s, glass: s.glass || ['green', 'brown'][i % 2], kind: s.grade || '日本酒', x: (s.karakuchi - 1) / 4, y: (s.kaori - 1) / 4 }));
-
-// 滝登りの魚（1位・2位・3位）
-const FISH = ['image/fish_maguro.png', 'image/fish_ika.png', 'image/fish_tai.png'];
-// タイの絵が届くまでの仮の絵
+async function loadData(){
+  const J = await (await fetch('data.json', { cache:'no-store' })).json();
+  const D = { ...SETTINGS, '日本酒': J['日本酒'] || [] };
+  const S = D['お店'] || {};
+  if (S['店名']) $('introTitle').textContent = S['店名'];
+  if (S['見出し']) document.querySelector('.diag span').textContent = S['見出し'];
+  if (S['キャッチ']) document.querySelector('.catch').textContent = S['キャッチ'];
+  if (S['説明文']) document.querySelector('.intro-sub').innerHTML = S['説明文'];
+  if (S['ロゴ']) document.querySelector('.orbit .center img') && (document.querySelector('.orbit .center img').src = S['ロゴ']);
+  // タイプ：香り（華やか／穏やか）× 味（甘口／辛口）の4つ
+  TYPES = {}; TYPE_AT = {};
+  (D['タイプ'] || []).forEach((t, i) => {
+    const key = 't' + i, hana = t['香り'] === '華やか', kara = t['味'] === '辛口';
+    TYPES[key] = { name:t['名前'], kanji:t['漢字'] || '', feel:t['ひとこと'] || '', desc:t['説明'] || '', img:t['画像'],
+                   motion: MOTION[t['動き']] || 'm-sazanami', color:'#d6ab55', rgb:'214,171,85' };
+    TYPE_AT[(hana ? 'H' : 'O') + (kara ? 'K' : 'A')] = key;
+  });
+  // 質問
+  const Q = D['質問'] || [];
+  QUESTIONS = Q.map((q, qi) => ({ key:['kaori', 'aji', 'ryouri'][qi], step:q['見出し'], title:q['質問文'], sub:q['補足'] || '', wide: qi === 2,
+    options:(q['選択肢'] || []).map(o => ({ label:o['名前'], note:o['説明'] || '', img:o['画像'], react:o['ひとこと'] || '',
+      y: o['香りの華やかさ'] != null ? to01(o['香りの華やかさ']) : undefined, x: o['辛口度'] != null ? to01(o['辛口度']) : undefined })) }));
+  // 日本酒
+  const foodNames = (Q[2] && Q[2]['選択肢'] || []).map(o => o['名前']);
+  SAKE = (D['日本酒'] || []).map(s => ({ name:s['銘柄'], grade:s['特定名称'] || '', label:s['ラベル（大きい文字）'] || '', labelSub:s['ラベル（小さい文字）'], glass: /茶|brown/.test(s['瓶の色'] || '') ? 'brown' : 'green',
+    kaori:Number(s['香り']), karakuchi:Number(s['甘辛']), food: foodNames.map(n => Number((s['料理との相性'] || {})[n] || 2)),
+    catch:s['ひとこと'] || '', desc:s['説明'] || '', tip:s['豆知識'] || '' }));
+  DRINKS = SAKE.map(s => ({ ...s, kind: s.grade || '日本酒', x: to01(s.karakuchi), y: to01(s.kaori) }));
+  const C = D['設定'] || {};
+  SHOW_COUNT = C['結果に出す本数'] || 3;
+  FISH = C['ランキングの魚'] || ['image/fish_maguro.png', 'image/fish_ika.png', 'image/fish_tai.png'];
+}
 const TAI_FALLBACK = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g transform='rotate(-55 60 60)'><path d='M14 60 C30 30 78 28 100 54 C104 58 104 62 100 66 C78 92 30 90 14 60Z' fill='#e2584f'/><path d='M14 60 L0 44 L4 60 L0 76Z' fill='#d0453d'/><path d='M40 34 L60 18 L74 34Z' fill='#d0453d'/><path d='M30 70 C52 80 80 78 98 64' stroke='#f6b3a8' stroke-width='5' fill='none' stroke-linecap='round'/><circle cx='86' cy='54' r='5' fill='#fff'/><circle cx='87' cy='54' r='2.6' fill='#2b2622'/></g></svg>`);
-const SHOW_COUNT = 3;              // 結果に出す本数
 const WEIGHT = { kaori:.36, aji:.38, ryouri:.26 }; // 相性％の計算の重み
 
 /* ========================================================= */
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
-const typeOf = (x, y) => y >= .5 ? (x < .5 ? 'ururu' : 'sarasara') : (x < .5 ? 'torotoro' : 'utouto');
+const typeOf = (x, y) => TYPE_AT[(y >= .5 ? 'H' : 'O') + (x >= .5 ? 'K' : 'A')] || Object.keys(TYPES)[0];
 const MARK = { 3:'◎', 2:'○', 1:'△' };
 let step = 0, answers = [], busy = false, runId = 0;
 
@@ -1013,9 +1136,11 @@ function show(id){
     s.style.cssText = `--s:${4 + Math.random()*10}px;--x:${Math.random()*100}%;--d:${9 + Math.random()*10}s;--dl:${-Math.random()*18}s;--dx:${(Math.random()-.5)*60}px`;
     d.appendChild(s);
   }
+})();
+function splitTitle(){
   const t = $('introTitle'), txt = t.textContent; t.textContent = '';
   [...txt].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.animationDelay = (.15 + i*.12) + 's'; t.appendChild(s); });
-})();
+}
 
 function burst(x, y){
   if (reduce) return;
@@ -1276,7 +1401,7 @@ async function playCompat(){
 /* 一升瓶（ラベルの文字だけ変わる） */
 const GLASS = ['green', 'brown', 'blue', 'brown', 'green', 'black'];
 function bottle(d, h){
-  const w = h * .263, parts = d.name.split(/\s+/), main = parts[0], sub = parts.slice(1).join(' ') || d.grade || '';
+  const w = h * .263, parts = d.name.split(/\s+/), main = d.label || parts[0], sub = d.labelSub != null ? d.labelSub : (parts.slice(1).join(' ') || d.grade || '');
   const fs = Math.min(h * .27 / Math.max(main.length, 2), w * .42);
   return `<div class="btl" style="--w:${w.toFixed(1)}px;--h:${h}px;--fs:${fs.toFixed(1)}px">
     <img src="image/bottle_${d.glass}.png" alt="">
@@ -1410,7 +1535,15 @@ $('backBtn').onclick = () => {
   step--; answers.length = step; renderQuestion();
 };
 
-QUESTIONS.forEach(q => q.options.forEach(o => { const i = new Image(); i.src = o.img; }));
+$('startBtn').disabled = true;
+loadData().then(() => {
+  splitTitle(); applyPhrase();
+  QUESTIONS.forEach(q => q.options.forEach(o => { const i = new Image(); i.src = o.img; }));
+  $('startBtn').disabled = false;
+}).catch(err => {
+  console.error(err); splitTitle();
+  document.querySelector('.intro-note').textContent = 'data.json を読み込めませんでした（書き方のまちがいがないか確認してください）';
+});
 ["green", "brown"].forEach(g => { const i = new Image(); i.src = `image/bottle_${g}.png`; });
 
 /* ---------- 文節ごとに区切って、言葉の途中で改行しない ---------- */
