@@ -849,6 +849,15 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
 .nx.main b,.nx.main small,.nx.main::after,.nx.main .ic{color:#1e2733!important}
 .staff .box{background:#1e2733!important;border-color:#a88b5a!important}.staff .nm,.staff .hd{color:#a88b5a!important}
 
+.mlogo{display:block;height:46px;width:auto;margin:0 auto 6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.dseal{position:static;display:block;margin:8px auto 0;width:64px;height:auto;transform:none;opacity:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));animation:dseal .45s cubic-bezier(.3,1.6,.5,1) .9s forwards}
+@keyframes dseal{from{opacity:0;transform:scale(1.8) rotate(-10deg)}to{opacity:1;transform:none}}
+
+.dfoot{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(168,139,90,.4)}
+.dfoot img{height:34px;width:auto}
+.dfoot span{font-size:15px;letter-spacing:.2em;color:#1e2733}
+@media (max-height:620px){.mlogo{height:34px}}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -942,7 +951,7 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
 
   <!-- ============ ③ お酒を選ぶ ============ -->
   <section class="screen" id="items">
-    <div class="page-head"><h2>あなたにおすすめの日本酒</h2><p>気になるお酒をタッチしてください</p></div>
+    <div class="page-head"><img class="mlogo" src="image/logo.png" alt="源喜"><h2>あなたにおすすめの日本酒</h2><p>気になるお酒をタッチしてください</p></div>
     <div class="ilist" id="ilist"></div>
     <button class="retry" data-retry>↺ もう一度診断する</button>
   </section>
@@ -1517,7 +1526,7 @@ function openDetail(i){
       <span class="dhanko">${T.name}</span>
       <div class="drk">${rb(i)}<span>${i === 0 ? 'いちばんのおすすめ' : `第${i + 1}位`}</span></div>
     </div>
-    <h2 class="dname"><span class="mk">${d.name}</span><small>${d.kind}</small></h2>
+    <h2 class="dname"><span class="mk">${d.name}</span><small>${d.kind}</small><img class="dseal" src="image/logo.png" alt="源喜"></h2>
     <p class="dcatch">${d.catch}</p>
     <ul class="kws">${[d.kaori >= 3.5 ? '華やかな香り' : d.kaori <= 2.2 ? '穏やかな香り' : 'ほどよい香り', d.karakuchi >= 3.5 ? '辛口' : d.karakuchi <= 2.2 ? '甘口・旨口' : 'やや辛口', T.feel].map(k => `<li>${k}</li>`).join('')}</ul>
     <section class="dsec tint"><h4 class="wrule">店主からのひとこと</h4><p class="ddesc">${d.desc}</p></section>
@@ -1529,6 +1538,7 @@ function openDetail(i){
       </div></div>
     <div class="dbox"><h4>よく合う料理</h4>
       <div class="foods">${foods.map(({ o, m }) => `<div class="f m${m}"><div class="fi"><img src="${o.img}" alt=""><span>${MARK[m]}</span></div><b>${o.label}</b><small>${o.note}</small></div>`).join('')}</div></div>
+    <div class="dfoot"><img src="image/logo.png" alt="源喜"><span>生簀炉ばた源喜</span></div>
     <button class="pick">これを注文する</button>`;
   $('dSheet').querySelector('.x').onclick = closeDetail;
   $('dSheet').querySelector('.pick').onclick = e => { burst(e.clientX, e.clientY); openStaff(d); };
