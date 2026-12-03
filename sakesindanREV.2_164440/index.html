@@ -6,7 +6,7 @@
 <title>源喜 日本酒 相性診断</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
    色は4色だけ（＋その濃淡）
@@ -16,7 +16,7 @@
      朱         --enji : ボタン（看板の赤）
    ========================================================= */
 :root{
-  --bg:#36393d;
+  --bg:#1e2733;
   --text:#f2e9d8;
   --gold:#d6ab55;
   --enji:#c8372d;
@@ -31,7 +31,7 @@
 /* 画面を固定（ずれない・拡大しない・引っぱっても動かない） */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
 *{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{font-family:'Shippori Mincho B1','Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:700;color:var(--text);background:#0e0b09;overflow-x:hidden;background:#24272a}
+body{font-family:'Zen Old Mincho','Zen Old Mincho','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:700;color:var(--text);background:#0e0b09;overflow-x:hidden;background:#24272a}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
 b{color:inherit}
@@ -57,7 +57,7 @@ b{color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- 波の背景（線画の波模様） ---------- */
-.app{background:linear-gradient(180deg,#4a4d52 0%,#3a3d41 55%,#2c2e31 100%)!important}
+.app{background:linear-gradient(180deg,#26313f 0%,#1e2733 55%,#171e28 100%)!important}
 .sea{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
 .sea.on{opacity:1}
 /* ゆらゆら：青の波模様が、流れながら揺れる */
@@ -84,13 +84,13 @@ b{color:inherit}
 #intro{justify-content:center;align-items:center;text-align:center}
 #intro > *{position:relative;z-index:1}
 .brand{display:flex;align-items:baseline;justify-content:center;gap:14px;line-height:1;white-space:nowrap}
-.brand small{font-family:'Shippori Mincho B1',serif;font-size:26px;letter-spacing:.14em;color:var(--gold)}
-.brand h1{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:64px;line-height:1;letter-spacing:.06em;color:#fffaf0;text-shadow:0 3px 14px rgba(0,0,0,.45)}
+.brand small{font-family:'Zen Old Mincho',serif;font-size:26px;letter-spacing:.14em;color:var(--gold)}
+.brand h1{font-family:'Zen Old Mincho',serif;font-weight:800;font-size:64px;line-height:1;letter-spacing:.06em;color:#fffaf0;text-shadow:0 3px 14px rgba(0,0,0,.45)}
 .brand h1 span{display:inline-block;opacity:0;transform:translateY(14px) scale(.9);filter:blur(6px);animation:charIn .7s cubic-bezier(.22,1,.36,1) forwards}
 .diag{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
 .diag::before,.diag::after{content:'';width:44px;height:1px;background:var(--gold)}
 .diag span{font-size:22px;font-weight:700;letter-spacing:.4em;padding-left:.4em;color:var(--text)}
-.catch{font-family:'Shippori Mincho B1',serif;font-size:19px;color:var(--gold);margin-top:8px;letter-spacing:.08em}
+.catch{font-family:'Zen Old Mincho',serif;font-size:19px;color:var(--gold);margin-top:8px;letter-spacing:.08em}
 .nami{width:200px;height:14px;margin:8px auto 0;display:block;opacity:.8}
 .nami path{stroke-dasharray:6 6;animation:flow 1.6s linear infinite}
 .sakeline{width:calc(100% + 36px);margin:22px -18px 0;height:78px;overflow:hidden;opacity:.85;
@@ -99,7 +99,7 @@ b{color:inherit}
 .sakeline img{height:78px;width:auto;max-width:none}
 @keyframes marq{to{transform:translateX(-50%)}}
 .intro-badge{font-size:14px;letter-spacing:.4em;color:var(--muted);margin-bottom:10px}
-.intro-title{font-family:'Shippori Mincho B1',serif;font-size:50px;font-weight:800;letter-spacing:.12em;line-height:1.1}
+.intro-title{font-family:'Zen Old Mincho',serif;font-size:50px;font-weight:800;letter-spacing:.12em;line-height:1.1}
 .intro-title span{display:inline-block;opacity:0;transform:translateY(14px) scale(.9);filter:blur(6px);animation:charIn .7s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes charIn{to{opacity:1;transform:none;filter:none}}
 .intro-sub{margin-top:14px;font-size:17px;line-height:1.9;color:var(--muted);opacity:0;animation:fadeUp .8s ease 1s forwards}
@@ -157,8 +157,8 @@ b{color:inherit}
 .tiles.wide .tile .im img{transform:none}
 .tiles.wide .tile.picked .im img{transform:scale(1.05)}
 .tiles.wide .tile .tx{position:absolute;left:0;bottom:0;top:0;width:46%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 0 0 16px;
-  background:linear-gradient(90deg,rgba(30,31,34,.88) 0%,rgba(30,31,34,.65) 70%,rgba(30,31,34,0) 100%);text-align:left}
-.tiles.wide .tile .tx b{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:27px;color:#fff;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+  background:linear-gradient(90deg,rgba(23,30,40,.88) 0%,rgba(23,30,40,.65) 70%,rgba(23,30,40,0) 100%);text-align:left}
+.tiles.wide .tile .tx b{font-family:'Zen Old Mincho',serif;font-weight:800;font-size:27px;color:#fff;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tiles.wide .tile .tx small{font-size:14px;font-weight:700;color:var(--gold);margin-top:2px}
 #question{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 /* 香り・味の4択も画面いっぱいに */
@@ -207,10 +207,10 @@ b{color:inherit}
 .flash{position:absolute;inset:0;background:var(--text);z-index:40;pointer-events:none;opacity:0}
 .flash.go{animation:flash 1s ease forwards}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
-.sec-title{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;font-family:'Shippori Mincho B1',serif;font-size:23px;font-weight:800;letter-spacing:.08em;position:relative;z-index:1}
+.sec-title{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;font-family:'Zen Old Mincho',serif;font-size:23px;font-weight:800;letter-spacing:.08em;position:relative;z-index:1}
 .sec-title::before,.sec-title::after{content:'';flex:1;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' fill='none' stroke='%23d6ab55' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x center/24px 10px;opacity:.75}
 .page-head{text-align:center;padding:26px 6px 4px;position:relative;z-index:1}
-.page-head h2{font-family:'Shippori Mincho B1',serif;font-size:25px;font-weight:800;letter-spacing:.06em}
+.page-head h2{font-family:'Zen Old Mincho',serif;font-size:25px;font-weight:800;letter-spacing:.06em}
 .page-head p{font-size:15px;color:var(--muted);margin-top:4px}
 
 /* ---------- ① タイプ（3つの丸が輪でつながる） ---------- */
@@ -262,7 +262,7 @@ b{color:inherit}
 .tcenter .tfoam i + i{opacity:.25;bottom:-12px;animation-duration:1.7s;animation-direction:reverse}
 @keyframes waveRun3{to{transform:translateX(-120px)}}
 .tcenter .tbg{inset:-25%;background:center/cover no-repeat}
-.tcenter .tsh{inset:0;z-index:1;background:radial-gradient(circle,rgba(30,31,34,.62) 0%,rgba(30,31,34,.35) 55%,rgba(30,31,34,.1) 100%)}
+.tcenter .tsh{inset:0;z-index:1;background:radial-gradient(circle,rgba(23,30,40,.62) 0%,rgba(23,30,40,.35) 55%,rgba(23,30,40,.1) 100%)}
 .tcenter small,.tcenter em{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tcenter b{text-shadow:0 0 14px rgba(0,0,0,.6),0 0 18px rgba(214,171,85,.5)!important}
 /* さざなみ：さらさら 横に静かに流れる */
@@ -275,23 +275,23 @@ b{color:inherit}
 /* うずしお：くるくる 渦を巻いて回る */
 .m-uzushio .tbg{inset:-30%;animation:spin 3s linear infinite,uzuP 1.5s ease-in-out infinite alternate}
 @keyframes uzuP{to{scale:1.15}}
-.m-uzushio .tsh{background:radial-gradient(circle,rgba(30,31,34,.5) 0%,rgba(30,31,34,.25) 60%,rgba(30,31,34,.05) 100%)}
+.m-uzushio .tsh{background:radial-gradient(circle,rgba(23,30,40,.5) 0%,rgba(23,30,40,.25) 60%,rgba(23,30,40,.05) 100%)}
 /* あらなみ：ざぶざぶ 大波が押し寄せる */
 .m-aranami .tbg{transform-origin:60% 80%;animation:aranami 1.9s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes aranami{0%,100%{transform:translate(-22%,16%) rotate(-12deg) scale(1)}42%{transform:translate(8%,-10%) rotate(10deg) scale(1.28)}52%{transform:translate(10%,-12%) rotate(12deg) scale(1.32)}70%{transform:translate(-6%,6%) rotate(-4deg) scale(1.08)}}
 .tcenter small{font-size:13px;color:var(--muted);letter-spacing:.2em}
-.tcenter b{font-family:'Shippori Mincho B1',serif;font-size:30px;white-space:nowrap;font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(214,171,85,.6);letter-spacing:.04em;line-height:1.2}
+.tcenter b{font-family:'Zen Old Mincho',serif;font-size:30px;white-space:nowrap;font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(214,171,85,.6);letter-spacing:.04em;line-height:1.2}
 .tcenter em{font-style:normal;font-size:13px;color:var(--muted);letter-spacing:.2em}
-.r-desc{text-align:center;font-family:'Shippori Mincho',serif;font-weight:600;font-size:17px;line-height:1.85;color:var(--muted);margin-top:4px;opacity:0;transition:opacity .6s 1.8s;position:relative;z-index:1}
+.r-desc{text-align:center;font-family:'Zen Old Mincho',serif;font-weight:600;font-size:17px;line-height:1.85;color:var(--muted);margin-top:4px;opacity:0;transition:opacity .6s 1.8s;position:relative;z-index:1}
 .r-desc.go{opacity:1}
 .r-desc::after{content:'';display:block;width:230px;height:12px;margin:10px auto 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 6 Q6 0 12 6 T24 6' fill='none' stroke='%23d6ab55' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 center/24px 12px;animation:uline 1.2s linear infinite}
 @keyframes uline{to{background-position-x:24px}}
-.r-desc .feel{font-family:'Shippori Mincho',serif;display:inline-block;font-size:13px;letter-spacing:.15em;color:var(--gold);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:2px 12px;margin-bottom:6px}
-.r-desc .tg{display:block;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:22px;color:var(--text);margin-bottom:4px}
+.r-desc .feel{font-family:'Zen Old Mincho',serif;display:inline-block;font-size:13px;letter-spacing:.15em;color:var(--gold);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:2px 12px;margin-bottom:6px}
+.r-desc .tg{display:block;font-family:'Zen Old Mincho',serif;font-weight:800;font-size:22px;color:var(--text);margin-bottom:4px}
 
 /* ---------- ① ランキング（魚の滝登り） ---------- */
 .stage{position:relative;z-index:1;padding:4px 2px 0}
-.drum{font-family:'Shippori Mincho B1',serif;text-align:center;white-space:nowrap;font-size:24px;letter-spacing:.06em;height:40px;color:var(--gold)}
+.drum{font-family:'Zen Old Mincho',serif;text-align:center;white-space:nowrap;font-size:24px;letter-spacing:.06em;height:40px;color:var(--gold)}
 .drum.pop{animation:drumPop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drumPop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-top:40px;position:relative}
@@ -339,7 +339,7 @@ b{color:inherit}
 .pc.go .water.back{height:calc(100% + 6px)}
 .pc.go .water{height:100%}
 .rk{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;z-index:2;opacity:0;transform:scale(.3) rotate(-30deg);transition:opacity .3s,transform .55s cubic-bezier(.3,1.7,.5,1);
-  display:flex;align-items:baseline;justify-content:center;padding-top:9px;font-family:'Shippori Mincho',serif;font-weight:800;font-size:30px;line-height:1;color:#fff;
+  display:flex;align-items:baseline;justify-content:center;padding-top:9px;font-family:'Zen Old Mincho',serif;font-weight:800;font-size:30px;line-height:1;color:#fff;
   background:radial-gradient(circle at 35% 30%,#8cc4ea,#1f5f93);box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),inset 0 0 0 6px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.45);text-shadow:0 2px 3px rgba(0,0,0,.45)}
 .rk small{font-size:13px;margin-left:1px;font-weight:800}
 .pc.p1 .rk{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:36px;padding-top:11px;color:#3a2604;text-shadow:0 1px 0 rgba(255,255,255,.6);
@@ -419,7 +419,7 @@ b{color:inherit}
 .btl img{position:absolute;inset:0;width:100%;height:100%}
 .btl .lbl{position:absolute;left:9%;width:82%;top:56%;height:36%;background:linear-gradient(90deg,#efe6d2,#fbf6ea 40%,#f3ead6);border-top:2px solid #c9a35a;border-bottom:2px solid #c9a35a;
   display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:3%;padding:5% 0;box-shadow:inset -3px 0 6px rgba(0,0,0,.18),inset 3px 0 4px rgba(255,255,255,.6)}
-.btl .lbl b{writing-mode:vertical-rl;font-family:'Shippori Mincho B1',serif;font-weight:800;color:#1b1714;font-size:var(--fs);line-height:1;letter-spacing:.02em;white-space:nowrap}
+.btl .lbl b{writing-mode:vertical-rl;font-family:'Zen Old Mincho',serif;font-weight:800;color:#1b1714;font-size:var(--fs);line-height:1;letter-spacing:.02em;white-space:nowrap}
 .btl .lbl small{writing-mode:vertical-rl;font-size:calc(var(--fs) * .4);color:#a33a2c;font-weight:700;white-space:nowrap;line-height:1}
 /* 瓶の後ろの、タイプの丸と波 */
 .bwrap{position:relative;display:flex;align-items:flex-end;justify-content:center;flex-shrink:0;width:var(--cw);height:var(--chh)}
@@ -430,11 +430,11 @@ b{color:inherit}
 
 /* ---------- ③ お酒を選ぶ（1画面で全部見える一覧） ---------- */
 .ilist{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;margin-top:12px}
-.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(30,31,34,.72);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px;
+.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(23,30,40,.72);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px;
   opacity:0;transform:translateY(18px);transition:opacity .5s,transform .6s cubic-bezier(.22,1,.36,1),border-color .2s}
 .irow.show{opacity:1;transform:none}
 .irow:active{transform:scale(.98)}
-.irow.r1{border-color:var(--gold);background:linear-gradient(90deg,rgba(214,171,85,.22),rgba(30,31,34,.72) 60%)}
+.irow.r1{border-color:var(--gold);background:linear-gradient(90deg,rgba(214,171,85,.22),rgba(23,30,40,.72) 60%)}
 .irow .m{flex:1;min-width:0}
 .irow .hd{display:flex;align-items:center;gap:8px}
 .irow .nm{font-size:20px;font-weight:900;line-height:1.3;margin-top:4px}
@@ -448,10 +448,10 @@ b{color:inherit}
 .irow .go::after{content:' ›';color:var(--gold);font-size:16px}
 .irow.sub{padding:6px 14px 6px 8px;border-radius:14px}
 .irow.sub .nm{font-size:16px;margin-top:0}
-.others{font-family:'Shippori Mincho B1',serif;font-size:18px;color:var(--muted);margin:14px 4px 0;position:relative;z-index:1}
+.others{font-family:'Zen Old Mincho',serif;font-size:18px;color:var(--muted);margin:14px 4px 0;position:relative;z-index:1}
 
 /* 順位バッジ（共通） */
-.rb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-family:'Shippori Mincho',serif;font-weight:800;font-size:18px;color:#fff;
+.rb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-family:'Zen Old Mincho',serif;font-weight:800;font-size:18px;color:#fff;
   background:radial-gradient(circle at 35% 30%,#7fb6dd,#1f5f93);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.4);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .rb.r1{background:radial-gradient(circle at 35% 30%,#fff3c4,#d6ab55 50%,#8f6420);color:#3a2604;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .rb.r2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9d1d8 50%,#76828d);color:#2a3038;text-shadow:0 1px 0 rgba(255,255,255,.6)}
@@ -460,7 +460,7 @@ b{color:inherit}
 /* ---------- 詳細カード（ソムリエのひとこと） ---------- */
 .detail{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .detail.open{opacity:1;visibility:visible;transition:opacity .3s}
-.detail .sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#4a4d52,#2e3033);border-top:2px solid var(--gold);border-radius:24px 24px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));
+.detail .sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#26313f,#1e2733);border-top:2px solid var(--gold);border-radius:24px 24px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));
   transform:translateY(40px);transition:transform .45s cubic-bezier(.22,1,.36,1);max-height:92dvh;overflow-y:auto;text-align:center}
 .detail.open .sheet{transform:none}
 .detail .x{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--muted)}
@@ -469,7 +469,7 @@ b{color:inherit}
 .detail .rk2 b{font-size:22px;color:var(--gold);font-weight:900}
 .detail .dn{font-size:26px;font-weight:900;margin-top:4px;line-height:1.3}
 .detail .dt{display:inline-block;font-size:15px;color:var(--gold);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:2px 14px;margin-top:6px}
-.detail .say{font-family:'Shippori Mincho B1',serif;font-size:20px;line-height:1.6;margin:12px 0 4px;color:var(--text)}
+.detail .say{font-family:'Zen Old Mincho',serif;font-size:20px;line-height:1.6;margin:12px 0 4px;color:var(--text)}
 .meter{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px 10px;margin:12px 6px 0;text-align:left}
 .meter > b{font-size:15px;color:var(--gold)}
 .meter .bar{position:relative;height:30px}
@@ -491,10 +491,10 @@ b{color:inherit}
 .dchips{display:flex;justify-content:center;gap:6px;margin-top:6px}
 .dchips span{font-size:14px;padding:3px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 .dchips .tt{border-color:rgba(214,171,85,.7);color:var(--gold)}
-.dcatch{font-family:'Shippori Mincho',serif;font-weight:800;font-size:23px;line-height:1.6;color:var(--gold);margin:16px 6px 0;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.dcatch{font-family:'Zen Old Mincho',serif;font-weight:800;font-size:23px;line-height:1.6;color:var(--gold);margin:16px 6px 0;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.35)}
 .dcatch::after{content:'';display:block;width:180px;height:10px;margin:8px auto 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' fill='none' stroke='%23d6ab55' stroke-width='1.8'/%3E%3C/svg%3E") repeat-x center/24px 10px}
-.ddesc{font-family:'Shippori Mincho',serif;font-weight:600}
-.bubble{position:relative;margin:16px 4px 0;padding:12px 14px 12px;border-radius:14px;background:#fbf6ea;color:#2b2622;font-family:'Shippori Mincho B1',serif;font-size:19px;line-height:1.55}
+.ddesc{font-family:'Zen Old Mincho',serif;font-weight:600}
+.bubble{position:relative;margin:16px 4px 0;padding:12px 14px 12px;border-radius:14px;background:#fbf6ea;color:#2b2622;font-family:'Zen Old Mincho',serif;font-size:19px;line-height:1.55}
 .bubble::before{content:'';position:absolute;left:50%;top:-9px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#fbf6ea}
 .bubble small{display:block;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;color:#a33a2c;letter-spacing:.15em;margin-bottom:2px}
 .ddesc{font-size:15.5px;line-height:1.8;color:var(--text);margin:12px 4px 0;text-align:left}
@@ -551,7 +551,7 @@ b{color:inherit}
 /* ---------- スタッフに見せる画面 ---------- */
 .staff{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .staff.open{opacity:1;visibility:visible;transition:opacity .3s}
-.staff .box{width:100%;max-width:400px;background:linear-gradient(180deg,#4a4d52,#2e3033);border:1px solid rgba(214,171,85,.5);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.92);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.staff .box{width:100%;max-width:400px;background:linear-gradient(180deg,#26313f,#1e2733);border:1px solid rgba(214,171,85,.5);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.92);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .staff.open .box{transform:none}
 .staff .hd{font-size:14px;letter-spacing:.3em;color:var(--gold)}
 .staff .ttl{font-size:18px;font-weight:600;letter-spacing:.14em;margin-top:4px}
@@ -678,7 +678,7 @@ body{font-weight:800}
 /* ===== 店名：1行・同じ大きさ、タイトルの後ろに薄い背景 ===== */
 .titlebox{position:relative;width:calc(100% + 36px);margin:-6px -18px 0;padding:22px 18px 20px}
 .titlebox::before{content:'';position:absolute;inset:-10px 0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 60% 58% at 50% 50%,rgba(30,31,34,.82) 0%,rgba(30,31,34,.6) 45%,rgba(30,31,34,.25) 75%,rgba(30,31,34,0) 100%);
+  background:radial-gradient(ellipse 60% 58% at 50% 50%,rgba(23,30,40,.82) 0%,rgba(23,30,40,.6) 45%,rgba(23,30,40,.25) 75%,rgba(23,30,40,0) 100%);
   filter:blur(10px)}
 .titlebox > *{position:relative}
 .brand h1{font-size:clamp(34px,11vw,50px)!important;letter-spacing:.08em;white-space:nowrap}
@@ -686,7 +686,7 @@ body{font-weight:800}
 
 /* ===== スキップボタン ===== */
 .skip{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:36;font-size:15px;font-weight:800;color:var(--text);
-  background:rgba(30,31,34,.75);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .3s}
+  background:rgba(23,30,40,.75);border:1px solid rgba(214,171,85,.6);border-radius:99px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .3s}
 .skip.on{opacity:1;pointer-events:auto}
 /* ===== 詳細ページ：メリハリ ===== */
 .detail .dn{font-size:27px!important;color:#fff;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -709,7 +709,7 @@ body{font-weight:800}
 
 /* ===== お品書き風（和紙×墨×朱）：一覧と詳細 ===== */
 :root{--washi:#f6efdf;--sumi:#231d18;--sumi2:#5a4c40;--shu:#b5352a}
-.irow,.detail .sheet{font-family:'Shippori Mincho B1','Shippori Mincho',serif}
+.irow,.detail .sheet{font-family:'Zen Old Mincho','Zen Old Mincho',serif}
 /* 一覧のカード */
 .irow{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--washi)!important;border:1px solid #d9c9a4!important;color:var(--sumi);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .irow.r1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#fbf3dc,#f6efdf)!important;border:2px solid var(--gold)!important}
@@ -779,6 +779,75 @@ body{font-weight:800}
 .sea .pat{filter:grayscale(1) brightness(1.6);opacity:.12!important}
 
 .btl.photo img{object-fit:contain;background:#fff;border-radius:8px;padding:4%;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+
+/* ===== 配色②：藍 × 白磁 × くすみ金（この3色だけ） ===== */
+:root{--bg:#1e2733;--text:#e9e7e1;--gold:#a88b5a;--enji:#a88b5a;--shu:#a88b5a;--washi:#e9e7e1;--sumi:#1e2733;--sumi2:#46505e;
+  --muted:rgba(233,231,225,.85);--line:rgba(233,231,225,.22);--gold-soft:rgba(168,139,90,.22);--surface:rgba(233,231,225,.07);--surface2:rgba(233,231,225,.12)}
+body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
+.app{background:#1e2733!important}
+.sea .pat{filter:grayscale(1) brightness(1.5);opacity:.08!important}
+.sea .zabun{filter:grayscale(1) sepia(1) saturate(.5) brightness(1);opacity:.35!important}
+.titlebox::before{background:radial-gradient(ellipse 60% 58% at 50% 50%,#1e2733ee 0%,#1e273399 55%,#1e273300 100%)!important}
+.brand h1 span,.brand small{background:none!important;-webkit-text-fill-color:#e9e7e1!important;filter:none!important;letter-spacing:.14em}
+.diag span,.intro-sub,.intro-note,.q-title,.q-sub,.r-desc,.page-head h2,.page-head p,.tap-hint,.an-text{color:#e9e7e1!important;text-shadow:none!important}
+.catch,.intro-sub b,.kicker,.q-no,.sec-title,.drum,.r-desc .feel,.tcenter b,.pc.p1 .nm,.pc.p1 .ring b{color:#a88b5a!important;text-shadow:none!important}
+.diag::before,.diag::after{background:#a88b5a!important}
+.btn-main,.pick,.detail .pick{background:#a88b5a!important;color:#1e2733!important;box-shadow:none!important;border:none!important;border-radius:4px!important}
+.btn-main.shine::after{display:none}
+.react{background:#e9e7e1!important;color:#1e2733!important}.react::before{color:#a88b5a!important}
+.orbit .ico > div,.tc .ci,.mix .o div,.tile.picked{border-color:#a88b5a!important}
+.orbit .tri .flow,.tring .rflow{stroke:#a88b5a}
+.tile{background:#26313f!important;border-color:rgba(233,231,225,.15)!important}
+.tile.picked{box-shadow:0 0 0 2px #a88b5a!important}
+.tile.picked::after{background-color:#a88b5a!important}
+.tiles.wide .tile .tx{background:linear-gradient(90deg,rgba(23,30,40,.9),rgba(23,30,40,.6) 70%,rgba(23,30,40,0))!important}
+.tiles.wide .tile .tx small{color:#a88b5a!important}
+.steps span.now{background:rgba(168,139,90,.22)!important;border-color:#a88b5a!important;color:#a88b5a!important}
+.steps span.now i{background-color:#a88b5a!important;color:#1e2733!important}
+/* タイプの丸：色を落として藍になじませる */
+.tcenter,.bwrap .bc{filter:saturate(.3) brightness(.95);border-color:#a88b5a!important}
+.tcenter{background:#26313f!important;box-shadow:0 0 0 8px rgba(168,139,90,.1)!important}
+.tc .lb{background:#1e2733!important;border-color:#a88b5a!important}.tc .lb small{color:#a88b5a!important}
+/* ランキング：銅・白磁・藍の水 */
+.pc.p1 .water{background:linear-gradient(180deg,#d8c59b,#a88b5a 40%,#6f5a33)!important}
+.pc.p2 .water{background:linear-gradient(180deg,#fff,#e9e7e1 40%,#b9b7b1)!important}
+.water{background:linear-gradient(180deg,#6d7a8c,#3b4a5e 40%,#26313f)!important}
+.pc.p1 .fall{box-shadow:0 0 18px rgba(168,139,90,.35)!important}
+.spot{background:radial-gradient(50% 55% at 50% 30%,rgba(168,139,90,.28),rgba(168,139,90,0) 70%)!important}
+.rk{background:#1e2733!important;color:#e9e7e1!important;box-shadow:inset 0 0 0 2px #e9e7e1!important;text-shadow:none!important}
+.pc.p1 .rk{background:#a88b5a!important;color:#1e2733!important;box-shadow:inset 0 0 0 2px #e9e7e1!important}
+.pc.p2 .rk{background:#e9e7e1!important;color:#1e2733!important;box-shadow:inset 0 0 0 2px #1e2733!important}
+.ring svg circle.v{stroke:#e9e7e1}.pc.p1 .ring svg circle.v{stroke:#a88b5a}
+.crown svg path,.crown svg rect,.crown svg circle{fill:#a88b5a!important;stroke:#6f5a33!important}
+.floor{background:rgba(233,231,225,.3)!important}
+/* 順位バッジ */
+.rb{background:#1e2733!important;color:#e9e7e1!important;box-shadow:inset 0 0 0 1.5px #e9e7e1!important;text-shadow:none!important}
+.rb.r1{background:#a88b5a!important;color:#1e2733!important;box-shadow:none!important}
+/* 一覧・詳細（白磁の紙） */
+.irow,.irow.r1,.detail .sheet{background:#e9e7e1!important;box-shadow:none!important}
+.irow{border:1px solid rgba(168,139,90,.4)!important;border-radius:6px!important}
+.irow.r1{border:1.5px solid #a88b5a!important}
+.irow .nm,.irow.sub .nm,.detail .dn,.dname .mk,.dname,.ddesc,.tipp,.mr b,.foods b,.dsec .ddesc{color:#1e2733!important}
+.irow .ct2,.irow .go,.dname small,.mr .e,.foods small,.gauge em,.drk{color:#46505e!important}
+.irow .ct2{border-left-color:#a88b5a!important}
+.irow .ty,.irow .pc2,.irow .go::after,.dcatch,.wrule,.detail .dbox h4,.gauge b{color:#a88b5a!important;border-color:#a88b5a!important}
+.dname .mk{background-image:linear-gradient(transparent 58%,rgba(168,139,90,.35) 58%,rgba(168,139,90,.35) 92%,transparent 92%)!important}
+.dhanko{background:#a88b5a!important;box-shadow:inset 0 0 0 2px #a88b5a,inset 0 0 0 3px #e9e7e1!important}
+.kws li{color:#a88b5a!important;background:rgba(168,139,90,.12)!important}
+.wrule::before,.wrule::after,.detail .dbox h4::before,.detail .dbox h4::after{background:linear-gradient(90deg,transparent,#a88b5a,transparent)!important}
+.dsec.tint,.detail .dbox:last-of-type{background:rgba(30,39,51,.06)!important;border-color:rgba(30,39,51,.12)!important}
+.tipp{border-color:rgba(168,139,90,.6)!important;background:rgba(255,255,255,.5)!important}
+.mr .tr{background:#c9c6be!important}.mr .tr i{background:#a88b5a!important;border-color:#e9e7e1!important}
+.foods .m3 .fi{border-color:#a88b5a!important}
+.gauge svg circle:first-child{stroke:#c9c6be}.gauge svg circle.v{stroke:#a88b5a}
+.detail .sheet{border-top-color:#a88b5a!important}
+.others{color:#e9e7e1!important}
+/* 下のタブ・スキップ・注文 */
+.tabs{background:rgba(23,30,40,.96)!important}.tabs button.on{background:rgba(168,139,90,.2)!important;color:#a88b5a!important}
+.skip{background:rgba(23,30,40,.85)!important;border-color:#a88b5a!important}
+.nx{background:rgba(233,231,225,.06)!important;border-color:rgba(168,139,90,.5)!important}.nx.main{background:#a88b5a!important;border-color:#a88b5a!important}
+.nx.main b,.nx.main small,.nx.main::after,.nx.main .ic{color:#1e2733!important}
+.staff .box{background:#1e2733!important;border-color:#a88b5a!important}.staff .nm,.staff .hd{color:#a88b5a!important}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1367,7 +1436,7 @@ async function revealPodium(top, my){
       $('spot').classList.add('on');
       say('いちばん合う1杯！');
       const r = c.getBoundingClientRect(); burst(r.left + r.width/2, r.top + 60);
-      confetti(TYPES[d.type].color, .5);
+      confetti('#a88b5a', .5);
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch(_){}
     }
     await sleep(i === 0 ? 500 : 350); if (my !== runId) return;
@@ -1500,7 +1569,7 @@ function confetti(accent, originY){
   const W = cv.width = app.clientWidth * dpr, H = cv.height = app.clientHeight * dpr;
   cv.style.width = app.clientWidth + 'px'; cv.style.height = app.clientHeight + 'px';
   const ctx = cv.getContext('2d');
-  const cols = ['#d6ab55', '#f2e9d8', '#a8e2f5', '#5fb7e0', '#c8372d'];
+  const cols = ['#a88b5a', '#e9e7e1', '#a88b5a', '#e9e7e1', '#6f5a33'];
   const oy = Math.min(H * .9, (originY || .18) * app.clientHeight * dpr);
   const ps = Array.from({ length: 110 }, () => ({
     x: W/2 + (Math.random() - .5) * 60 * dpr, y: oy, vx: (Math.random() - .5) * 11 * dpr, vy: (-Math.random() * 9 - 3) * dpr,
