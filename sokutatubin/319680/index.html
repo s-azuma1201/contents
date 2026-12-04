@@ -252,7 +252,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
     </section>
 
     <!-- ▼ ② 出発 → 名古屋 → 串や太陽に到着 ▼ -->
-    <img src="image/truck.webp" alt="" id="shipTruck" hidden>
+    <img src="../image/truck.webp" alt="" id="shipTruck" hidden>
     <section class="screen" id="s-drive" aria-label="トラックが串や太陽へ走る">
         <canvas id="sceneCanvas" aria-hidden="true"></canvas>
         <div class="hud">
@@ -381,7 +381,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 //   ① トップ → ② 出発・名古屋をとおって串や太陽に到着 → ③ 店内でビールを注ぐ
 //   → ④ ショート動画風にビールのヒミツ（泡・グラス・ハッピーリング） → ⑤ おわり
 // ==================================================================
-const IMG_DIR = 'image/';     // 名古屋の景色・トラック
+const IMG_DIR = '../image/';  // 名古屋の景色・トラック（1つ上の sokutatubin/image/ を共通で使う）
 const PHOTO_DIR = 'photo/';   // お店の写真（外観・店内・ビール）
 
 const $ = (id) => document.getElementById(id);
