@@ -207,7 +207,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .voice { margin: 0 0 14px; padding: 14px; border-radius: 16px; text-align: left; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.45); }
 .voice h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; text-align: center; }
 .voice h3 span { color: var(--gold); }
-.voice-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.voice-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.voice-lab { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: #c9cde0; }
 .voice-chips button { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
 .voice-chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(255,197,61,.16); }
 .voice textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 16px; resize: none; }
@@ -297,8 +298,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="st-text">
                 <p class="st-no">SECRET<b>01</b></p>
                 <h3 class="st-title">クリーミーな泡付け</h3>
-                <p class="st-body jp-phrase">気泡のない、クリーミーな泡。<br>口当たりのいい泡付けを徹底しています。</p>
-                <p class="tip jp-phrase"><b>豆知識</b>泡はビールの「フタ」。炭酸ガスが抜けるのをふせぎ、香りをとじこめ、空気にふれて味が落ちるのを守ります。おいしい目安は「ビール7：泡3」。</p>
+                <p class="st-body jp-phrase">気泡のないクリーミーな泡。<br>口当たりのいい泡付けを徹底。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>泡はビールの「フタ」。炭酸や香りを逃がさず、味を守ります。目安は「ビール7：泡3」。</p>
             </div>
         </div>
 
@@ -307,8 +308,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="st-text">
                 <p class="st-no">SECRET<b>02</b></p>
                 <h3 class="st-title jp-phrase">徹底した管理による<br>綺麗なグラス</h3>
-                <p class="st-body jp-phrase">1個1個、丁寧な手洗いでグラスを洗浄。自然乾燥した後、新鮮なビールを注いでいます。ビールそのものの美味しさを実感して頂けます。</p>
-                <p class="tip jp-phrase"><b>豆知識</b>グラスに油分や汚れが残っていると、内側に気泡がつき、泡もすぐ消えてしまいます。布でふかずに自然乾燥させるのは、繊維や汚れを残さないため。</p>
+                <p class="st-body jp-phrase">1個1個丁寧に手洗いし、自然乾燥。ビールそのものの美味しさを実感して頂けます。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>汚れが残ると内側に気泡がつき、泡もすぐ消えます。布でふかないのは、繊維を残さないため。</p>
             </div>
         </div>
 
@@ -338,8 +339,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="st-text">
                 <p class="st-no">SECRET<b>03</b></p>
                 <h3 class="st-title">ハッピーリング</h3>
-                <p class="st-body jp-phrase">綺麗なグラスで、美味しいビールにつくハッピーリング。ビールを飲んだあとも、グラスについたリングを見て美味しさを実感してください。</p>
-                <p class="tip jp-phrase"><b>豆知識</b>ひと口飲むごとに、泡の輪が1本ずつグラスに残ります。リングの数は、飲んだ回数のしるし。グラスが綺麗で、泡がきめ細かいときにだけ見られます。</p>
+                <p class="st-body jp-phrase">綺麗なグラスの美味しいビールにつくリング。飲んだあとも、リングで美味しさを実感してください。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>ひと口ごとに泡の輪が1本ずつ残ります。綺麗なグラスときめ細かい泡でしか見られない、しるしです。</p>
             </div>
         </div>
 
@@ -362,10 +363,13 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <!-- ▼ お店へのひとこと（GAS_URL を入れると、スプレッドシートに送ります） ▼ -->
             <div class="voice" id="voice">
                 <h3>最後に<span>お店にひとこと</span><br>教えてください！</h3>
-                <div class="voice-chips" id="voiceChips">
-                    <button>より美味しく飲めそう！</button><button>美味しかった！</button><button>泡がクリーミー！</button><button>ハッピーリングを見たい！</button>
+                <div id="voiceChips">
+                    <p class="voice-lab">🍺 ビールを飲む前の方</p>
+                    <div class="voice-chips" data-g="飲む前"><button>こだわりがよく分かった！</button><button>美味しそう！</button></div>
+                    <p class="voice-lab">🍻 ビールをすでに飲んだ方</p>
+                    <div class="voice-chips" data-g="飲んだ後"><button>美味しい！</button><button>泡がクリーミー！</button></div>
                 </div>
-                <textarea id="voiceText" maxlength="100" rows="2" placeholder="例）より美味しく飲めそう！ 美味しかった！"></textarea>
+                <textarea id="voiceText" maxlength="100" rows="2" placeholder="自由に書いてもOKです"></textarea>
                 <button class="btn-gold" id="voiceSend" disabled>ひとことを送る</button>
             </div>
             <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button><button class="btn-ghost" data-go="top">トップへ</button></div>
@@ -1091,15 +1095,17 @@ Log.send('content_view', Log.device);
     const check = () => { send.disabled = !ta.value.trim(); };
     $('voiceChips').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
-        const t = b.textContent, on = b.getAttribute('aria-pressed') !== 'true';
-        b.setAttribute('aria-pressed', on);
-        ta.value = on ? (ta.value.trim() ? ta.value.trim() + ' ' : '') + t : ta.value.replace(t, '').replace(/\s+/g, ' ').trim();
+        const g = b.closest('[data-g]'), on = b.getAttribute('aria-pressed') !== 'true';
+        const off = (x) => { x.setAttribute('aria-pressed', false); ta.value = ta.value.replace(x.textContent, '').replace(/\s+/g, ' ').trim(); };
+        if (on) $('voiceChips').querySelectorAll('[data-g]').forEach(o => { if (o !== g) o.querySelectorAll('[aria-pressed="true"]').forEach(off); });   // 「飲む前」と「飲んだ後」は、どちらか一方
+        if (on) { b.setAttribute('aria-pressed', true); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + b.textContent; } else off(b);
         check();
     });
     ta.addEventListener('input', check);
     send.addEventListener('click', () => {
         const comment = ta.value.trim().slice(0, 100); if (!comment) return;
-        Log.send('voice', comment, false);
+        const sel = $('voiceChips').querySelector('[aria-pressed="true"]'), grp = sel ? sel.closest('[data-g]').dataset.g : '';
+        Log.send('voice', (grp ? '【' + grp + '】' : '') + comment, false);   // 選んだほうを【飲む前】【飲んだ後】で記録（自由記述だけなら印なし）
         $('voice').innerHTML = '<p class="voice-thanks">ありがとうございます！<br>「' + comment.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) + '」<br>串や太陽でお待ちしています。</p>';
     });
 })();
