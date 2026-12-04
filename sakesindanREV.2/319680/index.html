@@ -1,1 +1,28 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>日本酒 相性診断</title>
+<!--
+  店舗用のファイルです。中身はどの店舗も同じで、変える必要はありません。
+  ひとつ上のフォルダの基盤（../index.html）を読み込み、
+  このフォルダの data.json と photo/ を使って表示します。
+  新しい店舗は、このフォルダをまるごとコピーして、フォルダ名を店舗IDにしてください。
+-->
+</head>
+<body style="margin:0;background:#2a2724">
+<script>
+(function(){
+  var u = location.href.split(/[?#]/)[0];
+  if (!/\/$/.test(u) && !/\.html?$/.test(u)) u += '/';
+  var store = u.replace(/[^\/]*$/, '');
+  fetch('../index.html', { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(html){
+    var inject = '<base href="../"><script>window.STORE_URL=' + JSON.stringify(store) + ';<\/script>';
+    document.open(); document.write(html.replace(/<head>/i, '<head>' + inject)); document.close();
+  }).catch(function(){ document.body.textContent = '読み込めませんでした。'; });
+})();
+</script>
+</body>
+</html>
