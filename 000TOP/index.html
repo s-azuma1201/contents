@@ -1,1 +1,374 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ffe9a8">
+<title>あそびのいりぐち</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Kaisei+Decol:wght@700&display=swap" rel="stylesheet">
+<script>
+/* =========================================================
+   ★ ここだけ編集すればOK ★
+   並べたいコンテンツを 1〜6 個書くだけ。QRコードはこのページ固定。
+   - title : 縦書きで大きく出る名前
+   - sub   : ボタン上の一言
+   - url   : 遊ぶコンテンツのURL（別レポジトリの GitHub Pages でもOK）
+   - bg    : 背景色 / accent : ボタン・アクセント色
+   - art   : beer / gacha / search / rocket / fish / star から選ぶ
+   ========================================================= */
+const CONTENTS = [
+  { title: "ビールガチャ", tab: "ガチャ", sub: "今日の一杯、運だめし！",
+    url: "https://010m-xtech.github.io/TEST2/gachaboteko/",
+    bg: "#ffe9a8", accent: "#f08a24", art: "gacha" },
+  { title: "まちがいさがし", tab: "さがす", sub: "ちがいを見つけられる？",
+    url: "https://010m-xtech.github.io/TEST2/machigaisagasi/",
+    bg: "#cdeefd", accent: "#2b7fd6", art: "search" },
+  { title: "スペースサバイバー", tab: "シューティング", sub: "宇宙をかけぬけろ！",
+    url: "https://010m-xtech.github.io/TEST2/botekoinbeda2/",
+    bg: "#e5dcff", accent: "#7a4ee0", art: "rocket" },
+  { title: "おさかなクイズ", tab: "クイズ", sub: "お魚博士になろう",
+    url: "https://010m-xtech.github.io/TEST2/kids_195500/",
+    bg: "#ffd9e2", accent: "#e8456b", art: "fish" },
+];
+const HEADLINE = "今日は、どれであそぶ？";
+</script>
+<style>
+  :root{
+    --ink:#1f2a5a;
+    --bg:#ffe9a8;
+    --accent:#f08a24;
+    --tabs:4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:"Zen Maru Gothic",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    transition:background-color .7s cubic-bezier(.6,0,.2,1);
+    user-select:none;-webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  .app{
+    position:fixed;inset:0;
+    height:100dvh;
+    display:grid;
+    grid-template-rows:auto 1fr auto auto;
+    padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 12px);
+    overflow:hidden;
+  }
+
+  /* ---------- 背景の飾り ---------- */
+  .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .blob{
+    position:absolute;left:50%;top:46%;
+    width:min(118vw,600px);aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    background:#fff;opacity:.55;
+    border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;
+    animation:morph 9s ease-in-out infinite;
+  }
+  @keyframes morph{
+    0%,100%{border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;transform:translate(-50%,-50%) rotate(0)}
+    33%{border-radius:63% 37% 40% 60% / 55% 38% 62% 45%}
+    66%{border-radius:38% 62% 55% 45% / 35% 60% 40% 65%;transform:translate(-50%,-50%) rotate(12deg)}
+  }
+  .cloud{position:absolute;width:74px;opacity:.9;animation:drift 16s linear infinite}
+  .cloud.c1{top:11%;left:-80px}
+  .cloud.c2{top:24%;left:-80px;width:52px;animation-duration:22s;animation-delay:-9s}
+  @keyframes drift{to{transform:translateX(calc(100vw + 160px))}}
+  .dots{position:absolute;inset:0;
+    background-image:radial-gradient(rgba(31,42,90,.13) 1.4px,transparent 1.6px);
+    background-size:18px 18px;mask-image:linear-gradient(#000 0%,transparent 35%,transparent 70%,#000)}
+
+  /* ---------- ヘッダー ---------- */
+  header{position:relative;display:flex;justify-content:space-between;align-items:center;z-index:2}
+  .logo{font-weight:900;font-size:13px;letter-spacing:.18em;display:flex;align-items:center;gap:6px}
+  .logo i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);transition:background .6s;animation:blink 1.6s infinite}
+  @keyframes blink{50%{transform:scale(.5)}}
+  .count{font-family:"Kaisei Decol",serif;font-size:14px;letter-spacing:.1em}
+  .count b{font-size:22px}
+
+  /* ---------- ステージ ---------- */
+  .stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 46px 0 22px}
+  .ring{
+    position:absolute;width:min(74vw,44vh,400px);aspect-ratio:1;left:calc(50% - 12px);top:50%;margin:calc(min(74vw,44vh,400px) / -2) 0 0 calc(min(74vw,44vh,400px) / -2);
+    animation:spin 26s linear infinite;
+  }
+  .ring text{font-family:"Zen Maru Gothic";font-weight:700;font-size:15px;letter-spacing:4px;fill:var(--ink)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero{
+    position:relative;left:-12px;width:min(52vw,30vh,280px);aspect-ratio:1;
+    display:grid;place-items:center;
+  }
+  .hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .art{animation:float 3.2s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+  .art.in{animation:popIn .75s cubic-bezier(.3,1.6,.5,1) both, float 3.2s .75s ease-in-out infinite}
+  .art.out{animation:popOut .32s cubic-bezier(.6,0,.9,.4) both}
+  @keyframes popIn{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
+  @keyframes popOut{to{transform:scale(.3) rotate(30deg) translateY(30px);opacity:0}}
+  .shadow{position:absolute;bottom:-6%;left:50%;width:56%;height:7%;border-radius:50%;
+    background:rgba(31,42,90,.16);transform:translateX(-50%);animation:shadow 3.2s ease-in-out infinite}
+  @keyframes shadow{50%{transform:translateX(-50%) scale(.82)}}
+
+  .vtitle{
+    position:absolute;right:2px;top:50%;transform:translateY(-50%);
+    writing-mode:vertical-rl;font-family:"Kaisei Decol",serif;
+    font-size:var(--tsize,36px);line-height:1;letter-spacing:.08em;white-space:nowrap;
+    color:var(--ink);max-height:92%;
+  }
+  .vtitle span{display:inline-block;opacity:0;transform:translateY(-14px);animation:ch .5s forwards}
+  @keyframes ch{to{opacity:1;transform:none}}
+  .vsub{
+    position:absolute;left:4px;top:50%;transform:translateY(-50%);
+    writing-mode:vertical-rl;font-size:11px;letter-spacing:.35em;font-weight:700;opacity:.55;
+  }
+
+  .spark{position:absolute;width:12px;height:12px;pointer-events:none;z-index:3}
+  .spark::before{content:"";position:absolute;inset:0;background:var(--accent);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+
+  /* ---------- START ---------- */
+  .cta{position:relative;z-index:2;text-align:center;padding:4px 0 12px}
+  .catch{font-size:15px;font-weight:700;margin-bottom:10px;min-height:1.4em}
+  .catch.swap{animation:catch .5s both}
+  @keyframes catch{from{opacity:0;transform:translateY(8px)}}
+  .start{
+    position:relative;border:3px solid var(--ink);border-radius:999px;
+    background:var(--accent);color:#fff;
+    font:900 21px/1 "Zen Maru Gothic";letter-spacing:.2em;
+    width:min(78vw,340px);height:64px;
+    box-shadow:0 6px 0 var(--ink);
+    transition:background .6s, transform .1s, box-shadow .1s;
+    cursor:pointer;overflow:hidden;
+    animation:breathe 2.2s ease-in-out infinite;
+  }
+  .start::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+    transform:skewX(-20deg);animation:shine 2.8s infinite}
+  @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+  @keyframes breathe{50%{transform:scale(1.035)}}
+  .start:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink);animation:none}
+  .start .arrow{display:inline-block;margin-left:6px;animation:nudge 1s infinite}
+  @keyframes nudge{50%{transform:translateX(5px)}}
+
+  /* ---------- タブ ---------- */
+  .tabs{
+    position:relative;z-index:2;display:grid;grid-template-columns:repeat(var(--tabs),1fr);
+    gap:4px;background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:5px;
+    box-shadow:0 4px 0 rgba(31,42,90,.9);
+  }
+  .pill{position:absolute;top:5px;bottom:5px;left:5px;border-radius:16px;background:var(--accent);
+    transition:transform .55s cubic-bezier(.5,1.6,.4,1), background .6s, width .3s}
+  .tab{
+    position:relative;border:0;background:none;padding:6px 2px 5px;border-radius:16px;
+    font:700 10.5px/1.15 "Zen Maru Gothic";color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+    transition:color .3s;
+  }
+  .tab svg{width:30px;height:30px;transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+  .tab.on{color:#fff}
+  .tab.on svg{transform:translateY(-2px) scale(1.12) rotate(-6deg)}
+  .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+  /* ---------- 遷移ワイプ ---------- */
+  .wipe{position:fixed;z-index:50;border-radius:50%;background:var(--accent);
+    width:20px;height:20px;transform:translate(-50%,-50%) scale(0);pointer-events:none}
+  .wipe.go{transition:transform .75s cubic-bezier(.7,0,.3,1);transform:translate(-50%,-50%) scale(180)}
+  .launch{position:fixed;inset:0;z-index:51;display:grid;place-items:center;pointer-events:none;
+    color:#fff;font:900 30px "Zen Maru Gothic";letter-spacing:.2em;opacity:0}
+  .launch.show{animation:launch 1s .45s both}
+  @keyframes launch{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+
+  .hint{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:10px;opacity:.45;letter-spacing:.2em}
+
+  @media (max-height:600px){
+    .start{height:54px;font-size:18px}
+    .catch{font-size:13px;margin-bottom:6px}
+    .tab svg{width:24px;height:24px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="deco">
+    <div class="dots"></div>
+    <div class="blob"></div>
+    <svg class="cloud c1" viewBox="0 0 80 40"><path d="M14 34h52a12 12 0 0 0 0-24 16 16 0 0 0-30-4A12 12 0 0 0 14 34z" fill="#fff" stroke="#1f2a5a" stroke-width="2.5"/></svg>
+    <svg class="cloud c2" viewBox="0 0 80 40"><path d="M14 34h52a12 12 0 0 0 0-24 16 16 0 0 0-30-4A12 12 0 0 0 14 34z" fill="#fff" stroke="#1f2a5a" stroke-width="2.5"/></svg>
+  </div>
+
+  <header>
+    <div class="logo"><i></i>PLAY GATE</div>
+    <div class="count"><b id="num">01</b> / <span id="total">04</span></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
+      <defs><path id="circ" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs>
+      <text><textPath href="#circ" id="ringText"></textPath></text>
+    </svg>
+    <div class="vsub">TAP &amp; PLAY</div>
+    <div class="hero" id="hero"><div class="shadow"></div></div>
+    <h1 class="vtitle" id="vtitle"></h1>
+  </main>
+
+  <section class="cta">
+    <p class="catch" id="catch"></p>
+    <button class="start" id="start">スタート<span class="arrow">▶</span></button>
+  </section>
+
+  <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
+</div>
+<div class="wipe" id="wipe"></div>
+<div class="launch" id="launch">LET'S PLAY!</div>
+
+<script>
+/* ---------- イラスト（線画） ---------- */
+const S = 'stroke="#1f2a5a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const FACE = (x,y)=>`<circle cx="${x-14}" cy="${y}" r="4.5" fill="#1f2a5a"/><circle cx="${x+14}" cy="${y}" r="4.5" fill="#1f2a5a"/>
+  <path d="M${x-7} ${y+9} q7 7 14 0" fill="none" ${S} stroke-width="4"/>
+  <ellipse cx="${x-24}" cy="${y+10}" rx="6" ry="3.5" fill="#ff9db0"/><ellipse cx="${x+24}" cy="${y+10}" rx="6" ry="3.5" fill="#ff9db0"/>`;
+const ART = {
+  beer:`<g ${S}><rect x="58" y="70" width="110" height="140" rx="14" fill="#ffc83d"/>
+    <path d="M168 100h22a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-22" fill="none" stroke-width="10"/>
+    <path d="M50 74c0-26 24-34 38-26 8-18 40-18 48-2 16-12 44-4 42 24 10 6 8 24-6 24H58c-14 0-18-14-8-20z" fill="#fff"/>
+    <path d="M84 120v70M112 120v70M140 120v70" stroke="#fff" stroke-width="4" opacity=".7"/></g>${FACE(113,150)}`,
+  gacha:`<g ${S}><path d="M60 40h140v20H60z" fill="#e8456b"/><circle cx="130" cy="110" r="66" fill="#dff4ff"/>
+    <circle cx="98" cy="96" r="18" fill="#ffc83d"/><circle cx="150" cy="84" r="16" fill="#7ad3a0"/><circle cx="160" cy="132" r="18" fill="#ff8fb1"/><circle cx="110" cy="140" r="15" fill="#8fb8ff"/>
+    <path d="M64 160h132v70a10 10 0 0 1-10 10H74a10 10 0 0 1-10-10z" fill="#f08a24"/>
+    <circle cx="130" cy="198" r="18" fill="#fff"/><path d="M120 198h20" stroke-width="6"/>
+    <rect x="160" y="214" width="26" height="16" rx="4" fill="#1f2a5a"/></g>
+    <path d="M76 116 q6-10 12 0" fill="none" stroke="#1f2a5a" stroke-width="3"/>`,
+  search:`<g ${S}><circle cx="112" cy="108" r="66" fill="#fff"/><circle cx="112" cy="108" r="50" fill="#bfe8ff"/>
+    <path d="M160 158l52 52" stroke-width="22"/><path d="M160 158l52 52" stroke="#f08a24" stroke-width="12"/>
+    <path d="M80 82 q14-18 34-16" fill="none" stroke="#fff" stroke-width="8"/></g>${FACE(112,112)}
+    <g fill="#ffc83d" ${S} stroke-width="3"><path d="M206 56l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/><path d="M40 190l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>`,
+  rocket:`<g ${S}><path d="M130 22c42 30 54 86 38 150H92C76 108 88 52 130 22z" fill="#fff"/>
+    <path d="M92 150l-34 30 6 30 34-26zM168 150l34 30-6 30-34-26z" fill="#e8456b"/>
+    <circle cx="130" cy="96" r="22" fill="#8fd0ff"/>
+    <path d="M104 176c4 30 14 46 26 58 12-12 22-28 26-58z" fill="#ffc83d"/><path d="M118 180c2 18 6 28 12 36 6-8 10-18 12-36z" fill="#f08a24" stroke-width="3"/></g>
+    <circle cx="124" cy="92" r="5" fill="#fff"/>
+    <g fill="#ffc83d" ${S} stroke-width="3"><circle cx="40" cy="70" r="6"/><circle cx="220" cy="40" r="5"/><circle cx="214" cy="120" r="4"/></g>`,
+  fish:`<g ${S}><path d="M36 120c34-60 120-70 168 0-48 70-134 60-168 0z" fill="#ff8fb1"/>
+    <path d="M196 120l40-36v72z" fill="#ff8fb1"/><path d="M110 70c14-22 40-26 56-12-18 2-30 8-38 20z" fill="#e8456b"/>
+    <path d="M140 96v48M160 100v40" stroke="#fff" stroke-width="5" opacity=".8"/></g>
+    <circle cx="80" cy="110" r="7" fill="#1f2a5a"/><ellipse cx="78" cy="126" rx="7" ry="4" fill="#ff5b84"/>
+    <path d="M58 132q8 6 14 0" fill="none" stroke="#1f2a5a" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#1f2a5a" stroke-width="3"><circle cx="40" cy="60" r="8"/><circle cx="26" cy="36" r="5"/><circle cx="52" cy="28" r="4"/></g>`,
+  star:`<g ${S}><path d="M130 24l30 64 70 8-52 48 14 70-62-36-62 36 14-70-52-48 70-8z" fill="#ffc83d"/></g>${FACE(130,128)}`
+};
+const ICON = {
+  beer:`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="9" width="12" height="16" rx="2"/><path d="M20 13h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3"/><path d="M7 10c0-3 3-4 5-3 1-2 5-2 6 0 2-1 4 1 3 3z"/></g>`,
+  gacha:`<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="12" r="7"/><path d="M8 18h16v8H8z" stroke-linejoin="round"/><circle cx="16" cy="22" r="2"/></g>`,
+  search:`<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="7"/><path d="M19 19l7 7"/></g>`,
+  rocket:`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 4c5 4 6 10 4 17h-8c-2-7-1-13 4-17z"/><circle cx="16" cy="12" r="2.4"/><path d="M12 18l-4 4 1 4 4-3M20 18l4 4-1 4-4-3M14 24l2 4 2-4"/></g>`,
+  fish:`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16c4-7 14-8 20 0-6 8-16 7-20 0z"/><path d="M24 16l4-4v8z"/><circle cx="10" cy="15" r="1.3" fill="currentColor"/></g>`,
+  star:`<path d="M16 4l3.5 7.5 8 1-6 5.5 1.6 8L16 22l-7.1 4 1.6-8-6-5.5 8-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`
+};
+
+/* ---------- 組み立て ---------- */
+const list = CONTENTS.slice(0,6);
+const $ = id=>document.getElementById(id);
+const root = document.documentElement;
+const hero=$('hero'), tabs=$('tabs'), pill=$('pill');
+root.style.setProperty('--tabs', list.length);
+$('total').textContent = String(list.length).padStart(2,'0');
+const rt=$('ringText'); rt.textContent = HEADLINE+"　✦　"+HEADLINE+"　✦　";
+rt.setAttribute('textLength','790'); rt.setAttribute('lengthAdjust','spacing');
+
+list.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'; b.setAttribute('aria-label',c.title);
+  b.innerHTML=`<svg viewBox="0 0 32 32">${ICON[c.art]||ICON.star}</svg><span>${c.tab||c.title}</span>`;
+  b.onclick=()=>select(i,true);
+  tabs.appendChild(b);
+});
+// 1個だけならタブを隠す
+if(list.length<2) tabs.style.display='none';
+
+let cur=-1, busy=false;
+function select(i,fx){
+  if(i===cur) { bounce(); return; }
+  const dir = i>cur?1:-1;
+  cur=i; const c=list[i];
+  root.style.setProperty('--bg',c.bg); root.style.setProperty('--accent',c.accent);
+  document.querySelector('meta[name=theme-color]').content=c.bg;
+  [...tabs.querySelectorAll('.tab')].forEach((t,k)=>t.classList.toggle('on',k===i));
+  const tb=tabs.querySelectorAll('.tab')[i];
+  pill.style.width=tb.offsetWidth+'px';
+  pill.style.transform=`translateX(${tb.offsetLeft-5}px)`;
+  $('num').textContent=String(i+1).padStart(2,'0');
+
+  // イラスト入れ替え
+  const old=hero.querySelector('.art');
+  if(old){ old.classList.remove('in'); old.classList.add('out'); setTimeout(()=>old.remove(),320); }
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 260 260'); svg.classList.add('art');
+  svg.innerHTML=ART[c.art]||ART.star;
+  setTimeout(()=>{ hero.appendChild(svg); svg.classList.add('in'); }, old?180:0);
+
+  // 縦タイトル 1文字ずつ
+  const sh=$('stage').clientHeight*.9;
+  $('vtitle').style.setProperty('--tsize',Math.min(40,Math.floor(sh/(c.title.length*1.08)))+'px');
+  $('vtitle').innerHTML=[...c.title].map((ch,k)=>`<span style="animation-delay:${.25+k*.05}s">${ch}</span>`).join('');
+  const ct=$('catch'); ct.textContent=c.sub; ct.classList.remove('swap'); void ct.offsetWidth; ct.classList.add('swap');
+  if(fx){ burst(); if(navigator.vibrate) navigator.vibrate(12); }
+}
+function bounce(){
+  const a=hero.querySelector('.art'); if(!a) return;
+  a.classList.remove('in'); void a.getBoundingClientRect(); a.classList.add('in'); burst();
+}
+function burst(){
+  const r=hero.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(let k=0;k<10;k++){
+    const s=document.createElement('div'); s.className='spark';
+    s.style.left=cx+'px'; s.style.top=cy+'px'; document.body.appendChild(s);
+    const ang=Math.random()*Math.PI*2, d=r.width*.45+Math.random()*60, sc=.6+Math.random()*1.2;
+    s.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},
+               {transform:`translate(${Math.cos(ang)*d-6}px,${Math.sin(ang)*d-6}px) scale(${sc}) rotate(180deg)`,opacity:0}],
+              {duration:700+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();
+  }
+}
+
+/* ---------- スタート ---------- */
+$('start').onclick=e=>{
+  if(busy) return; busy=true;
+  const c=list[cur]; const w=$('wipe');
+  const r=e.currentTarget.getBoundingClientRect();
+  w.style.left=(r.left+r.width/2)+'px'; w.style.top=(r.top+r.height/2)+'px';
+  const a=hero.querySelector('.art');
+  if(a) a.animate([{transform:'none'},{transform:'translateY(20px) scale(1.1,.85)'},{transform:'translateY(-120vh) rotate(-20deg)'}],
+                  {duration:700,easing:'cubic-bezier(.5,0,.8,.3)',fill:'forwards'});
+  burst(); if(navigator.vibrate) navigator.vibrate([10,40,20]);
+  requestAnimationFrame(()=>w.classList.add('go'));
+  $('launch').classList.add('show');
+  setTimeout(()=>{ location.href=c.url; },1250);
+};
+// 戻るボタンで帰ってきたときにリセット
+window.addEventListener('pageshow',()=>{
+  busy=false; $('wipe').classList.remove('go'); $('launch').classList.remove('show');
+  if(cur>=0){ const a=hero.querySelector('.art'); if(a){ a.getAnimations().forEach(x=>x.cancel()); } }
+});
+
+/* ---------- スワイプで切替 ---------- */
+let sx=null;
+$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+  if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+  if(Math.abs(dx)>45) select((cur+(dx<0?1:-1)+list.length)%list.length,true);
+});
+hero.addEventListener('click',bounce);
+window.addEventListener('resize',()=>{ const tb=tabs.querySelectorAll('.tab')[cur]; if(tb){pill.style.width=tb.offsetWidth+'px';pill.style.transform=`translateX(${tb.offsetLeft-5}px)`;} });
+
+// ?c=2 のように番号指定で最初のタブを変えられる
+const q=parseInt(new URLSearchParams(location.search).get('c'),10);
+select(q>0&&q<=list.length?q-1:0,false);
+</script>
+</body>
+</html>
