@@ -1002,6 +1002,84 @@ body{background:#1b1917!important}
 .splash b{border-color:rgba(255,230,160,.9)!important;box-shadow:0 0 12px rgba(255,200,90,.7)}
 .floor{background:linear-gradient(90deg,rgba(255,200,120,.1),#ffd08a,rgba(255,200,120,.1))!important;height:3px!important;box-shadow:0 0 14px rgba(255,190,90,.7)}
 
+/* =========================================================
+   スマホで見やすく・さわりやすく（まとめ）
+   ========================================================= */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.screen,.detail .sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button{min-height:44px}
+.q-back{min-height:44px}
+.btn-main{font-size:20px!important;padding:19px!important}
+.intro-note,.tap-hint{font-size:15px!important;line-height:1.6}
+.q-title{font-size:26px!important;line-height:1.45!important}
+.q-sub{font-size:16px!important}
+.tile .tx b{font-size:19px!important}
+.tile .tx small{font-size:14px!important;line-height:1.45!important}
+.tiles.wide .tile .tx b{font-size:28px!important}
+.tiles.wide .tile .tx small{font-size:15px!important}
+.ddesc,.dsec .ddesc{font-size:17px!important;line-height:1.9!important}
+.tipp{font-size:16px!important;line-height:1.9!important}
+.ph{display:inline-block}
+
+/* TOP：木札を大きく */
+.fuda{gap:6px!important;margin:-4px -6px 18px!important;padding-top:6px!important;border-top-width:4px!important}
+.fuda span{font-size:16px!important;letter-spacing:.1em!important;padding:11px 6px 12px!important;min-height:92px!important;min-width:30px;
+  border-radius:3px!important;box-shadow:0 5px 10px rgba(0,0,0,.45),inset 0 0 0 1px rgba(120,80,40,.3)!important}
+.fuda span::before{top:-9px!important;height:9px!important}
+@media (max-width:389px){.fuda{gap:4px!important}.fuda span{font-size:14.5px!important;min-width:27px;padding:10px 5px!important;min-height:84px!important}}
+@media (max-width:359px){.fuda span:nth-child(n+9){display:none}}
+@media (max-height:700px){.fuda{display:flex!important;margin-bottom:10px!important}.fuda span{min-height:72px!important;font-size:14px!important;padding:8px 5px!important}}
+
+/* 詳細：よく合う料理（文字で、ひと目で） */
+.fl{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;
+  padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.6);border:1px solid rgba(201,128,60,.28)}
+.fl .mk{grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;background:#d9a273}
+.fl b{font-size:17px;color:#2a2724;letter-spacing:.06em}
+.fl small{font-size:13px;color:#5b544c;line-height:1.4}
+.fl .m3{border-color:#e8873a;background:#fff;box-shadow:0 2px 8px rgba(232,135,58,.18)}
+.fl .m3 .mk{background:linear-gradient(180deg,#f0994a,#d9702b)}
+.fl .m1{opacity:.55}.fl .m1 .mk{background:#b9b0a3}
+
+/* 詳細の最後：店内写真のラベル */
+.slabel{position:relative;margin:20px -4px 4px;border-radius:14px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 10px 24px rgba(42,39,36,.28)}
+.sl-ph{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.04);animation:slZoom 14s ease-in-out infinite alternate}
+@keyframes slZoom{to{transform:scale(1.14)}}
+.slabel::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,rgba(30,27,24,.35),rgba(30,27,24,.78))}
+.sl-in{position:absolute;inset:14px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  border:1px solid rgba(255,214,150,.75);border-radius:6px;box-shadow:inset 0 0 0 4px rgba(30,27,24,.15),inset 0 0 0 5px rgba(255,214,150,.35)}
+.sl-in img{width:68%;max-width:250px;height:auto;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}
+.sl-in span{font-size:14px;letter-spacing:.18em;color:#fbf3e4;text-shadow:0 1px 6px rgba(0,0,0,.8);padding:0 10px}
+.sl-in i{position:absolute;width:14px;height:14px;border:2px solid #f0b070}
+.sl-in .c1{top:-5px;left:-5px;border-right:0;border-bottom:0}.sl-in .c2{top:-5px;right:-5px;border-left:0;border-bottom:0}
+.sl-in .c3{bottom:-5px;left:-5px;border-right:0;border-top:0}.sl-in .c4{bottom:-5px;right:-5px;border-left:0;border-top:0}
+
+/* TOP を1画面に収める（スクロールなし） */
+#intro{justify-content:space-between!important;padding-top:14px!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+#intro .titlebox{margin-top:0}
+.kushiline{margin-top:6px!important}
+.orbit{margin:4px auto 0!important}
+.intro-sub{margin-top:6px!important;font-size:16px!important;line-height:1.75!important}
+.intro-cta{margin-top:10px!important}
+@media (max-height:900px){.orbit{transform:scale(.84)!important;margin:-18px auto -22px!important}}
+@media (max-height:760px){.orbit{transform:scale(.72)!important;margin:-34px auto -38px!important}
+  .brand h1{font-size:52px!important}.catch{font-size:17px!important}.diag{margin-top:10px!important}
+  .intro-sub{font-size:15px!important;line-height:1.65!important}.btn-main{padding:16px!important}}
+@media (max-height:680px){.orbit{transform:scale(.62)!important;margin:-46px auto -50px!important}.kushiline{display:none}
+  .fuda{margin-bottom:6px!important}.fuda span{min-height:64px!important;font-size:13px!important;padding:7px 4px!important}
+  .brand h1{font-size:46px!important}}
+/* よく合う料理：1行ずつ */
+.fl{grid-template-columns:1fr!important;gap:6px!important}
+.fl li{grid-template-columns:36px auto 1fr!important;grid-template-rows:auto!important;padding:8px 12px!important}
+.fl .mk{grid-row:auto!important}
+.fl small{font-size:14px!important;text-align:right;white-space:nowrap}
+
+/* 店内写真のラベル：言葉だけ、写真を主役に */
+.slabel{aspect-ratio:16/9!important}
+.slabel::after{background:linear-gradient(180deg,rgba(30,27,24,.05) 30%,rgba(30,27,24,.7) 100%)!important}
+.sl-in{justify-content:flex-end!important;padding-bottom:16px}
+.sl-in span{font-size:clamp(13px,4vw,16px)!important;letter-spacing:.12em!important;white-space:nowrap}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -1040,7 +1118,6 @@ body{background:#1b1917!important}
       <button class="btn-main shine" id="startBtn">診断をはじめる</button>
       <div class="intro-note">質問は3つだけ・約30秒</div>
     </div>
-    <div class="sakeline"><div class="tk"><img src="image/sake_line.webp" alt=""><img src="image/sake_line.webp" alt=""></div></div>
   </section>
 
   <!-- ============ 質問 ============ -->
@@ -1086,7 +1163,7 @@ body{background:#1b1917!important}
       <div class="podium" id="podium"><div class="spot" id="spot"></div></div>
       <div class="floor"></div>
     </div>
-    <div class="tap-hint" id="tapHint">お酒をタッチすると、注文画面になります</div>
+    <div class="tap-hint" id="tapHint">お酒をタッチすると、スタッフに見せる画面になります</div>
 
     <div class="nexts" id="nexts">
       <button class="nx main" data-go="items"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4M10.5 2.5v3.2c0 1-3.5 2.6-3.5 6.3v8.2c0 .9.7 1.3 1.5 1.3h7c.8 0 1.5-.4 1.5-1.3V12c0-3.7-3.5-5.3-3.5-6.3V2.5"/><path d="M7 14h10"/></svg></span><span><b>お酒をくわしく見て選ぶ</b><small>一覧から、気になるお酒を選べます</small></span></button>
@@ -1153,7 +1230,7 @@ async function loadData(){
   if (!STORE_URL) throw new Error('店舗IDがありません');
   const D = await (await fetch(R('data.json'), { cache:'no-store' })).json();
   const S = D['お店'] || {};
-  SHOP = { name:S['店名'] || '', logo:R(S['ロゴ']), logoDark:R(S['ロゴ（白い紙の上）'] || S['ロゴ']), mark:R(S['マーク'] || S['ロゴ']) };
+  SHOP = { photos:(S['店内の写真'] || []).map(R), label:S['ラベルの言葉'] || '店内で、ごゆっくりお楽しみください', name:S['店名'] || '', logo:R(S['ロゴ']), logoDark:R(S['ロゴ（白い紙の上）'] || S['ロゴ']), mark:R(S['マーク'] || S['ロゴ']) };
   document.title = `${SHOP.name} 日本酒 相性診断`;
   $('introTitle').textContent = SHOP.name;
   document.querySelector('.diag span').textContent = S['見出し'] || '日本酒診断';
@@ -1519,7 +1596,6 @@ async function playItems(){
 }
 function openDetail(i){
   const d = LIST[i], T = TYPES[d.type], temps = d.temp || T.temp;
-  const foods = QUESTIONS[2].options.map((o, k) => ({ o, m: d.food[k] })).sort((a, b) => b.m - a.m);
   const ring = `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3.5"/><circle class="v" cx="18" cy="18" r="15.5" fill="none" stroke="#e8873a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 97.4" transform="rotate(-90 18 18)"/></svg>`;
   $('dSheet').innerHTML = `<button class="x" aria-label="閉じる">×</button>
     <div class="dhero">
@@ -1538,10 +1614,11 @@ function openDetail(i){
         <div class="mr"><b>香り</b><span class="e">穏やか</span><div class="tr"><i data-v="${(d.kaori - 1) / 4}"></i></div><span class="e">華やか</span></div>
         <div class="mr"><b>味</b><span class="e">甘口</span><div class="tr"><i data-v="${(d.karakuchi - 1) / 4}"></i></div><span class="e">辛口</span></div>
       </div></div>
-    <div class="dbox"><h4>よく合う料理</h4>
-      <div class="foods">${foods.map(({ o, m }) => `<div class="f m${m}"><div class="fi"><img src="${o.img}" alt=""><span>${MARK[m]}</span></div><b>${o.label}</b><small>${o.note}</small></div>`).join('')}</div></div>
-    <div class="dfoot"><img src="${SHOP.logoDark}" alt="${SHOP.name}"></div>
-    <button class="pick">これを注文する</button>`;
+    ${SHOP.photos.length ? `<figure class="slabel"><div class="sl-ph" style="background-image:url('${SHOP.photos[i % SHOP.photos.length]}')"></div>
+      <figcaption class="sl-in"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+        <span>${SHOP.label}</span></figcaption></figure>`
+      : `<div class="dfoot"><img src="${SHOP.logoDark}" alt="${SHOP.name}"></div>`}
+    <button class="pick">これをスタッフに見せる</button>`;
   $('dSheet').querySelector('.x').onclick = closeDetail;
   $('dSheet').querySelector('.pick').onclick = e => { burst(e.clientX, e.clientY); openStaff(d); };
   $('dSheet').scrollTop = 0;
