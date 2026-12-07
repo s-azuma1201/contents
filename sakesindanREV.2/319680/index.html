@@ -1224,21 +1224,23 @@ button{min-height:44px}
 
 <script>
 /* =========================================================
-   ★ このファイルは全店舗共通の「基盤」です（店舗ごとには変えません）
-     店舗の内容は、店舗IDのフォルダで管理します
-       店舗ID/index.html … 基盤を読み込むだけの小さなファイル（どの店舗も同じ中身）
-       店舗ID/data.json  … 店名・文章・タイプ・質問・日本酒・写真の指定
-       店舗ID/photo/     … その店舗の写真（ロゴ・店内・料理など）
-     全店舗共通の絵（香り・味のイラスト、一升瓶）は、基盤の image/ にあります
-     基盤を直接ひらいて確認するときは  index.html?id=店舗ID
+   ★ このフォルダ（店舗IDのフォルダ）だけで動きます
+       index.html … このファイル（プログラム本体。ふだんは変えません）
+       data.json  … 店名・文章・タイプ・質問・日本酒・写真の指定（ここを変えます）
+       photo/     … この店舗の写真（ロゴ・店内・料理など）
+     全店舗共通の絵（香り・味のイラスト、一升瓶）は、1つ上のフォルダの image/ から読み込みます
+       （data.json では「../image/ファイル名」と書きます）
+     新しい店舗は、このフォルダをまるごとコピーして、フォルダ名を店舗IDにし、
+     data.json と photo/ の中身を入れかえてください。
    ========================================================= */
 let QUESTIONS = [], TYPES = {}, SAKE = [], DRINKS = [], FISH = [], SHOW_COUNT = 3, TYPE_AT = {}, SHOP = {};
 const MOTION = { '朝日':'m-sazanami', '陽だまり':'m-shiranami', '日輪':'m-uzushio', '夕陽':'m-aranami' };
 const to01 = v => Math.max(0, Math.min(1, (Number(v) - 1) / 4));   // 1〜5 を 0〜1 に
-/* 店舗フォルダの場所（店舗の index.html から開いたとき／?id= を付けて基盤を開いたとき） */
-const STORE_URL = window.STORE_URL || (() => {
-  const id = (new URLSearchParams(location.search).get('id') || '').replace(/[^\w-]/g, '');
-  return id ? new URL(id + '/', location.href).href : null;
+/* 店舗フォルダの場所（このファイルがあるフォルダ） */
+const STORE_URL = (() => {
+  let u = location.href.split(/[?#]/)[0];
+  if (!/\/$/.test(u) && !/\.html?$/.test(u)) u += '/';
+  return u.replace(/[^\/]*$/, '');
 })();
 const R = p => p ? new URL(p, STORE_URL).href : '';   // data.json に書いたパス → 実際の場所
 async function loadData(){
@@ -1583,7 +1585,7 @@ function bottle(d, h){
   const w = h * .263, parts = d.name.split(/\s+/), main = d.label || parts[0], sub = d.labelSub != null ? d.labelSub : (parts.slice(1).join(' ') || d.grade || '');
   const fs = Math.min(h * .27 / Math.max(main.length, 2), w * .42);
   return `<div class="btl" style="--w:${w.toFixed(1)}px;--h:${h}px;--fs:${fs.toFixed(1)}px">
-    <img src="image/bottle_${d.glass}.png" alt="">
+    <img src="../image/bottle_${d.glass}.png" alt="">
     <div class="lbl"><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
 }
 function bottleOnWave(d, h, cw){
@@ -1727,9 +1729,9 @@ loadData().then(() => {
 }).catch(err => {
   document.body.classList.remove('fromtop');
   console.error(err); splitTitle();
-  document.querySelector('.intro-note').textContent = STORE_URL ? 'data.json を読み込めませんでした（書き方のまちがいがないか確認してください）' : '店舗IDを指定してください（例：index.html?id=319680）';
+  document.querySelector('.intro-note').textContent = 'data.json を読み込めませんでした（書き方のまちがいがないか確認してください）';
 });
-["green", "brown"].forEach(g => { const i = new Image(); i.src = `image/bottle_${g}.png`; });
+["green", "brown"].forEach(g => { const i = new Image(); i.src = `../image/bottle_${g}.png`; });
 
 /* ---------- 文節ごとに区切って、言葉の途中で改行しない ---------- */
 function phrase(html){
