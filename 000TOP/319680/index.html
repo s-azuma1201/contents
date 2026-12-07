@@ -22,9 +22,9 @@ const SUN  = SAKE + "photo/mark.svg";
 
 const CONTENTS = [
   { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
-    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", go: "カンパイ！", url: BEER },
+    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", url: BEER },
   { tab: "日本酒診断",   en: "SAKE", img: "photo/top_sake.webp",
-    btn: "診断をはじめる",   note: "質問は3つだけ・約30秒", go: "いただきます", url: SAKE },
+    btn: "診断をはじめる",   note: "質問は3つだけ・約30秒", url: SAKE },
 ];
 </script>
 <style>
@@ -102,13 +102,9 @@ const CONTENTS = [
   .tab.on{color:#fff}
 
   /* ===== スタート演出 ===== */
-  .curtain{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:16px;
+  .curtain{position:fixed;inset:0;z-index:50;
     background:radial-gradient(circle at 50% 45%,#3a1a08 0%,var(--bg) 60%);opacity:0;pointer-events:none}
-  .curtain img{width:110px;filter:drop-shadow(0 0 30px rgba(255,170,60,.9))}
-  .curtain p{font:900 26px "Zen Old Mincho";letter-spacing:.25em;color:var(--gold)}
-  .curtain.go{animation:cur .5s .35s both}
-  .curtain.go img{animation:sun 1.2s .35s cubic-bezier(.3,1.4,.5,1) both}
-  .curtain.go p{animation:lbl .5s .6s both}
+  .curtain.go{animation:cur .35s .15s both}
   @keyframes cur{to{opacity:1}}
   @keyframes sun{from{transform:scale(.2) rotate(-180deg)}to{transform:none}}
   .visual.zoom .shot.on img{animation:zoom .8s cubic-bezier(.6,0,.4,1) forwards}
@@ -132,11 +128,11 @@ const CONTENTS = [
   <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
 </div>
 
-<div class="curtain" id="curtain"><img id="csun" alt=""><p id="cmsg"></p></div>
+<div class="curtain" id="curtain"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-$('logo').src=LOGO; $('csun').src=SUN;
+$('logo').src=LOGO;
 
 CONTENTS.forEach((c,i)=>{
   const d=document.createElement('div'); d.className='shot';
@@ -202,9 +198,9 @@ function go(url){
 }
 $('start').onclick=()=>{
   if(busy) return; busy=true; const c=CONTENTS[cur];
-  $('cmsg').textContent=c.go; burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
+  burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
   $('visual').classList.add('zoom'); $('curtain').classList.add('go');
-  setTimeout(()=>{ location.href=go(c.url); },1400);
+  setTimeout(()=>{ location.href=go(c.url); },550);
 };
 addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
 
