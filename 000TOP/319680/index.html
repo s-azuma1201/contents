@@ -22,7 +22,7 @@ const SUN  = SAKE + "photo/mark.svg";
 
 const CONTENTS = [
   { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
-    btn: "ヒミツを見にいく", note: "ショート動画でご紹介", go: "カンパイ！", url: BEER },
+    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", go: "カンパイ！", url: BEER },
   { tab: "日本酒診断",   en: "SAKE", img: "photo/top_sake.webp",
     btn: "診断をはじめる",   note: "質問は3つだけ・約30秒", go: "いただきます", url: SAKE },
 ];
@@ -194,11 +194,17 @@ function burst(){ const r=$('visual').getBoundingClientRect(); for(let k=0;k<26;
 })();
 
 /* ===== スタート ===== */
+/* 行き先に「TOPから来た（from=top）」と、QRから来た device_id・店舗ID（#）を付けて渡す
+   → 行き先では、同じ「はじめる」ボタンをもう一度押さずに、すぐ始まります */
+function go(url){
+  const q=new URLSearchParams(location.search); q.delete('c'); q.set('from','top');
+  return url+'?'+q.toString()+location.hash;
+}
 $('start').onclick=()=>{
   if(busy) return; busy=true; const c=CONTENTS[cur];
   $('cmsg').textContent=c.go; burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
   $('visual').classList.add('zoom'); $('curtain').classList.add('go');
-  setTimeout(()=>{ location.href=c.url; },1400);
+  setTimeout(()=>{ location.href=go(c.url); },1400);
 };
 addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
 
