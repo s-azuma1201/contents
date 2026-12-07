@@ -862,6 +862,13 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
 .tcenter small,.tcenter em{color:#fff!important;text-shadow:0 0 3px #0f151d,0 0 8px rgba(15,21,29,.9)!important}
 .tcenter .tsh{background:radial-gradient(circle,rgba(15,21,29,.72) 0%,rgba(15,21,29,.5) 55%,rgba(15,21,29,.2) 100%)!important}
 
+/* 性別・年齢の2択 */
+#question .tiles.two{grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:center}
+#question .tiles.two .tile .im{flex:none;aspect-ratio:3/4;background:#fff}
+#question .tiles.two .tile .im img{transform:none;object-fit:cover}
+.tile .im.bigtx{display:flex;align-items:center;justify-content:center;background:#e9e7e1!important}
+.tile .im.bigtx span{font-family:'Zen Old Mincho',serif;font-size:34px;font-weight:900;line-height:1.1;letter-spacing:.1em;color:#a88b5a;text-align:center}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -894,10 +901,10 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
       <!-- ロゴ：image フォルダに logo.png を入れると表示されます -->
       <div class="center"><img src="image/logo.png" alt="" onerror="this.remove();document.getElementById('logoPh').style.display='block'"><span class="ph" id="logoPh" style="display:none">LOGO</span></div>
     </div>
-    <p class="intro-sub">3つの質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！</p>
+    <p class="intro-sub">かんたんな質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！</p>
     <div class="intro-cta" style="margin-top:16px">
       <button class="btn-main shine" id="startBtn">診断をはじめる</button>
-      <div class="intro-note">質問は3つだけ・約30秒</div>
+      <div class="intro-note">質問は5つだけ・約30秒</div>
     </div>
     <div class="sakeline"><div class="tk"><img src="image/sake_line.webp" alt=""><img src="image/sake_line.webp" alt=""></div></div>
   </section>
@@ -1004,7 +1011,7 @@ const SETTINGS = {
     "店名": "生簀炉ばた源喜",
     "見出し": "日本酒診断",
     "キャッチ": "〜 あなたに合う源喜の1杯を 〜",
-    "説明文": "3つの質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！",
+    "説明文": "かんたんな質問に答えて、<br><b>源喜からあなたに合う日本酒</b>を提案します！",
     "ロゴ": "image/logo.png"
   },
   "タイプ": [
@@ -1161,6 +1168,16 @@ const SETTINGS = {
     ]
   }
 };
+/* はじめの2問（性別・年齢）…結果には使わず、お客さんの傾向を知るための質問 */
+const PROFILE = [
+  { step:'性別', title:'あなたの性別を<br>お聞かせください', sub:'結果には影響しません',
+    options:[ { label:'男性', note:'', img:'image/seibetu_otoko.webp', react:'ありがとうございます！' },
+              { label:'女性', note:'', img:'image/seibetu_onna.webp',  react:'ありがとうございます！' } ] },
+  { step:'年齢', title:'あなたの年齢を<br>お聞かせください', sub:'結果には影響しません',
+    options:[ { label:'35歳未満', note:'', big:'UNDER<br>35', react:'ありがとうございます！' },
+              { label:'35歳以上', note:'', big:'OVER<br>35',  react:'ありがとうございます！' } ] }
+];
+let phase = 'profile', pstep = 0, profile = [];
 async function loadData(){
   const J = await (await fetch('data.json', { cache:'no-store' })).json();
   const D = { ...SETTINGS, '日本酒': J['日本酒'] || [] };
@@ -1237,20 +1254,21 @@ function burst(x, y){
 
 /* ---------- 質問 ---------- */
 function renderQuestion(){
-  const q = QUESTIONS[step];
-  $('qNo').textContent = `質問 ${step + 1} / ${QUESTIONS.length}`;
+  const pro = phase === 'profile', q = pro ? PROFILE[pstep] : QUESTIONS[step];
+  const total = PROFILE.length + QUESTIONS.length, no = pro ? pstep + 1 : PROFILE.length + step + 1;
+  $('qNo').textContent = `質問 ${no} / ${total}`;
   $('qTitle').innerHTML = q.title;
   $('qSub').textContent = q.sub;
-  $('steps').innerHTML = QUESTIONS.map((qq, i) => {
+  $('steps').innerHTML = pro ? PROFILE.map((qq, i) => `<span class="${i < pstep ? 'done' : i === pstep ? 'now' : ''}"><i>${i + 1}</i>${qq.step}</span>`).join('') : QUESTIONS.map((qq, i) => {
     const done = i < step && answers[i] != null;
     const icon = done ? `<i style="background-image:url(${qq.options[answers[i]].img})"></i>` : `<i>${i + 1}</i>`;
     return `<span class="${done ? 'done' : i === step ? 'now' : ''}">${icon}${qq.step}</span>`;
   }).join('');
-  const t = $('tiles'); t.className = 'tiles' + (q.wide ? ' wide' : ''); t.innerHTML = '';
+  const t = $('tiles'); t.className = 'tiles' + (q.wide ? ' wide' : '') + (pro ? ' two' : ''); t.innerHTML = '';
   q.options.forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'tile';
-    b.innerHTML = `<div class="im"><img src="${o.img}" alt=""></div><div class="tx"><b>${o.label}</b><small>${o.note}</small></div>`;
+    b.innerHTML = `<div class="im${o.big ? ' bigtx' : ''}">${o.big ? `<span>${o.big}</span>` : `<img src="${o.img}" alt="">`}</div><div class="tx"><b>${o.label}</b>${o.note ? `<small>${o.note}</small>` : ''}</div>`;
     b.addEventListener('click', e => pick(i, b, e));
     t.appendChild(b);
   });
@@ -1258,14 +1276,16 @@ function renderQuestion(){
 
 async function pick(i, tileEl, e){
   if (busy) return; busy = true;
-  const o = QUESTIONS[step].options[i], r = tileEl.getBoundingClientRect();
+  const pro = phase === 'profile', o = (pro ? PROFILE[pstep] : QUESTIONS[step]).options[i], r = tileEl.getBoundingClientRect();
   burst(e.clientX || r.left + r.width/2, e.clientY || r.top + r.height/2);
   tileEl.classList.add('picked'); $('tiles').classList.add('locked');
-  answers[step] = i;
+  if (pro) profile[pstep] = PROFILE[pstep].options[i].label; else answers[step] = i;
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
   toast(o.react);
   await sleep(1050);
-  step++; busy = false;
+  busy = false;
+  if (pro){ pstep++; if (pstep >= PROFILE.length){ phase = 'main'; step = 0; } renderQuestion(); return; }
+  step++;
   step < QUESTIONS.length ? renderQuestion() : runAnalyze();
 }
 
@@ -1567,7 +1587,7 @@ function goPage(id){
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) goPage(g.dataset.go);
   if (e.target.closest('#skip')){ finishReveal(); return; }
-  if (e.target.closest('[data-retry]')){ runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
+  if (e.target.closest('[data-retry]')){ runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); phase = 'main'; step = 0; answers = []; renderQuestion(); show('question'); }
 });
 
 function countUp(node, to){
@@ -1611,10 +1631,11 @@ $('sClose').onclick = () => $('staff').classList.remove('open');
 $('staff').addEventListener('click', e => { if (e.target.id === 'staff') $('staff').classList.remove('open'); });
 
 /* ---------- ボタン ---------- */
-$('startBtn').onclick = e => { burst(e.clientX, e.clientY); step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
+$('startBtn').onclick = e => { burst(e.clientX, e.clientY); phase = 'profile'; pstep = 0; profile = []; step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
 $('backBtn').onclick = () => {
   if (busy) return;
-  if (step === 0){ show('intro'); return; }
+  if (phase === 'profile'){ if (pstep === 0){ show('intro'); return; } pstep--; renderQuestion(); return; }
+  if (step === 0){ phase = 'profile'; pstep = PROFILE.length - 1; renderQuestion(); return; }
   step--; answers.length = step; renderQuestion();
 };
 
