@@ -160,6 +160,13 @@ b{color:inherit}
 #question{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 /* 香り・味の4択も画面いっぱいに */
 #question .tiles:not(.wide){flex:1;align-content:center}
+.tile .im .imtx{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f6efe2;color:#8a3a12;font:italic 700 min(34px,8.5vw)/1 'Zen Old Mincho',serif;letter-spacing:.04em}
+.tile.picked .im .imtx{color:#c9661f}
+.steps.many{gap:4px;margin-right:36px}
+.steps.many span{padding:3px;font-size:13px}
+.steps.many span b{display:none}
+.steps.many span, .q-back{white-space:nowrap}
+@media (min-width:400px){ .steps.many span.now b{display:inline} .steps.many span.now{padding-right:9px} }
 .tiles.locked .tile:not(.picked){opacity:.3;filter:grayscale(.7)}
 .react{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:20;background:var(--text);color:var(--bg);font-size:17px;font-weight:700;letter-spacing:.04em;padding:13px 22px;border-radius:99px;white-space:nowrap;
   box-shadow:0 10px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.22,1,.36,1)}
@@ -1233,7 +1240,7 @@ button{min-height:44px}
      新しい店舗は、このフォルダをまるごとコピーして、フォルダ名を店舗IDにし、
      data.json と photo/ の中身を入れかえてください。
    ========================================================= */
-let QUESTIONS = [], TYPES = {}, SAKE = [], DRINKS = [], FISH = [], SHOW_COUNT = 3, TYPE_AT = {}, SHOP = {};
+let QUESTIONS = [], EXTRA = [], TYPES = {}, SAKE = [], DRINKS = [], FISH = [], SHOW_COUNT = 3, TYPE_AT = {}, SHOP = {};
 const MOTION = { '朝日':'m-sazanami', '陽だまり':'m-shiranami', '日輪':'m-uzushio', '夕陽':'m-aranami' };
 const to01 = v => Math.max(0, Math.min(1, (Number(v) - 1) / 4));   // 1〜5 を 0〜1 に
 /* 店舗フォルダの場所（このファイルがあるフォルダ） */
@@ -1271,6 +1278,9 @@ async function loadData(){
   QUESTIONS = Q.map((q, qi) => ({ key:['kaori', 'aji', 'ryouri'][qi], step:q['見出し'], title:q['質問文'], sub:q['補足'] || '', wide: qi === 2,
     options:(q['選択肢'] || []).map(o => ({ label:o['名前'], note:o['説明'] || '', img:R(o['画像']), react:o['ひとこと'] || '',
       y: o['香りの華やかさ'] != null ? to01(o['香りの華やかさ']) : undefined, x: o['辛口度'] != null ? to01(o['辛口度']) : undefined })) }));
+  // 診断のあとに聞く「あなたについての質問」（性別・年齢など。診断の計算には使わない）
+  EXTRA = (D['あなたについての質問'] || []).map(q => ({ step:q['見出し'], title:q['質問文'], sub:q['補足'] || '', extra:true,
+    options:(q['選択肢'] || []).map(o => ({ label:o['名前'], note:o['説明'] || '', img:R(o['画像']), text:o['文字'] || '', react:o['ひとこと'] || '' })) }));
   // トップの3つの丸は、質問の絵から
   [[0, 1], [1, 0], [2, 0]].forEach(([qi, oi], k) => { const o = QUESTIONS[qi] && QUESTIONS[qi].options[oi]; if (o) $('oi' + k).src = o.img; });
   // 日本酒
@@ -1335,21 +1345,26 @@ function burst(x, y){
 }
 
 /* ---------- 質問 ---------- */
+const allQ = () => QUESTIONS.concat(EXTRA);            // 診断の3問 ＋ あなたについての質問
+/* あなたについての答え（例：{ 性別:'男性', 年齢:'35歳未満' }）。スプレッドシートに送るときに使う */
+const profile = () => { const p = {}; EXTRA.forEach((q, i) => { const a = answers[QUESTIONS.length + i]; if (a != null) p[q.step] = q.options[a].label; }); return p; };
 function renderQuestion(){
-  const q = QUESTIONS[step];
-  $('qNo').textContent = `質問 ${step + 1} / ${QUESTIONS.length}`;
+  const ALL = allQ(), q = ALL[step];
+  $('qNo').textContent = `質問 ${step + 1} / ${ALL.length}`;
   $('qTitle').innerHTML = q.title;
   $('qSub').textContent = q.sub;
-  $('steps').innerHTML = QUESTIONS.map((qq, i) => {
-    const done = i < step && answers[i] != null;
-    const icon = done ? `<i style="background-image:url(${qq.options[answers[i]].img})"></i>` : `<i>${i + 1}</i>`;
-    return `<span class="${done ? 'done' : i === step ? 'now' : ''}">${icon}${qq.step}</span>`;
+  $('steps').className = 'steps' + (ALL.length > 3 ? ' many' : '');
+  $('steps').innerHTML = ALL.map((qq, i) => {
+    const done = i < step && answers[i] != null, oi = done && qq.options[answers[i]];
+    const icon = done && oi.img ? `<i style="background-image:url(${oi.img})"></i>` : done ? `<i>✓</i>` : `<i>${i + 1}</i>`;
+    return `<span class="${done ? 'done' : i === step ? 'now' : ''}">${icon}<b>${qq.step}</b></span>`;
   }).join('');
   const t = $('tiles'); t.className = 'tiles' + (q.wide ? ' wide' : ''); t.innerHTML = '';
   q.options.forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'tile';
-    b.innerHTML = `<div class="im"><img src="${o.img}" alt=""></div><div class="tx"><b>${o.label}</b><small>${o.note}</small></div>`;
+    const pic = o.img ? `<img src="${o.img}" alt="">` : `<span class="imtx">${o.text || o.label}</span>`;
+    b.innerHTML = `<div class="im">${pic}</div><div class="tx"><b>${o.label}</b>${o.note ? `<small>${o.note}</small>` : ''}</div>`;
     b.addEventListener('click', e => pick(i, b, e));
     t.appendChild(b);
   });
@@ -1357,15 +1372,15 @@ function renderQuestion(){
 
 async function pick(i, tileEl, e){
   if (busy) return; busy = true;
-  const o = QUESTIONS[step].options[i], r = tileEl.getBoundingClientRect();
+  const o = allQ()[step].options[i], r = tileEl.getBoundingClientRect();
   burst(e.clientX || r.left + r.width/2, e.clientY || r.top + r.height/2);
   tileEl.classList.add('picked'); $('tiles').classList.add('locked');
   answers[step] = i;
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
-  toast(o.react);
+  if (o.react) toast(o.react);
   await sleep(1050);
   step++; busy = false;
-  step < QUESTIONS.length ? renderQuestion() : runAnalyze();
+  step < allQ().length ? renderQuestion() : runAnalyze();
 }
 
 let toastT;
@@ -1379,7 +1394,7 @@ async function runAnalyze(){
   show('analyze');
   const mix = $('mix'); mix.classList.remove('merge');
   const labels = ['香り', '味', '料理'];
-  $('wheel').innerHTML = answers.map((a, i) => `<div class="o"><div><img src="${QUESTIONS[i].options[(a + 1) % QUESTIONS[i].options.length].img}" alt=""><span class="lb">${labels[i]}</span></div></div>`).join('');
+  $('wheel').innerHTML = answers.slice(0, QUESTIONS.length).map((a, i) => `<div class="o"><div><img src="${QUESTIONS[i].options[(a + 1) % QUESTIONS[i].options.length].img}" alt=""><span class="lb">${labels[i]}</span></div></div>`).join('');
   const wh = $('wheel'); wh.style.animation = 'none'; void wh.offsetWidth; wh.style.animation = ''; // 回転のタイミングをそろえる
   const os = [...$('wheel').children];
   const msgs = ['香りの好みを読みとっています', '味の好みを合わせています', '料理との相性を見ています', '相性ランキングを集計中…'];
@@ -1449,7 +1464,7 @@ async function showResult(){
   LIST = list; TOP = list.slice(0, SHOW_COUNT); seen = {};
 
   // ① タイプ：選んだ3枚を輪でつなぐ
-  answers.forEach((a, i) => { const o = QUESTIONS[i].options[a]; $('tc' + i).src = o.img; $('tl' + i).textContent = i === 2 ? `${o.label}・${o.note}` : o.label; });
+  answers.slice(0, QUESTIONS.length).forEach((a, i) => { const o = QUESTIONS[i].options[a]; $('tc' + i).src = o.img; $('tl' + i).textContent = i === 2 ? `${o.label}・${o.note}` : o.label; });
   $('rType').textContent = T.name;
   $('tbg').style.backgroundImage = `url(${T.img})`; $('tcenter').className = 'tcenter ' + T.motion; $('tart').innerHTML = ART[T.motion];
   $('rDesc').innerHTML = `<span class="feel">${T.kanji}｜${T.feel}</span><br>${T.desc}`; $('rDesc').classList.remove('go');
@@ -1722,7 +1737,8 @@ const FROM_TOP = new URLSearchParams(location.search).get('from') === 'top';
 if (FROM_TOP) document.body.classList.add('fromtop');
 loadData().then(() => {
   splitTitle(); applyPhrase();
-  QUESTIONS.forEach(q => q.options.forEach(o => { const i = new Image(); i.src = o.img; }));
+  allQ().forEach(q => q.options.forEach(o => { if (o.img){ const i = new Image(); i.src = o.img; } }));
+  if (EXTRA.length) document.querySelector('.intro-note').textContent = `質問は${allQ().length}つだけ・約40秒`;
   $('startBtn').disabled = false;
   if (FROM_TOP){ step = 0; answers = []; renderQuestion(); show('question'); }
   document.body.classList.remove('fromtop');
