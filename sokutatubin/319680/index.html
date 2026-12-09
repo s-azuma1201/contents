@@ -77,7 +77,6 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .top-title .nw { display: inline-block; }
 .top-title .g { color: var(--gold); -webkit-text-stroke: 1px #7a3a00; text-shadow: 0 3px 0 #7a3a00, 0 0 28px rgba(0,0,0,.9); }
 .top-lead { margin: 10px 0 0; font-size: 15px; font-weight: 700; line-height: 1.7; color: #eef0ff; }
-.top-lead .g2 { color: var(--gold); white-space: nowrap; }
 .top-chips { display: flex; gap: 6px; margin: 14px 0 16px; }
 .top-chips span { flex: 1; padding: 8px 4px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 900; line-height: 1.35; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.4); }
 .top-chips b { display: block; font-family: 'Oswald', sans-serif; font-size: 11px; color: var(--gold); letter-spacing: .12em; }
@@ -116,6 +115,25 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .intro .t { margin: 0; font-family: 'Dela Gothic One', sans-serif; font-size: 34px; letter-spacing: .08em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
 .intro .s { font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--gold2); margin-top: 10px; line-height: 1.8; }
 
+/* ==================================================================
+   ▼ ③ 店内へ：美味しいビールを注ぐ ▼
+   ================================================================== */
+#s-shop { justify-content: flex-start; align-items: center; }
+.shop-bg { position: absolute; inset: 0; overflow: hidden; }
+.shop-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: brightness(.62) saturate(1.05); animation: kenShop 14s ease-out forwards; }
+@keyframes kenShop { from { transform: scale(1.18); } to { transform: scale(1.02); } }
+#s-shop::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(7,8,15,.7), rgba(7,8,15,.05) 30%, rgba(7,8,15,.1) 55%, rgba(7,8,15,.9) 82%); }
+.shop-head { position: relative; z-index: 2; width: 100%; padding: max(18px, env(safe-area-inset-top)) 18px 0; text-align: center; }
+.shop-kicker { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: .3em; color: var(--fresh); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.shop-title { margin: 4px 0 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 27px; line-height: 1.35; text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 18px rgba(0,0,0,.9); }
+.shop-title span { color: var(--gold); }
+.shop-stage { position: relative; z-index: 2; width: min(78%, 44vh); max-width: 320px; margin: auto 0 0; }
+#shopCv { display: block; width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+.shop-foot { position: relative; z-index: 2; width: 100%; padding: 6px 18px max(16px, env(safe-area-inset-bottom)); text-align: center; }
+.shop-msg { min-height: 50px; margin: 0 0 10px; font-size: 15px; font-weight: 900; line-height: 1.65; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.shop-msg em { font-style: normal; color: var(--gold); }
+#btnStory { visibility: hidden; }
+#btnStory.on { visibility: visible; animation: hIn .7s cubic-bezier(.2,.8,.3,1) both, pulse 1.6s ease-in-out .7s infinite; }
 
 /* ==================================================================
    ▼ ④ ショート動画風：ビールのヒミツ ▼
@@ -141,17 +159,11 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .st-user small { font-weight: 700; color: rgba(255,255,255,.75); }
 .st-text { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 18px max(22px, env(safe-area-inset-bottom)); }
 .st-slide.on .st-text > * { animation: hIn .8s cubic-bezier(.2,.8,.3,1) both; }
-.st-slide.on .st-text > :nth-child(2) { animation-delay: .15s; } .st-slide.on .st-text > :nth-child(3) { animation-delay: .35s; } .st-slide.on .st-text > :nth-child(4) { animation-delay: .9s; }
+.st-slide.on .st-text > :nth-child(2) { animation-delay: .15s; } .st-slide.on .st-text > :nth-child(3) { animation-delay: .35s; } .st-slide.on .st-text > :nth-child(4) { animation-delay: 1.1s; }
 .st-no { margin: 0; font-family: 'Oswald', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .3em; color: var(--gold); }
 .st-no b { font-size: 30px; letter-spacing: .05em; margin-left: 4px; }
-.st-title { margin: 2px 0 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 32px; line-height: 1.35; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+.st-title { margin: 2px 0 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 27px; line-height: 1.35; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
 .st-body { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.8; color: #f3f4fa; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
-/* ひと目で伝わる大きな一言（金色でポンッと出る） */
-.st-big { display: inline-block; margin: 10px 0 0; padding: 6px 16px 8px; border-radius: 14px; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: min(36px, 9vw); line-height: 1.2; color: #2a1600;
-    background: linear-gradient(180deg, #ffe08a, #ffc53d 55%, #f0a020); box-shadow: 0 4px 0 #8a5200, 0 0 30px rgba(255,197,61,.55); transform-origin: left center; }
-.st-slide.on .st-text > .st-big { animation: bigPop .6s cubic-bezier(.3,1.6,.5,1) .45s both !important; }
-@keyframes bigPop { 0% { opacity: 0; transform: scale(.3) rotate(-6deg); } 100% { opacity: 1; transform: none; } }
-.st-body { font-size: 15.5px !important; line-height: 1.75 !important; }
 .tip { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.7; color: #fff6dc; background: rgba(255,197,61,.14); border: 1px solid rgba(255,197,61,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .tip b { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: var(--gold); color: #2a1600; }
 .st-nav { position: absolute; z-index: 5; right: 10px; top: 50%; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.85); background: rgba(0,0,0,.35); pointer-events: none; transition: opacity .6s; }
@@ -195,10 +207,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .voice { margin: 0 0 14px; padding: 14px; border-radius: 16px; text-align: left; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.45); }
 .voice h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; text-align: center; }
 .voice h3 span { color: var(--gold); }
-.voice-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.voice-lab { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: #c9cde0; }
-.voice-chips button { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
-.voice-chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(255,197,61,.16); }
+.voice-lead { margin: -2px 0 12px; font-size: 13px; line-height: 1.7; text-align: center; color: #d6d9e8; }
 .voice textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 16px; resize: none; }
 .voice textarea:focus { outline: none; border-color: var(--gold); }
 .voice .btn-gold { margin-top: 10px; padding: 13px 10px; font-size: 16px; }
@@ -209,12 +218,6 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .end-list { display: grid; gap: 6px; margin: 14px 0 16px; text-align: left; }
 .end-list p { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 900; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.35); }
 .end-list b { font-family: 'Oswald', sans-serif; color: var(--gold); margin-right: 8px; }
-.end-body { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
-.totop-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(7,8,15,.92) 30%, var(--night)); }
-#s-end:not(.active) .totop-bar { display: none; }
-.btn-top { display: block; width: 100%; padding: 16px 10px; border-radius: 999px; font-size: 19px; font-weight: 900; letter-spacing: .12em; color: #2a1600; text-align: center; text-decoration: none;
-    background: linear-gradient(180deg, #ffe08a, #ffc53d 55%, #f0a020); box-shadow: 0 5px 0 #8a5200, 0 10px 30px rgba(255,197,61,.45); animation: pulse 1.6s ease-in-out infinite; }
-.btn-top small { display: block; margin-top: 3px; font-size: 12px; letter-spacing: .08em; opacity: .8; }
 .end-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,7 +241,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="top-body">
             <p class="top-kicker h-in" style="--d:.4s">THE SECRET OF OUR BEER</p>
             <h1 class="top-title h-in" style="--d:.6s"><small>串や太陽の</small><span class="g">美味しい速達生ビール</span>の<br><span class="nw">ヒミツを知ってください</span></h1>
-            <p class="top-lead jp-phrase h-in" style="--d:.9s">一杯のビールが届くまでと、<wbr>おいしさのこだわりを、<wbr>楽しく動画のようにご紹介！<b class="g2">（約25秒）</b></p>
+            <p class="top-lead jp-phrase h-in" style="--d:.9s">一杯のビールが届くまでと、<wbr>おいしさのためのこだわりを、<wbr>ショート動画でご紹介します。</p>
             <div class="top-chips h-in" style="--d:1.1s">
                 <span><b>01</b>クリーミーな泡</span><span><b>02</b>綺麗なグラス</span><span><b>03</b>ハッピーリング</span>
             </div>
@@ -258,7 +261,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="cap">
             <div id="capBody" aria-live="polite"></div>
             <div class="controls" id="driveHint"><span class="hint">タップで早送り ▶　トラックをタップで加速！</span></div>
-            <button class="btn-gold pulse" id="btnEnter" hidden>お店に入って、ヒミツを見る ›</button>
+            <button class="btn-gold pulse" id="btnEnter" hidden>とびらを開けてお店に入る ›</button>
         </div>
         <div class="intro" id="intro">
             <p class="t">出発！</p>
@@ -266,6 +269,19 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         </div>
     </section>
 
+    <!-- ▼ ③ 店内で、美味しいビールを注ぐ ▼ -->
+    <section class="screen" id="s-shop">
+        <div class="shop-bg" aria-hidden="true"><img src="photo/tennai.webp" alt=""></div>
+        <div class="shop-head">
+            <p class="shop-kicker">WELCOME</p>
+            <h2 class="shop-title jp-phrase">いらっしゃいませ！<br><span>美味しいビール</span>を<wbr>注いでいきます</h2>
+        </div>
+        <div class="shop-stage"><canvas id="shopCv" aria-label="グラスにビールを注ぐ様子"></canvas></div>
+        <div class="shop-foot">
+            <p class="shop-msg jp-phrase" id="shopMsg"></p>
+            <button class="btn-gold" id="btnStory">▶ おいしさのヒミツを見る</button>
+        </div>
+    </section>
 
     <!-- ▼ ④ ショート動画風：ビールのヒミツ（右タップで次へ／左タップで戻る／長押しで一時停止） ▼ -->
     <section class="screen" id="s-story" aria-label="ビールのヒミツ">
@@ -274,27 +290,27 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="st-user"><img src="photo/gaikan.webp" alt="">串や太陽 <small>のビールのヒミツ</small></div>
         </div>
 
-        <div class="st-slide" data-dur="5">
+        <div class="st-slide" data-dur="9">
             <div class="st-media"><img src="photo/awa.webp" alt="クリーミーな泡のビール"><div class="fx-foam" id="fxFoam"></div></div>
             <div class="st-text">
                 <p class="st-no">SECRET<b>01</b></p>
-                <h3 class="st-title">クリーミーな泡</h3>
-                <p class="st-big">ビール7：泡3</p>
-                <p class="st-body jp-phrase">泡が「フタ」になって、炭酸と香りを閉じこめる。<br>気泡のない、なめらかな口当たりに。</p>
+                <h3 class="st-title">クリーミーな泡付け</h3>
+                <p class="st-body jp-phrase">気泡のないクリーミーな泡。<br>口当たりのいい泡付けを徹底。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>泡はビールの「フタ」。炭酸や香りを逃がさず、味を守ります。目安は「ビール7：泡3」。</p>
             </div>
         </div>
 
-        <div class="st-slide" data-dur="5">
+        <div class="st-slide" data-dur="9">
             <div class="st-media"><img src="photo/glass.webp" alt="綺麗なグラスに注いだビール"><div class="fx-shine"><i style="left:30%;top:30%;--d:.6s"></i><i style="left:68%;top:46%;--d:1.4s"></i><i style="left:40%;top:60%;--d:2s"></i></div></div>
             <div class="st-text">
                 <p class="st-no">SECRET<b>02</b></p>
-                <h3 class="st-title">綺麗なグラス</h3>
-                <p class="st-big">1個ずつ手洗い</p>
-                <p class="st-body jp-phrase">丁寧に手洗いして、布でふかずに自然乾燥。<br>汚れも繊維も残さず、ビール本来の味に。</p>
+                <h3 class="st-title jp-phrase">徹底した管理による<br>綺麗なグラス</h3>
+                <p class="st-body jp-phrase">1個1個丁寧に手洗いし、自然乾燥。ビールそのものの美味しさを実感して頂けます。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>汚れが残ると内側に気泡がつき、泡もすぐ消えます。布でふかないのは、繊維を残さないため。</p>
             </div>
         </div>
 
-        <div class="st-slide" data-dur="5">
+        <div class="st-slide" data-dur="9">
             <!-- ハッピーリングの写真は photo/ring.webp に置くと、自動でイラストから写真に切りかわります -->
             <div class="st-media noimg" id="ringMedia"><img src="photo/ring.webp" alt="グラスについたハッピーリング" id="ringImg">
                 <div class="ring-art" aria-hidden="true">
@@ -320,8 +336,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="st-text">
                 <p class="st-no">SECRET<b>03</b></p>
                 <h3 class="st-title">ハッピーリング</h3>
-                <p class="st-big">ひと口ごとに1本</p>
-                <p class="st-body jp-phrase">ひと口飲むごとに、グラスに泡の輪が1本ずつ。<br>綺麗なグラスと美味しい泡のしるしです。</p>
+                <p class="st-body jp-phrase">綺麗なグラスの美味しいビールにつくリング。飲んだあとも、リングで美味しさを実感してください。</p>
+                <p class="tip jp-phrase"><b>豆知識</b>ひと口ごとに泡の輪が1本ずつ残ります。綺麗なグラスときめ細かい泡でしか見られない、しるしです。</p>
             </div>
         </div>
 
@@ -344,18 +360,11 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <!-- ▼ お店へのひとこと（GAS_URL を入れると、スプレッドシートに送ります） ▼ -->
             <div class="voice" id="voice">
                 <h3>最後に<span>お店にひとこと</span><br>教えてください！</h3>
-                <div id="voiceChips">
-                    <p class="voice-lab">🍺 ビールを飲む前の方</p>
-                    <div class="voice-chips" data-g="飲む前"><button>こだわりがよく分かった！</button><button>美味しそう！</button></div>
-                    <p class="voice-lab">🍻 ビールをすでに飲んだ方</p>
-                    <div class="voice-chips" data-g="飲んだ後"><button>美味しい！</button><button>泡がクリーミー！</button></div>
-                </div>
-                <textarea id="voiceText" maxlength="100" rows="2" placeholder="自由に書いてもOKです"></textarea>
+                <p class="voice-lead jp-phrase">お店の感想・ビールの感想など、<wbr>今後の参考にさせて頂きますので、<wbr>ぜひお聞かせください。</p>
+                <textarea id="voiceText" maxlength="200" rows="4" placeholder="ご自由にお書きください"></textarea>
                 <button class="btn-gold" id="voiceSend" disabled>ひとことを送る</button>
             </div>
-            <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button></div>
-        </div>
-        <div class="totop-bar"><a class="btn-top" id="btnTop" href="../../000TOP/319680/">🏠 TOPに戻る<small>日本酒診断もどうぞ（約40秒）</small></a>
+            <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button><button class="btn-ghost" data-go="top">トップへ</button></div>
         </div>
     </section>
 </div>
@@ -622,13 +631,290 @@ class StripScene {   // トラックは左から右へ走り、景色は左へ�
         });
     }
 }
+class PourView {
+    constructor(cv, opts = {}) {
+        this.cv = cv; this.ctx = cv.getContext('2d'); this.hero = !!opts.hero;   // hero … 乾杯画面用（背景なしで大きく描く）
+        this.b = 0; this.f = 0; this.chill = 0; this.mode = null; this.t = 0; this.shine = 0; this.guide = false;
+        this.scrapeP = null; this.scrapeAuto = false; this.bits = [];   // すり切り（へらの位置 0〜1）
+        this.bubbles = Array.from({ length: 70 }, () => this.newBubble(true));
+        this.foamDots = Array.from({ length: 170 }, () => ({ u: rand(-1, 1), v: Math.random(), r: rand(.6, 2.4) }));
+        this.drops = Array.from({ length: 75 }, () => ({ u: rand(-.92, .92), v: rand(.05, .97), r: rand(.6, 2.6), slide: Math.random() < .12 ? rand(4, 12) : 0 }));
+        this.water = [];
+        this.bokeh = Array.from({ length: 9 }, () => ({ x: Math.random(), y: rand(.05, .5), r: rand(14, 40), a: rand(.12, .35) }));
+        this.grain = Array.from({ length: 14 }, () => ({ y: Math.random(), a: rand(.03, .09), k: rand(.01, .04), p: rand(0, 6) }));
+    }
+    newBubble(init) { return { u: rand(-.85, .85), y: init ? Math.random() : 0, v: rand(.18, .42), r: rand(.6, 1.6), w: rand(0, 6) }; }
+    resize() {
+        const w = this.cv.clientWidth || this.fixedW || 300, fit = this.hero ? Infinity : Math.max(240, window.innerHeight - 330), h = Math.round(Math.min(w * (this.hero ? 1.25 : 1.3), fit)) /* 注ぐ画面は、スクロールなしで1画面に */, d = Math.min(this.hero ? 3 : 2, window.devicePixelRatio || 1);
+        if (this.cv.clientWidth) this.cv.style.height = h + 'px';
+        this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d);
+        this.ctx.setTransform(d, 0, 0, d, 0, 0);
+        this.W = w; this.H = h;
+        const R = this.hero ? Math.min(w, h / 1.25) * 0.24 : Math.min(w * 0.25, h * 0.185);   // 注ぐ画面のジョッキは、画面に入るいちばん大きいサイズ
+        const g = { cx: w * (this.hero ? 0.42 : 0.45), R, ry: R * 0.2, gB: h * (this.hero ? 0.95 : 0.9) };
+        g.gT = g.gB - R * 2.7; g.bt = R * 0.3; g.inBot = g.gB - g.bt; g.Ri = R - 3.5; g.Hi = g.inBot - g.gT; g.ny = g.gT - R * 0.95;
+        this.g = g;
+    }
+    drawTap() {   // ビールサーバー（タワー＋コック）
+        const c = this.ctx, g = this.g, cx = g.cx, R = g.R;
+        const tx = cx + R * 1.55, fy = g.ny - R * 0.42;
+        c.fillStyle = this.chrome(tx - R * .28, 0, tx + R * .28, 0); c.fillRect(tx - R * .28, 0, R * .56, fy + R * .1);
+        c.fillStyle = this.chrome(0, fy - R * .2, 0, fy + R * .2); c.beginPath(); c.roundRect(cx - R * .28, fy - R * .19, tx - cx + R * .28, R * .38, R * .12); c.fill();
+        c.fillStyle = this.chrome(cx - R * .14, 0, cx + R * .14, 0); c.beginPath(); c.moveTo(cx - R * .16, fy + R * .15); c.lineTo(cx + R * .16, fy + R * .15); c.lineTo(cx + R * .09, g.ny); c.lineTo(cx - R * .09, g.ny); c.fill();
+        // レバー（注ぐ：手前へ、泡：奥へ）
+        const ang = this.mode === 'beer' ? -0.42 : this.mode === 'foam' ? 0.42 : 0;
+        c.save(); c.translate(cx + R * .05, fy - R * .18); c.rotate(ang);
+        const lg = c.createLinearGradient(-R * .1, 0, R * .1, 0); lg.addColorStop(0, '#0d0907'); lg.addColorStop(.45, '#4a3a30'); lg.addColorStop(1, '#0d0907');
+        c.fillStyle = lg; c.beginPath(); c.roundRect(-R * .1, -R * 1.05, R * .2, R * 1.0, R * .08); c.fill();
+        c.fillStyle = '#c8a45c'; c.fillRect(-R * .12, -R * .12, R * .24, R * .1);
+        c.restore();
+    }
+    level(fr) { return this.g.inBot - fr * this.g.Hi; }
+    // 円柱の中身の形（上は奥側の半円、下は手前のカーブ）
+    bodyPath(yTop, yBot, Rr, ry) {
+        const c = this.ctx, cx = this.g.cx;
+        c.beginPath();
+        c.moveTo(cx - Rr, yTop); c.lineTo(cx - Rr, yBot);
+        c.ellipse(cx, yBot, Rr, ry, 0, Math.PI, 0, true);
+        c.lineTo(cx + Rr, yTop);
+        c.ellipse(cx, yTop, Rr, ry, 0, 0, Math.PI, true);
+        c.closePath();
+    }
+    chrome(x0, y0, x1, y1) {
+        const g = this.ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, '#4b5258'); g.addColorStop(.22, '#c9d0d6'); g.addColorStop(.38, '#ffffff'); g.addColorStop(.55, '#8d959c'); g.addColorStop(.78, '#dfe5ea'); g.addColorStop(1, '#3f454b');
+        return g;
+    }
+    update(dt) {
+        this.t += dt;
+        if (this.mode === 'beer') { this.b = Math.min(1.08, this.b + dt * 0.26); this.f = Math.min(0.5, this.f + dt * 0.045); }
+        if (this.mode === 'foam') { this.f = Math.min(0.7, this.f + dt * 0.19); }
+        if (this.b + this.f > 1.14) this.f = Math.max(0, 1.14 - this.b);
+        this.bubbles.forEach(b => { b.y += b.v * dt * (this.mode === 'beer' ? 1.8 : 1); if (b.y > 1) Object.assign(b, this.newBubble(false)); });
+        this.water.forEach(p => { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt * 1.2; });
+        this.water = this.water.filter(p => p.a > 0);
+        this.shine = Math.max(0, this.shine - dt * 0.5);
+        if (this.scrapeP != null) {
+            if (this.scrapeAuto) this.scrapeP = Math.min(1, this.scrapeP + dt / 1.1);
+            const g = this.g, xp = g.cx - g.R * 1.25 + this.scrapeP * g.R * 2.6;
+            if (this.scrapeP > 0.05 && this.scrapeP < 1 && this.b + this.f > 1.0 && Math.random() < .5)   // すり切った泡がこぼれる
+                this.bits.push({ x: Math.min(xp, g.cx + g.R + 4), y: g.gT - 2, vx: rand(10, 50), vy: rand(-20, 10), r: rand(2, 5), a: 1 });
+            if (this.scrapeP >= 1 && !this.scraped) {   // すり切り完了：ふちから上の泡がなくなる
+                this.scraped = true;
+                this.b = Math.min(1, this.b); this.f = Math.max(0, Math.min(this.f, 1.0 - this.b));
+            }
+        }
+        this.bits.forEach(p => { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt * .8; });
+        this.bits = this.bits.filter(p => p.a > 0 && p.y < this.H);
+    }
+    startWash() {
+        const g = this.g;
+        for (let k = 0; k < 70; k++) this.water.push({ x: g.cx + rand(-g.R, g.R), y: g.gT + rand(-30, g.Hi * .6), vx: rand(-60, 60), vy: rand(-220, 40), r: rand(1, 2.6), a: rand(.6, 1) });
+        this.shine = 1;
+    }
+    draw() {
+        const c = this.ctx, W = this.W, H = this.H, g = this.g, cx = g.cx, R = g.R, ry = g.ry;
+        if (this.hero) {   // 乾杯画面：背景なし。足もとに影だけ
+            c.clearRect(0, 0, W, H);
+            const sg = c.createRadialGradient(cx + 6, g.gB - ry * .3, 2, cx + 6, g.gB - ry * .3, R * 1.3);
+            sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = sg; c.beginPath(); c.ellipse(cx + 6, g.gB - ry * .3, R * 1.3, ry * 1.4, 0, 0, 7); c.fill();
+            this.drawTap();
+        } else {
+        // 背景：お店のカウンター（暗い店内・ぼけた灯り）
+        const bg = c.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#2b1b13'); bg.addColorStop(.6, '#1a100b'); bg.addColorStop(1, '#120a07');
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        this.bokeh.forEach(b => { const gg = c.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, b.r); gg.addColorStop(0, `rgba(255,190,110,${b.a})`); gg.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = gg; c.beginPath(); c.arc(b.x * W, b.y * H, b.r, 0, 7); c.fill(); });
+        // カウンター（木目）
+        const cTop = g.gB - ry * 2.2;
+        const wood = c.createLinearGradient(0, cTop, 0, H);
+        wood.addColorStop(0, '#7a4e2c'); wood.addColorStop(.08, '#5e3a20'); wood.addColorStop(1, '#2e1c10');
+        c.fillStyle = wood; c.fillRect(0, cTop, W, H - cTop);
+        this.grain.forEach(gl => { c.strokeStyle = `rgba(20,10,4,${gl.a})`; c.lineWidth = 1; c.beginPath(); const y0 = cTop + gl.y * (H - cTop); for (let x = 0; x <= W; x += 8) c.lineTo(x, y0 + Math.sin(x * gl.k + gl.p) * 2); c.stroke(); });
+        c.fillStyle = 'rgba(255,220,170,.18)'; c.fillRect(0, cTop, W, 1.5);
+        // ジョッキの影と、カウンターへの映りこみ
+        c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(cx + 6, g.gB - ry * .4, R * 1.15, ry * 1.1, 0, 0, 7); c.fill();
+        if (this.b > 0.02) { const rg = c.createRadialGradient(cx, g.gB + 6, 2, cx, g.gB + 6, R * 1.4); rg.addColorStop(0, 'rgba(240,170,50,.28)'); rg.addColorStop(1, 'rgba(240,170,50,0)'); c.fillStyle = rg; c.fillRect(cx - R * 1.5, g.gB - 4, R * 3, R); }
+
+        this.drawTap();
+        }
+
+        // ---- 中身 ----
+        const yb = this.level(Math.min(1, this.b)), fTotal = Math.min(1.12, this.b + this.f);
+        const yf = this.level(fTotal), Ri = g.Ri, ryi = ry * (Ri / R);
+        const capY = Math.max(yf, g.gT);   // ふちより上は「泡のドーム」
+        const keep = this.scrapeP != null ? 1 - this.scrapeP : 1;   // すり切るほど、ドームとしずくが消える
+        if (this.b > 0.005) {
+            // ビール本体
+            this.bodyPath(yb, g.inBot, Ri, ryi);
+            const bgd = c.createLinearGradient(0, yb, 0, g.inBot);
+            bgd.addColorStop(0, '#f2b631'); bgd.addColorStop(.5, '#e39a16'); bgd.addColorStop(1, '#b8680a');
+            c.fillStyle = bgd; c.fill();
+            // 円柱の陰影（ふちは濃く、中央はすきとおる）
+            const sh = c.createLinearGradient(cx - Ri, 0, cx + Ri, 0);
+            sh.addColorStop(0, 'rgba(90,35,0,.55)'); sh.addColorStop(.18, 'rgba(90,35,0,.1)'); sh.addColorStop(.32, 'rgba(255,236,170,.28)'); sh.addColorStop(.5, 'rgba(255,236,170,0)'); sh.addColorStop(.85, 'rgba(90,35,0,.18)'); sh.addColorStop(1, 'rgba(90,35,0,.6)');
+            c.fillStyle = sh; c.fill();
+            // 立ちのぼる気泡
+            c.save(); c.clip();
+            this.bubbles.forEach(bb => {
+                const y = g.inBot - bb.y * (g.inBot - yb); if (y < yb + 2) return;
+                const x = cx + bb.u * Ri + Math.sin(this.t * 3 + bb.w) * 1.2;
+                c.fillStyle = 'rgba(255,248,220,.75)'; c.beginPath(); c.arc(x, y, bb.r, 0, 7); c.fill();
+            });
+            if (this.mode === 'beer') { // 注いでいるときの、うずまく細かい泡
+                for (let k = 0; k < 40; k++) { const x = cx + rand(-.5, .5) * Ri, y = yb + rand(0, (g.inBot - yb) * .6); c.fillStyle = 'rgba(255,240,200,.25)'; c.beginPath(); c.arc(x, y, rand(.5, 1.6), 0, 7); c.fill(); }
+            }
+            c.restore();
+            if (this.f < 0.01) { c.fillStyle = 'rgba(250,205,100,.95)'; c.beginPath(); c.ellipse(cx, yb, Ri, ryi, 0, 0, 7); c.fill(); }
+        }
+        if (this.f > 0.005 && this.b > 0.005) {
+            // 泡（クリーム色・きめ細かい）
+            const fy0 = Math.min(yb, g.inBot);
+            this.bodyPath(capY, fy0, Ri, ryi);
+            const fg = c.createLinearGradient(cx - Ri, 0, cx + Ri, 0);
+            fg.addColorStop(0, '#d6c7a6'); fg.addColorStop(.25, '#f7efdc'); fg.addColorStop(.45, '#fffaf0'); fg.addColorStop(.8, '#eee3c9'); fg.addColorStop(1, '#cdbd9a');
+            c.fillStyle = fg; c.fill();
+            c.save(); c.clip();
+            const fh = fy0 - capY;
+            this.foamDots.forEach(d => { const x = cx + d.u * Ri, y = capY + d.v * (fh + ryi); c.strokeStyle = 'rgba(170,150,115,.35)'; c.lineWidth = .7; c.beginPath(); c.arc(x, y, d.r, 0, 7); c.stroke(); });
+            const bd = c.createLinearGradient(0, fy0 - 8, 0, fy0 + ryi); bd.addColorStop(0, 'rgba(240,190,90,0)'); bd.addColorStop(1, 'rgba(240,190,90,.75)');
+            c.fillStyle = bd; c.fillRect(cx - Ri, fy0 - 8, Ri * 2, 8 + ryi);
+            c.restore();
+            // 泡の上の面（ふちを越えたらドーム）
+            const dome = Math.max(0, g.gT - yf) * (this.scrapeP != null ? 1 - this.scrapeP : 1);
+            const tg = c.createRadialGradient(cx - Ri * .3, capY - dome * .6 - ryi * .4, 2, cx, capY, Ri * 1.1);
+            tg.addColorStop(0, '#ffffff'); tg.addColorStop(.6, '#fbf4e4'); tg.addColorStop(1, '#e3d5b6');
+            c.fillStyle = tg; c.beginPath();
+            if (dome > 0.5) { c.moveTo(cx - R * 1.02, g.gT); c.bezierCurveTo(cx - R * 1.04, g.gT - dome * 1.1 - ryi, cx + R * 1.04, g.gT - dome * 1.1 - ryi, cx + R * 1.02, g.gT); c.ellipse(cx, g.gT, R * 1.02, ryi, 0, 0, Math.PI, false); }
+            else c.ellipse(cx, capY, Ri, ryi, 0, 0, 7);
+            c.fill();
+            // 泡の表面のこまかな粒
+            for (let k = 0; k < 26; k++) {
+                const d = this.foamDots[k], x = cx + d.u * Ri * .9, y = capY - Math.max(0, g.gT - yf) * .5 + d.v * ryi * 1.2 - ryi * .5;
+                c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x - .5, y - .5, d.r * .55, 0, 7); c.fill();
+                c.strokeStyle = 'rgba(190,170,130,.35)'; c.lineWidth = .6; c.beginPath(); c.arc(x, y, d.r * .7, 0, 7); c.stroke();
+            }
+            // あふれた泡のしずく
+            if (this.b + this.f > 1.07 && keep > 0.02) {
+                const len = clamp((this.b + this.f - 1.07) * 900, 0, R * 1.6) * keep;
+                c.fillStyle = '#f7efdc';
+                [[-1, 0.0], [1, 0.3], [-1, 0.55]].forEach(([side, k]) => {
+                    const x = cx + side * (R + 1), L = len * (1 - k * .5);
+                    c.beginPath(); c.moveTo(x - 4, g.gT); c.quadraticCurveTo(x - 3 * side, g.gT + L * .7, x, g.gT + L); c.quadraticCurveTo(x + 4 * side, g.gT + L * .6, x + 4, g.gT); c.fill();
+                });
+            }
+        }
+
+        // ---- ガラス ----
+        this.bodyPath(g.gT, g.gB - ry, R, ry);
+        c.fillStyle = 'rgba(210,230,245,.07)'; c.fill();
+        if (this.chill > 0) { c.fillStyle = `rgba(235,245,252,${0.13 * this.chill})`; c.fill(); }  // 冷えた曇り
+        // 厚い底
+        c.beginPath(); c.ellipse(cx, g.gB - ry, R, ry, 0, 0, 7); c.fillStyle = this.b > 0.01 ? 'rgba(220,150,40,.35)' : 'rgba(255,255,255,.12)'; c.fill();
+        c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(cx - R, g.inBot, R * 2, g.gB - ry - g.inBot);
+        // 縦の映りこみ
+        const hl = c.createLinearGradient(cx - R, 0, cx + R, 0);
+        hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(.06, 'rgba(255,255,255,.05)'); hl.addColorStop(.16, 'rgba(255,255,255,.0)');
+        hl.addColorStop(.2, 'rgba(255,255,255,.55)'); hl.addColorStop(.26, 'rgba(255,255,255,.08)'); hl.addColorStop(.8, 'rgba(255,255,255,0)'); hl.addColorStop(.86, 'rgba(255,255,255,.22)'); hl.addColorStop(.9, 'rgba(255,255,255,0)'); hl.addColorStop(1, 'rgba(255,255,255,.3)');
+        c.fillStyle = hl; c.fillRect(cx - R, g.gT, R * 2, g.gB - ry - g.gT);
+        // 水滴（冷えると出てくる）
+        if (this.chill > 0) {
+            c.globalAlpha = this.chill;
+            this.drops.forEach(d => {
+                const x = cx + d.u * R, y0 = g.gT + d.v * (g.gB - ry - g.gT) + (d.slide ? (this.t * d.slide) % 30 : 0);
+                if (y0 > g.gB - ry) return;
+                const dg = c.createRadialGradient(x - d.r * .3, y0 - d.r * .3, 0, x, y0, d.r);
+                dg.addColorStop(0, 'rgba(255,255,255,.95)'); dg.addColorStop(.35, 'rgba(255,255,255,.25)'); dg.addColorStop(1, 'rgba(255,255,255,.55)');
+                c.fillStyle = dg; c.beginPath(); c.arc(x, y0, d.r, 0, 7); c.fill();
+            });
+            c.globalAlpha = 1;
+        }
+        // ジョッキの縦すじ（厚いガラスの面）
+        for (let k = 1; k < 9; k++) {
+            const u = -1 + k * 0.222, x = cx + Math.sin(u * Math.PI / 2) * R, a = 0.06 + 0.1 * (1 - Math.abs(u));
+            c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(x - .6, g.gT + R * .25, 1.2, g.gB - ry - g.gT - R * .45);
+            c.fillStyle = `rgba(0,0,0,${a * .5})`; c.fillRect(x + .8, g.gT + R * .25, 1, g.gB - ry - g.gT - R * .45);
+        }
+        // したたる水滴のすじ
+        if (this.chill > 0) {
+            c.globalAlpha = this.chill;
+            this.drops.forEach(d => {
+                if (!d.slide) return;
+                const x = cx + d.u * R, y0 = g.gT + d.v * (g.gB - ry - g.gT) + (this.t * d.slide) % 30;
+                if (y0 > g.gB - ry) return;
+                const tg = c.createLinearGradient(0, y0 - 26, 0, y0); tg.addColorStop(0, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(255,255,255,.35)');
+                c.fillStyle = tg; c.fillRect(x - d.r * .35, y0 - 26, d.r * .7, 26);
+            });
+            c.globalAlpha = 1;
+        }
+        // 輪郭
+        c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.3;
+        c.beginPath(); c.moveTo(cx - R, g.gT); c.lineTo(cx - R, g.gB - ry); c.ellipse(cx, g.gB - ry, R, ry, 0, Math.PI, 0, true); c.lineTo(cx + R, g.gT); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.6; c.beginPath();
+        if (this.b + this.f > 1.0 && this.f > 0.02) c.ellipse(cx, g.gT, R, ry, 0, 0, Math.PI, false); else c.ellipse(cx, g.gT, R, ry, 0, 0, 7);
+        c.stroke();
+        // 取っ手（厚いガラス）
+        const hx = cx + R, hy1 = g.gT + R * .45, hy2 = g.gB - ry - R * .55;
+        c.lineCap = 'round';
+        c.strokeStyle = 'rgba(200,220,235,.22)'; c.lineWidth = R * .26;
+        c.beginPath(); c.moveTo(hx - 2, hy1); c.bezierCurveTo(hx + R * .85, hy1 - R * .05, hx + R * .85, hy2 + R * .05, hx - 2, hy2); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(hx, hy1 - R * .1); c.bezierCurveTo(hx + R * .95, hy1 - R * .15, hx + R * .95, hy2 + R * .15, hx, hy2 + R * .1); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(hx, hy1 + R * .12); c.bezierCurveTo(hx + R * .6, hy1 + R * .1, hx + R * .6, hy2 - R * .1, hx, hy2 - R * .12); c.stroke();
+        c.lineCap = 'butt';
+
+        // ---- 注ぐ流れ ----
+        if (this.mode) {
+            const top = g.ny, bot = Math.max(top + 4, this.b > 0.005 ? capY : g.inBot) + 2;
+            const wob = Math.sin(this.t * 40) * .6;
+            const sw = this.mode === 'beer' ? R * .085 : R * .13;
+            const sg = c.createLinearGradient(cx - sw, 0, cx + sw, 0);
+            if (this.mode === 'beer') { sg.addColorStop(0, 'rgba(190,110,10,.9)'); sg.addColorStop(.4, 'rgba(255,215,120,.95)'); sg.addColorStop(1, 'rgba(200,120,15,.9)'); }
+            else { sg.addColorStop(0, 'rgba(225,215,195,.85)'); sg.addColorStop(.45, 'rgba(255,253,245,.95)'); sg.addColorStop(1, 'rgba(225,215,195,.85)'); }
+            c.fillStyle = sg; c.beginPath(); c.moveTo(cx - sw * .8, top); c.lineTo(cx + sw * .8, top); c.lineTo(cx + sw * .5 + wob, bot); c.lineTo(cx - sw * .5 + wob, bot); c.fill();
+            for (let k = 0; k < 8; k++) { c.fillStyle = 'rgba(255,248,230,.8)'; c.beginPath(); c.arc(cx + rand(-R * .3, R * .3), bot + rand(-3, 2), rand(1, 2.6), 0, 7); c.fill(); }
+        }
+        // すり切りのへら
+        if (this.scrapeP != null && this.scrapeP < 1) {
+            const xp = cx - R * 1.25 + this.scrapeP * R * 2.6, y = g.gT - 3;
+            const bl = c.createLinearGradient(0, y - 4, 0, y + 4);
+            bl.addColorStop(0, '#f4f7f9'); bl.addColorStop(.5, '#9aa3ab'); bl.addColorStop(1, '#5d646b');
+            c.fillStyle = bl; c.beginPath(); c.roundRect(xp - R * 1.7, y - 3, R * 1.7, 6, 3); c.fill();
+            c.fillStyle = '#2b211c'; c.beginPath(); c.roundRect(xp - R * 2.3, y - 5, R * .7, 10, 4); c.fill();   // 持ち手
+            if (this.b + this.f > 1.0) { c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(xp + 2, y - 3, R * .12, R * .08, 0, 0, 7); c.fill(); }
+        }
+        this.bits.forEach(p => { c.fillStyle = `rgba(255,250,240,${p.a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); });
+        // 洗う：水しぶき と きらめき
+        this.water.forEach(p => { c.fillStyle = `rgba(190,225,250,${p.a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); });
+        if (this.shine > 0) {
+            c.save(); c.globalAlpha = Math.sin(this.shine * Math.PI);
+            [[cx - R * .75, g.gT + R * .4, 9], [cx + R * .6, g.gT + R * 1.4, 7], [cx - R * .2, g.gT + R * 2.1, 6]].forEach(([x, y, s]) => {
+                c.fillStyle = '#fffbe8'; c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * .25, y - s * .25); c.lineTo(x + s, y); c.lineTo(x + s * .25, y + s * .25); c.lineTo(x, y + s); c.lineTo(x - s * .25, y + s * .25); c.lineTo(x - s, y); c.lineTo(x - s * .25, y - s * .25); c.fill();
+            });
+            c.restore();
+        }
+        // 目安（ビール7・泡3）
+        if (this.guide) {
+            const y7 = this.level(0.7), y10 = this.level(1.0), gx = cx - R - 8;
+            c.strokeStyle = 'rgba(240,195,90,.6)'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(gx, y10); c.lineTo(gx, g.inBot); c.moveTo(gx - 5, y7); c.lineTo(gx + 3, y7); c.moveTo(gx - 5, y10); c.lineTo(gx + 3, y10); c.moveTo(gx - 5, g.inBot); c.lineTo(gx + 3, g.inBot); c.stroke();
+            c.fillStyle = 'rgba(240,195,90,.95)'; c.font = '11px "Zen Old Mincho", serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+            c.fillText('ビール 7', gx - 7, (y7 + g.inBot) / 2);
+            c.fillText('泡 3', gx - 7, (y7 + y10) / 2);
+        }
+    }
+}
 
 // ---------------- 画面の切り替え ----------------
 function show(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
     if (name !== 'drive') Drive.stop();
+    if (name !== 'shop') Shop.stop();
     if (name !== 'story') Story.stop();
     if (name === 'drive') Drive.start();
+    if (name === 'shop') Shop.start();
     if (name === 'story') Story.start();
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
@@ -683,7 +969,7 @@ const Drive = (() => {
         scene.draw();
         raf = requestAnimationFrame(frame);
     }
-    $('btnEnter').addEventListener('click', () => { Log.send('shop_enter', 'お店に入った'); show('story'); });
+    $('btnEnter').addEventListener('click', () => { Log.send('shop_enter', 'お店に入った'); show('shop'); });
     $('s-drive').addEventListener('click', (e) => {
         if (!running || e.target.closest('button') || scene.arrived) return;
         const r = $('s-drive').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tr = scene.truckRect();
@@ -714,6 +1000,46 @@ const Drive = (() => {
             ready();
         },
         stop() { running = false; cancelAnimationFrame(raf); clearTimeout(wait); }
+    };
+})();
+
+// ==================================================================
+// ▼ ③ 店内で、美味しいビールを注ぐ（自動で：冷えたグラス → ビール → 泡） ▼
+// ==================================================================
+const Shop = (() => {
+    const cv = $('shopCv');
+    let view = null, running = false, raf = 0, last = 0, T = 0, phase = '';
+    const MSG = {
+        glass: '手洗い・自然乾燥した、<em>綺麗なグラス</em>を用意して…',
+        beer: 'まずは、新鮮な生ビールを注ぎます',
+        foam: '仕上げに、<em>クリーミーな泡</em>をのせて…',
+        done: 'お待たせしました！<br>串や太陽の<em>美味しい生ビール</em>です'
+    };
+    function msg(k) { if (phase === k) return; phase = k; $('shopMsg').innerHTML = `<span class="cap-in" style="display:inline-block">${MSG[k]}</span>`; }
+    function loop(t) {
+        if (!running) return;
+        const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; T += dt;
+        view.chill = Math.min(1, view.chill + dt * 0.8);
+        if (phase === 'glass' && T > 1.4) { view.mode = 'beer'; msg('beer'); }
+        else if (phase === 'beer' && view.b >= 0.72) { view.mode = null; T = 0; msg('foam'); }
+        else if (phase === 'foam' && view.mode === null && T > 0.5) view.mode = 'foam';
+        else if (phase === 'foam' && view.mode === 'foam' && view.b + view.f >= 1.03) { view.mode = null; msg('done'); view.shine = 1; $('btnStory').classList.add('on'); }
+        view.update(dt); view.draw();
+        raf = requestAnimationFrame(loop);
+    }
+    window.addEventListener('resize', () => { if (running && view) view.resize(); });
+    $('btnStory').addEventListener('click', () => show('story'));
+    return {
+        start() {
+            $('btnStory').classList.remove('on'); phase = ''; T = 0;
+            const img = document.querySelector('.shop-bg img'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+            requestAnimationFrame(() => {
+                view = new PourView(cv, { hero: true }); view.resize();
+                msg('glass'); view.startWash();
+                running = true; last = performance.now(); raf = requestAnimationFrame(loop);
+            });
+        },
+        stop() { running = false; cancelAnimationFrame(raf); }
     };
 })();
 
@@ -753,26 +1079,16 @@ const Log = (() => {
 })();
 Log.send('content_view', Log.device);
 
-
 // ==================================================================
 // ▼ ⑤ お店へのひとこと ▼
 // ==================================================================
 (function voice() {
     const ta = $('voiceText'), send = $('voiceSend');
     const check = () => { send.disabled = !ta.value.trim(); };
-    $('voiceChips').addEventListener('click', (e) => {
-        const b = e.target.closest('button'); if (!b) return;
-        const g = b.closest('[data-g]'), on = b.getAttribute('aria-pressed') !== 'true';
-        const off = (x) => { x.setAttribute('aria-pressed', false); ta.value = ta.value.replace(x.textContent, '').replace(/\s+/g, ' ').trim(); };
-        if (on) $('voiceChips').querySelectorAll('[data-g]').forEach(o => { if (o !== g) o.querySelectorAll('[aria-pressed="true"]').forEach(off); });   // 「飲む前」と「飲んだ後」は、どちらか一方
-        if (on) { b.setAttribute('aria-pressed', true); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + b.textContent; } else off(b);
-        check();
-    });
     ta.addEventListener('input', check);
     send.addEventListener('click', () => {
-        const comment = ta.value.trim().slice(0, 100); if (!comment) return;
-        const sel = $('voiceChips').querySelector('[aria-pressed="true"]'), grp = sel ? sel.closest('[data-g]').dataset.g : '';
-        Log.send('voice', (grp ? '【' + grp + '】' : '') + comment, false);   // 選んだほうを【飲む前】【飲んだ後】で記録（自由記述だけなら印なし）
+        const comment = ta.value.trim().slice(0, 200); if (!comment) return;
+        Log.send('voice', comment, false);   // 書いてもらった文を、そのまま記録
         $('voice').innerHTML = '<p class="voice-thanks">ありがとうございます！<br>「' + comment.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) + '」<br>串や太陽でお待ちしています。</p>';
     });
 })();
@@ -796,8 +1112,7 @@ const Story = (() => {
 
     function restart(node) { node.style.animation = 'none'; void node.offsetWidth; node.style.animation = ''; }
     function go(i) {
-        if (i >= slides.length) { Log.send('story_end', '最後まで見た'); show('end'); return; }
-        if (i >= 0) Log.send('secret_' + (i + 1), 'ヒミツ' + (i + 1) + 'を見た');
+        if (i >= slides.length) { show('end'); return; }
         idx = Math.max(0, i); el = 0;
         dur = +slides[idx].dataset.dur || 9; root.style.setProperty('--dur', dur + 's');
         slides.forEach((s, k) => s.classList.toggle('on', k === idx));
@@ -833,17 +1148,6 @@ const Story = (() => {
     };
 })();
 
-
-// ▼ TOP（あそびの入口）とのつなぎ
-//   TOPから来たとき（?from=top）は、このページのトップを飛ばして、すぐトラックが走り出す。
-//   「TOPに戻る」は、QRから引きついだ device_id・店舗ID をそのまま付けて、日本酒診断のタブを開く（?c=2）。
-(function topLink() {
-    const q = new URLSearchParams(location.search), back = new URLSearchParams(q);
-    back.delete('from'); back.set('c', '2');
-    $('btnTop').href = '../../000TOP/319680/?' + back.toString() + location.hash;
-    $('btnTop').addEventListener('click', () => Log.send('back_top', 'TOPに戻った'));
-    if (q.get('from') === 'top') show('drive');
-})();
 })();
 </script>
 </body>
