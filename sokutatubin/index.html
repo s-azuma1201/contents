@@ -207,10 +207,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .voice { margin: 0 0 14px; padding: 14px; border-radius: 16px; text-align: left; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.45); }
 .voice h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; text-align: center; }
 .voice h3 span { color: var(--gold); }
-.voice-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.voice-lab { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: #c9cde0; }
-.voice-chips button { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
-.voice-chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(255,197,61,.16); }
+.voice-lead { margin: -2px 0 12px; font-size: 13px; line-height: 1.7; text-align: center; color: #d6d9e8; }
 .voice textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 16px; resize: none; }
 .voice textarea:focus { outline: none; border-color: var(--gold); }
 .voice .btn-gold { margin-top: 10px; padding: 13px 10px; font-size: 16px; }
@@ -363,13 +360,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <!-- ▼ お店へのひとこと（GAS_URL を入れると、スプレッドシートに送ります） ▼ -->
             <div class="voice" id="voice">
                 <h3>最後に<span>お店にひとこと</span><br>教えてください！</h3>
-                <div id="voiceChips">
-                    <p class="voice-lab">🍺 ビールを飲む前の方</p>
-                    <div class="voice-chips" data-g="飲む前"><button>こだわりがよく分かった！</button><button>美味しそう！</button></div>
-                    <p class="voice-lab">🍻 ビールをすでに飲んだ方</p>
-                    <div class="voice-chips" data-g="飲んだ後"><button>美味しい！</button><button>泡がクリーミー！</button></div>
-                </div>
-                <textarea id="voiceText" maxlength="100" rows="2" placeholder="自由に書いてもOKです"></textarea>
+                <p class="voice-lead jp-phrase">お店の感想・ビールの感想など、<wbr>今後の参考にさせて頂きますので、<wbr>ぜひお聞かせください。</p>
+                <textarea id="voiceText" maxlength="200" rows="4" placeholder="ご自由にお書きください"></textarea>
                 <button class="btn-gold" id="voiceSend" disabled>ひとことを送る</button>
             </div>
             <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button><button class="btn-ghost" data-go="top">トップへ</button></div>
@@ -1093,19 +1085,10 @@ Log.send('content_view', Log.device);
 (function voice() {
     const ta = $('voiceText'), send = $('voiceSend');
     const check = () => { send.disabled = !ta.value.trim(); };
-    $('voiceChips').addEventListener('click', (e) => {
-        const b = e.target.closest('button'); if (!b) return;
-        const g = b.closest('[data-g]'), on = b.getAttribute('aria-pressed') !== 'true';
-        const off = (x) => { x.setAttribute('aria-pressed', false); ta.value = ta.value.replace(x.textContent, '').replace(/\s+/g, ' ').trim(); };
-        if (on) $('voiceChips').querySelectorAll('[data-g]').forEach(o => { if (o !== g) o.querySelectorAll('[aria-pressed="true"]').forEach(off); });   // 「飲む前」と「飲んだ後」は、どちらか一方
-        if (on) { b.setAttribute('aria-pressed', true); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + b.textContent; } else off(b);
-        check();
-    });
     ta.addEventListener('input', check);
     send.addEventListener('click', () => {
-        const comment = ta.value.trim().slice(0, 100); if (!comment) return;
-        const sel = $('voiceChips').querySelector('[aria-pressed="true"]'), grp = sel ? sel.closest('[data-g]').dataset.g : '';
-        Log.send('voice', (grp ? '【' + grp + '】' : '') + comment, false);   // 選んだほうを【飲む前】【飲んだ後】で記録（自由記述だけなら印なし）
+        const comment = ta.value.trim().slice(0, 200); if (!comment) return;
+        Log.send('voice', comment, false);   // 書いてもらった文を、そのまま記録
         $('voice').innerHTML = '<p class="voice-thanks">ありがとうございます！<br>「' + comment.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) + '」<br>串や太陽でお待ちしています。</p>';
     });
 })();
