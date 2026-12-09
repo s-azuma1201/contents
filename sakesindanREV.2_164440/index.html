@@ -996,6 +996,20 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
   </div>
 </div>
 
+<!-- 記録（スプレッドシートへ一括）-->
+<script>
+/* フォルダ名の最後の6桁（例：sakesindanREV.2_164440 → 164440）を店舗IDとして使う */
+(function(){ const m = location.pathname.match(/_(\d{6})\//);
+  if (m && !/^#\d{6}$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); })();
+</script>
+<script src="../kiroku.js"></script>
+<script>if(!window.記録) document.write('<script src="https://s-azuma1201.github.io/contents/kiroku.js"><\/script>');</script>
+<script>
+/* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+const 版 = '2026-12-09';
+window.記録 = window.記録 || (function(){ const f = () => {}; f.はじめる = f; f.店舗 = '';
+  f.リンク = (u) => u; f.移動 = u => location.href = u; return f; })();
+</script>
 <script>
 /* =========================================================
    ★ 日本酒の一覧は data.json で管理しています
@@ -1221,7 +1235,9 @@ const typeOf = (x, y) => TYPE_AT[(y >= .5 ? 'H' : 'O') + (x >= .5 ? 'K' : 'A')] 
 const MARK = { 3:'◎', 2:'○', 1:'△' };
 let step = 0, answers = [], busy = false, runId = 0;
 
+const 画面名 = { intro:'はじめの画面', analyze:'分析中', result:'結果' };
 function show(id){
+  記録.画面 = id === 'question' ? '質問' : (画面名[id] || id);
   document.querySelectorAll('.screen.active').forEach(s => { s.classList.remove('active'); s.classList.add('leave'); setTimeout(() => s.classList.remove('leave'), 500); });
   const s = $(id); s.scrollTop = 0; s.classList.add('active'); $('app').scrollTop = 0; $('app').scrollLeft = 0;
   $('sea').classList.toggle('on', id !== 'result');     // タイプ表示（結果）のページだけ波模様を消す
@@ -1280,6 +1296,7 @@ async function pick(i, tileEl, e){
   burst(e.clientX || r.left + r.width/2, e.clientY || r.top + r.height/2);
   tileEl.classList.add('picked'); $('tiles').classList.add('locked');
   if (pro) profile[pstep] = PROFILE[pstep].options[i].label; else answers[step] = i;
+  記録('回答', (pro ? PROFILE[pstep] : QUESTIONS[step]).step + '：' + o.label);
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
   toast(o.react);
   await sleep(1050);
@@ -1368,6 +1385,8 @@ async function showResult(){
   const my = ++runId;
   const { list, type } = calc(), T = TYPES[type];
   LIST = list; TOP = list.slice(0, SHOW_COUNT); seen = {};
+  const 順位 = {}; TOP.slice(0, 3).forEach((d, k) => 順位[(k + 1) + '位'] = d.name);
+  記録('結果', T.name, Object.assign({}, PROFILE.reduce((a, p, k) => (profile[k] && (a[p.step] = profile[k]), a), {}), 順位));
 
   // ① タイプ：選んだ3枚を輪でつなぐ
   answers.forEach((a, i) => { const o = QUESTIONS[i].options[a]; $('tc' + i).src = o.img; $('tl' + i).textContent = i === 2 ? `${o.label}・${o.note}` : o.label; });
@@ -1541,6 +1560,7 @@ async function playItems(){
 }
 function openDetail(i){
   const d = LIST[i], T = TYPES[d.type], temps = d.temp || T.temp;
+  記録('詳しく見た', d.name, { 順位: i + 1 });
   const foods = QUESTIONS[2].options.map((o, k) => ({ o, m: d.food[k] })).sort((a, b) => b.m - a.m);
   const ring = `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3.5"/><circle class="v" cx="18" cy="18" r="15.5" fill="none" stroke="#d6ab55" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 97.4" transform="rotate(-90 18 18)"/></svg>`;
   $('dSheet').innerHTML = `<button class="x" aria-label="閉じる">×</button>
@@ -1624,6 +1644,7 @@ function confetti(accent, originY){
 
 /* ---------- スタッフ画面 ---------- */
 function openStaff(d){
+  記録('スタッフに見せた', d.name);
   closeDetail(); $('sBtl').innerHTML = bottleOnWave(d, 190, 140); $('sName').textContent = d.name; $('sKind').textContent = d.kind + '｜' + TYPES[d.type].name + 'タイプ';
   $('staff').classList.add('open');
 }
@@ -1631,7 +1652,7 @@ $('sClose').onclick = () => $('staff').classList.remove('open');
 $('staff').addEventListener('click', e => { if (e.target.id === 'staff') $('staff').classList.remove('open'); });
 
 /* ---------- ボタン ---------- */
-$('startBtn').onclick = e => { burst(e.clientX, e.clientY); phase = 'profile'; pstep = 0; profile = []; step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
+$('startBtn').onclick = e => { 記録('はじめた'); burst(e.clientX, e.clientY); phase = 'profile'; pstep = 0; profile = []; step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
 $('backBtn').onclick = () => {
   if (busy) return;
   if (phase === 'profile'){ if (pstep === 0){ show('intro'); return; } pstep--; renderQuestion(); return; }
@@ -1640,6 +1661,8 @@ $('backBtn').onclick = () => {
 };
 
 $('startBtn').disabled = true;
+記録.はじめる({ コンテンツ:'sake', 版 });
+記録.画面 = 'はじめの画面';
 loadData().then(() => {
   splitTitle(); applyPhrase();
   QUESTIONS.forEach(q => q.options.forEach(o => { const i = new Image(); i.src = o.img; }));
