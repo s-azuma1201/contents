@@ -1229,6 +1229,14 @@ button{min-height:44px}
   </div>
 </div>
 
+<script src="../../kiroku.js"></script>
+<script>
+/* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+const 版 = '2026-12-08';
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function(){ const f = () => {}; f.はじめる = f; f.店舗 = '';
+  f.リンク = (u, a) => u + '?' + new URLSearchParams(a) + location.hash; f.移動 = u => location.href = u; return f; })();
+</script>
 <script>
 /* =========================================================
    ★ このフォルダ（店舗IDのフォルダ）だけで動きます
@@ -1290,11 +1298,15 @@ async function loadData(){
     catch:s['ひとこと'] || '', desc:s['説明'] || '', tip:s['豆知識'] || '', area:s['産地'] || '',
     kind:[s['産地'], s['特定名称']].filter(Boolean).join('・') || '日本酒' }));
   DRINKS = SAKE.map(s => ({ ...s, x: to01(s.karakuchi), y: to01(s.kaori) }));
-  // 「TOPページ」があれば、結果の画面に「TOPに戻る」を出す（QRの device_id・店舗ID を引きついで、ビールのタブを開く）
+  // 「TOPページ」があれば、結果の画面に「TOPに戻る」を出す（端末ID・訪問ID・店舗IDを引きついで、TOPの次のコンテンツを開く）
+  //   「{店舗ID}」と書くと、このフォルダの名前（6桁）に置きかわります
   if (S['TOPページ']){
-    const q = new URLSearchParams(location.search); q.delete('from'); q.set('c', '1');
-    const url = R(S['TOPページ']) + '?' + q.toString() + location.hash;
-    document.querySelectorAll('[data-top]').forEach(a => a.href = url);
+    const id = (location.pathname.match(/\/(\d{6})\//) || [])[1] || '';
+    const url = 記録.リンク(R(S['TOPページ'].replace('{店舗ID}', id)), { back:'sake' });
+    document.querySelectorAll('[data-top]').forEach(a => {
+      a.href = url;
+      a.onclick = e => { e.preventDefault(); 記録('TOPに戻った'); 記録.移動(url); };
+    });
     document.body.classList.add('has-top');
   }
   const C = D['設定'] || {};
@@ -1313,7 +1325,9 @@ const typeOf = (x, y) => TYPE_AT[(y >= .5 ? 'H' : 'O') + (x >= .5 ? 'K' : 'A')] 
 const MARK = { 3:'◎', 2:'○', 1:'△' };
 let step = 0, answers = [], busy = false, runId = 0;
 
+const 画面名 = { intro:'はじめの画面', analyze:'診断中', result:'結果', items:'一覧' };
 function show(id){
+  記録.画面 = id === 'question' ? '質問' + (step + 1) : (画面名[id] || id);
   document.querySelectorAll('.screen.active').forEach(s => { s.classList.remove('active'); s.classList.add('leave'); setTimeout(() => s.classList.remove('leave'), 500); });
   const s = $(id); s.scrollTop = 0; s.classList.add('active'); $('app').scrollTop = 0; $('app').scrollLeft = 0;
   $('sea').classList.toggle('on', id !== 'result');     // タイプ表示（結果）のページだけ波模様を消す
@@ -1376,11 +1390,12 @@ async function pick(i, tileEl, e){
   burst(e.clientX || r.left + r.width/2, e.clientY || r.top + r.height/2);
   tileEl.classList.add('picked'); $('tiles').classList.add('locked');
   answers[step] = i;
+  記録('回答', allQ()[step].step + '：' + o.label);
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
   if (o.react) toast(o.react);
   await sleep(1050);
   step++; busy = false;
-  step < allQ().length ? renderQuestion() : runAnalyze();
+  if (step < allQ().length){ renderQuestion(); 記録.画面 = '質問' + (step + 1); } else runAnalyze();
 }
 
 let toastT;
@@ -1472,6 +1487,8 @@ async function showResult(){
   buildPodium(TOP);
   $('nexts').classList.remove('show');
   buildItems(TOP);
+  const 順位 = {}; TOP.slice(0, 3).forEach((d, k) => 順位[(k + 1) + '位'] = d.name);
+  記録('結果', T.name, Object.assign({}, profile(), 順位));
 
   show('result');
   requestAnimationFrame(() => {
@@ -1635,6 +1652,7 @@ async function playItems(){
 }
 function openDetail(i){
   const d = LIST[i], T = TYPES[d.type], temps = d.temp || T.temp;
+  記録('詳しく見た', d.name, { 順位: i + 1 });
   const ring = `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3.5"/><circle class="v" cx="18" cy="18" r="15.5" fill="none" stroke="#e8873a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 97.4" transform="rotate(-90 18 18)"/></svg>`;
   $('dSheet').innerHTML = `<button class="x" aria-label="閉じる">×</button>
     <div class="dhero">
@@ -1676,12 +1694,12 @@ function goPage(id){
   show(id);
   [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.go === id));
   $('tabs').classList.add('on');
-  if (id === 'items' && !seen.items){ seen.items = true; playItems(); }
+  if (id === 'items' && !seen.items){ seen.items = true; 記録('一覧を見た'); playItems(); }
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) goPage(g.dataset.go);
   if (e.target.closest('#skip')){ finishReveal(); return; }
-  if (e.target.closest('[data-retry]')){ runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
+  if (e.target.closest('[data-retry]')){ 記録('もう一度診断した'); runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
 });
 
 function countUp(node, to){
@@ -1718,6 +1736,7 @@ function confetti(accent, originY){
 
 /* ---------- スタッフ画面 ---------- */
 function openStaff(d){
+  記録('スタッフに見せた', d.name);
   closeDetail(); $('sBtl').innerHTML = bottleOnWave(d, 190, 140); $('sName').textContent = d.name; $('sKind').textContent = d.kind + '｜' + TYPES[d.type].name + 'タイプ';
   $('staff').classList.add('open');
 }
@@ -1725,7 +1744,7 @@ $('sClose').onclick = () => $('staff').classList.remove('open');
 $('staff').addEventListener('click', e => { if (e.target.id === 'staff') $('staff').classList.remove('open'); });
 
 /* ---------- ボタン ---------- */
-$('startBtn').onclick = e => { burst(e.clientX, e.clientY); step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
+$('startBtn').onclick = e => { 記録('はじめた'); burst(e.clientX, e.clientY); step = 0; answers = []; setTimeout(() => { renderQuestion(); show('question'); }, 250); };
 $('backBtn').onclick = () => {
   if (busy) return;
   if (step === 0){ show('intro'); return; }
@@ -1735,12 +1754,14 @@ $('backBtn').onclick = () => {
 $('startBtn').disabled = true;
 const FROM_TOP = new URLSearchParams(location.search).get('from') === 'top';
 if (FROM_TOP) document.body.classList.add('fromtop');
+記録.はじめる({ コンテンツ:'sake', 版 });
+記録.画面 = 'はじめの画面';
 loadData().then(() => {
   splitTitle(); applyPhrase();
   allQ().forEach(q => q.options.forEach(o => { if (o.img){ const i = new Image(); i.src = o.img; } }));
   if (EXTRA.length) document.querySelector('.intro-note').textContent = `質問は${allQ().length}つだけ・約40秒`;
   $('startBtn').disabled = false;
-  if (FROM_TOP){ step = 0; answers = []; renderQuestion(); show('question'); }
+  if (FROM_TOP){ 記録('はじめた'); step = 0; answers = []; renderQuestion(); show('question'); }
   document.body.classList.remove('fromtop');
 }).catch(err => {
   document.body.classList.remove('fromtop');
