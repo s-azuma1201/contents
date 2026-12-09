@@ -9,29 +9,46 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Oswald:wght@500&display=swap" rel="stylesheet">
+<script src="../../kiroku.js"></script>
 <script>
 /* =========================================================
    ★ ここだけ編集すればOK ★（QRコードはこのページのまま）
    画像は Canva で作成 → photo フォルダに入れて差し替え
    場所は、このファイルから見た書き方です（../../ = contents の一番上）
+   店舗IDは、このフォルダの名前（6桁）を自動で使います。新しい店舗はフォルダをコピーするだけ。
+
+   CONTENTS に並べた数だけタブが出ます。
+     ・1つだけ … タブを出さずに、すぐそのコンテンツへ飛びます（記録は残ります）
+     ・3つ以上 … タブが横に並びます
+   id は記録用の名前です（beer＝速達便、sake＝ソムリエ。新しいコンテンツは受付に足した名前）
    ========================================================= */
-const SAKE = "../../sakesindanREV.2/319680/";
-const BEER = "../../sokutatubin/319680/";
+const 版 = "2026-12-08";   // このページを直した日（記録に付きます）
+const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || "319680";
+const SAKE = "../../sakesindanREV.2/" + ID + "/";
+const BEER = "../../sokutatubin/" + ID + "/";
 const LOGO = SAKE + "photo/logo.svg";
 const SUN  = SAKE + "photo/mark.svg";
 
 const CONTENTS = [
   { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
-    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", url: BEER },
+    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", url: BEER, id: "beer" },
   { tab: "日本酒診断",   en: "SAKE", img: "photo/top_sake.webp",
-    btn: "診断をはじめる",   note: "質問は5つだけ・約40秒", url: SAKE },
+    btn: "診断をはじめる",   note: "質問は5つだけ・約40秒", url: SAKE, id: "sake" },
 ];
+
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function(){ const f=()=>{}; f.はじめる=f; f.店舗=ID;
+  f.リンク=(u,a)=>u+'?'+new URLSearchParams(a)+location.hash; f.移動=u=>location.href=u; f.置きかえ=u=>location.replace(u); return f; })();
+/* コンテンツが1つで、QRから来たときは、画面を出さずにすぐ飛ぶ */
+const BACK = new URLSearchParams(location.search).get('back') || '';
+if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump');
 </script>
 <style>
   :root{
     --bg:#140c08; --orange:#e8873a; --gold:#ffc53d; --cream:#f6efe2;
     --ctrl:186px; /* 下のボタン部分の高さ */
   }
+  html.jump body{visibility:hidden}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
   body{font-family:"Zen Old Mincho",serif;color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -91,9 +108,9 @@ const CONTENTS = [
   @keyframes lbl{from{opacity:0;transform:translateY(10px)}}
   .note{margin:9px 0 12px;font-size:11.5px;letter-spacing:.12em;color:rgba(246,239,226,.7)}
 
-  .tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;max-width:380px;margin:0 auto;
+  .tabs{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:4px;border-radius:16px;max-width:380px;margin:0 auto;
     background:rgba(255,255,255,.05);border:1px solid rgba(232,135,58,.45)}
-  .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;
+  .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));border-radius:12px;
     background:linear-gradient(180deg,rgba(232,135,58,.95),rgba(180,83,26,.95));box-shadow:0 0 16px rgba(232,135,58,.45);
     transition:transform .5s cubic-bezier(.5,1.5,.4,1)}
   .tab{position:relative;border:0;background:none;cursor:pointer;padding:9px 4px 8px;color:rgba(246,239,226,.7);
@@ -118,7 +135,7 @@ const CONTENTS = [
   <div id="shots"></div>
   <div class="glow"></div>
   <div class="sweep" id="sweep"></div>
-  <div class="head"><img id="logo" alt="串や太陽"><div class="num"><b id="num">01</b>/ 02</div></div>
+  <div class="head"><img id="logo" alt="串や太陽"><div class="num"><b id="num">01</b>/ <span id="total">02</span></div></div>
 </div>
 <canvas id="fx"></canvas>
 
@@ -153,6 +170,10 @@ function layout(){
 }
 
 let cur=-1, busy=false;
+const N=CONTENTS.length;
+document.documentElement.style.setProperty('--n',N);
+$('total').textContent=String(N).padStart(2,'0');
+if(N<2){ $('tabs').style.display='none'; document.querySelector('.num').style.display='none'; }
 function select(i,fx){
   if(i===cur) return; cur=i; const c=CONTENTS[i];
   document.querySelectorAll('.shot').forEach((s,k)=>s.classList.toggle('on',k===i));
@@ -162,6 +183,7 @@ function select(i,fx){
   const l=$('lbl'); l.textContent=c.btn; l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap');
   $('note').textContent=c.note;
   if(fx){
+    記録('タブを見た', c.tab);
     const s=$('sweep'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
     burst(); navigator.vibrate&&navigator.vibrate(10);
   }
@@ -190,17 +212,15 @@ function burst(){ const r=$('visual').getBoundingClientRect(); for(let k=0;k<26;
 })();
 
 /* ===== スタート ===== */
-/* 行き先に「TOPから来た（from=top）」と、QRから来た device_id・店舗ID（#）を付けて渡す
+/* 行き先に「TOPから来た（from=top）」と、端末ID・訪問ID・店舗IDを付けて渡す
    → 行き先では、同じ「はじめる」ボタンをもう一度押さずに、すぐ始まります */
-function go(url){
-  const q=new URLSearchParams(location.search); q.delete('c'); q.set('from','top');
-  return url+'?'+q.toString()+location.hash;
-}
+const go = c => 記録.リンク(c.url, { from:'top' });
 $('start').onclick=()=>{
   if(busy) return; busy=true; const c=CONTENTS[cur];
+  記録('選んだ', c.tab);
   burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
   $('visual').classList.add('zoom'); $('curtain').classList.add('go');
-  setTimeout(()=>{ location.href=go(c.url); },550);
+  setTimeout(()=>{ 記録.移動(go(c)); },550);
 };
 addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
 
@@ -213,8 +233,17 @@ $('visual').addEventListener('touchend',e=>{
 });
 
 addEventListener('resize',layout); layout();
+/* ===== 記録と、はじめに選ぶタブ ===== */
+const from = CONTENTS.findIndex(c => c.id === BACK);           // どのコンテンツから戻ってきたか
+記録.はじめる({ コンテンツ:'top', 版, 来た道: BACK ? 'コンテンツから' : 'QR',
+  開いたの名前: from >= 0 ? '戻ってきた' : '開いた', 内容: from >= 0 ? CONTENTS[from].tab : '' });
+記録.画面 = 'TOP';
+if (N === 1 && !BACK) {                                         // 1つだけ：すぐ飛ぶ
+  記録('選んだ', CONTENTS[0].tab, { 自動: 'はい' });
+  記録.置きかえ(go(CONTENTS[0]));
+}
 const q=parseInt(new URLSearchParams(location.search).get('c'),10);
-select(q>0&&q<=CONTENTS.length?q-1:0,false);
+select(from >= 0 ? (from + 1) % N : q>0&&q<=N ? q-1 : 0, false);   // 戻ってきたら、次のコンテンツを見せる
 </script>
 </body>
 </html>
