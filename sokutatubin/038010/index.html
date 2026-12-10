@@ -402,8 +402,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="hero">
             <div class="hero-bg" id="heroBg" aria-hidden="true"><canvas id="heroTruck"></canvas></div>
             <div class="hero-badge h-in" style="--d:.2s"><span class="stamp-red">速達</span>速達生ビール</div>
-            <div class="hero-logo h-in" style="--d:.3s"><img src="img/logo.webp" alt="INDIAN'S STEAK HOUSE"><small>名駅南店</small></div>
-            <div class="hero-mi h-in" style="--d:1.3s" aria-hidden="true"><span class="say">インディアン、うそつかない。<br>鮮度バツグンのビール、飲んでほしい！</span><img src="img/mr_indian_full.webp" alt=""></div>
+            <div class="hero-logo h-in" style="--d:.3s"><img src="image/logo.webp" alt="INDIAN'S STEAK HOUSE"><small>名駅南店</small></div>
+            <div class="hero-mi h-in" style="--d:1.3s" aria-hidden="true"><span class="say">インディアン、うそつかない。<br>鮮度バツグンのビール、飲んでほしい！</span><img src="image/mr_indian_full.webp" alt=""></div>
             <p class="hero-kicker h-in" style="--d:.4s">Fresh Beer Express</p>
             <h1 class="hero-title h-in" style="--d:.6s"><span class="g">速達生便。</span></h1>
             <p class="hero-sub h-in" style="--d:.75s"><em>肉</em>に合う、新鮮な生。</p>
@@ -424,7 +424,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="qa">
             <p class="qa-kicker">Questionnaire</p>
             <h2 class="qa-title">出発の前に、<br>ちょっとだけ教えてね</h2>
-            <div class="mi-say"><img src="img/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span>インディアン、きみのこと知りたい。答えたら、すぐ出発する。</p></div>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span>インディアン、きみのこと知りたい。答えたら、すぐ出発する。</p></div>
             <div class="q">
                 <p class="q-lab"><span>Q1</span>性別</p>
                 <div class="q-opts" data-q="gender"><button data-v="男性">男性</button><button data-v="女性">女性</button></div>
@@ -447,15 +447,15 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="qa">
             <p class="qa-kicker">Select Season</p>
             <h2 class="qa-title">どの季節を<br>走る？</h2>
-            <div class="mi-say"><img src="img/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span>春も夏も秋も冬も、インディアン運転する。好きな季節、えらべ。</p></div>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span>春も夏も秋も冬も、インディアン運転する。好きな季節、えらべ。</p></div>
             <div class="season-grid" id="seasonList"></div>
-            <p class="op-note">※ えらぶと出発の動画が流れます（音が出ます）</p>
+            <p class="op-note" id="routeNote">※ えらぶと、すぐに出発します</p>
         </div>
     </section>
 
     <!-- ▼ 1. 動画（工場出荷 → 速達便が出発） ▼ -->
     <section class="screen" id="s-movie" aria-label="出発の動画">
-        <video id="movie" playsinline preload="auto" src="../image/sokunamatabi.mp4"></video>
+        <video id="movie" playsinline preload="none"></video>
         <div class="movie-cap" id="movieCap">
             <p>サントリー工場を出荷後 <b>2日〜3日以内</b>に届く</p>
             <h2>新鮮な生ビール、<br>お店へ出発！</h2>
@@ -464,7 +464,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <button class="movie-btn skip" id="btnSkip">スキップ ›</button>
     </section>
 
-    <img src="img/truck_indians.webp" alt="" id="shipTruck" hidden>
+    <img src="image/truck_indians.webp" alt="" id="shipTruck" hidden>
     <!-- ▼ 2. お店へ向かう旅 ▼ -->
     <section class="screen" id="s-drive" aria-label="トラックが走る風景">
         <canvas id="sceneCanvas" aria-hidden="true"></canvas>
@@ -476,7 +476,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="pop" id="pop" aria-hidden="true"><span class="pop-tag" id="popTag" hidden></span><img id="popImg" alt=""><p id="popCap"></p><small id="popCredit"></small></div>
         <div class="nav-edge l" aria-hidden="true">‹</div><div class="nav-edge r" aria-hidden="true">›</div>
         <div class="cap" id="cap">
-            <div class="drive-mi" id="driveMi" aria-live="polite"><p id="driveMiTxt"></p><img src="img/mr_indian_half.webp" alt="Mr.インディアン"></div>
+            <div class="drive-mi" id="driveMi" aria-live="polite"><p id="driveMiTxt"></p><img src="image/mr_indian_half.webp" alt="Mr.インディアン"></div>
             <div id="capBody" aria-live="polite"></div>
             <div class="controls">
                 <button class="story-btn" id="btnPrev" hidden>‹ 戻る</button>
@@ -485,7 +485,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             </div>
         </div>
         <div class="intro" id="intro">
-            <img src="img/mr_indian_half.webp" alt="">
+            <img src="image/mr_indian_half.webp" alt="">
             <p class="t">出発進行！</p>
             <p class="s jp-phrase">運転は Mr.インディアン<br>右をタップで進む／左で戻る<br>トラックをタップすると加速＆ジャンプ！</p>
         </div>
@@ -500,7 +500,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <ol class="steps" id="pourSteps"><li><b>1</b>注ぐ</li><li><b>2</b>泡をのせる</li><li><b>3</b>すり切る</li></ol>
             <div class="pour-stage">
                 <canvas id="pourCanvas" aria-label="ジョッキにビールを注ぐ様子"></canvas>
-                <div class="pour-mi" aria-live="polite"><p id="pourMiTxt"></p><img src="img/mr_indian_half.webp" alt="Mr.インディアン"></div>
+                <div class="pour-mi" aria-live="polite"><p id="pourMiTxt"></p><img src="image/mr_indian_half.webp" alt="Mr.インディアン"></div>
             </div>
             <div class="pour-card">
                 <p class="pour-msg jp-phrase" id="pourMsg"></p>
@@ -512,7 +512,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
     <!-- ▼ 3-2. ビールの新鮮さが伝わるショート動画（shop.js の videos） ▼ -->
     <section class="screen" id="s-fresh" aria-label="鮮度のショート動画">
         <video id="freshV" playsinline preload="auto"></video>
-        <div class="fresh-wait" id="freshWait" hidden><img src="img/mr_indian_half.webp" alt=""><p class="t">ショート動画 <span id="freshNo">1</span></p><p class="s">ただいま準備中。タップで次へ</p></div>
+        <div class="fresh-wait" id="freshWait" hidden><img src="image/mr_indian_half.webp" alt=""><p class="t">ショート動画 <span id="freshNo">1</span></p><p class="s">ただいま準備中。タップで次へ</p></div>
         <div class="fr-top"><div class="segs" id="freshSegs"></div><p>Freshness</p></div>
         <div class="fr-cap"><p class="jp-phrase" id="freshCap"></p></div>
         <button class="movie-btn sound" id="freshSound" hidden>🔈 音を出す</button>
@@ -589,8 +589,16 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 <script>
 (() => {
 'use strict';
-const IMG_DIR = '../image/';     // 背景画像（もとの速達便と共通）
-const MI_DIR = 'img/';                       // Mr.インディアン・ロゴ・トラック（このページ専用）
+// ▼ 画像・動画の読みこみ先：まず共通の sokutatubin/image/ をさがし、なければこのフォルダの image/ から ▼
+//   （共通フォルダに同じ名前のファイルを入れると、そちらが使われます）
+const IMG_DIR = '../image/';     // 共通（sokutatubin/image/）
+const LOCAL_DIR = 'image/';      // このページ専用（038010/image/）
+function loadFrom(el, name, onFail) {   // 共通 → 専用 の順にためす。どちらにもなければ onFail
+    const list = [IMG_DIR + name, LOCAL_DIR + name]; let i = 0;
+    const next = () => { if (i < list.length) el.src = list[i++]; else { el.removeEventListener('error', next); if (onFail) onFail(); } };
+    el.addEventListener('error', next); next();
+}
+const MI_DIR = 'image/';                     // Mr.インディアン・ロゴ・トラック・お店前の背景（このフォルダの image/）
 
 // ==================================================================
 // ▼ 季節ごとの景色（名所は入れず、仮の景色です。あとで差し替えOK） ▼
@@ -660,12 +668,12 @@ const SEASON_ORDER = ['haru', 'natsu', 'aki', 'fuyu'];
 // ==================================================================
 const DEFAULT_SHOP_ID = 'meiekiminami';
 const SHOP_ID = (new URLSearchParams(location.search).get('shop') || DEFAULT_SHOP_ID).replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_SHOP_ID;
-const SHOP_DIR = 'shops/' + SHOP_ID + '/';
+const SHOP_DIR = new URLSearchParams(location.search).get('shop') ? 'shops/' + SHOP_ID + '/' : 'shops/';   // ふだんは shops/ の中（?shop= を付けたときだけ shops/お店のID/）
 // shop.js が読めないときに使う、かわりの設定（インディアンズ 名駅南店。shops/meiekiminami/shop.js と同じ内容）
 const FALLBACK_SHOP = {
     name: 'インディアンズ 名駅南店',
+    start: { place: '出発', title: '新鮮な生ビール、配達中！', text: '新鮮な生ビールを積んで出発！ 運転するのは、おなじみ Mr.インディアン。', say: 'インディアン、運転する！' },
     stops: [
-        { bg: 'tokyo', name: '出発', title: '新鮮な生ビール、配達中！', text: '新鮮な生ビールを積んで出発！ 運転するのは、おなじみ Mr.インディアン。', say: 'インディアン、運転する！' },
         { spot: 'nagoya', name: '名古屋テレビ塔', title: 'お肉のいいにおいがしてきた…', stop: true, say: 'くんくん…お肉のいいにおいがしてきた…',
           text: 'テレビ塔が見えてきた。名駅南店はもうすぐ。お店のほうから、ステーキの焼けるいいにおいが…',
           photos: [{ photo: 'steak.webp', caption: 'お肉のいいにおいがしてきた…', tag: 'そのころ、お店では…' }] }
@@ -688,7 +696,7 @@ const BG = {
     kyoto: { road: 0.9 }, fuji: { road: 0.92 }, okazaki: { road: 0.88 }, tsumago: { road: 0.77 }, shirakawa: { road: 0.87 },
     tokyo: { road: 0.86 }, yokohama: { road: 0.84 }, nagoya: { road: 0.85 },
     tg: { road: 0.88, focus: 0.5 }, izakaya: { road: 0.88, focus: 0.51 },
-    front: { road: 0.85, focus: 0.5, dir: MI_DIR }   // お店の前（名古屋の街に名駅南店の外観写真を合成。img/front_季節.webp）
+    front: { road: 0.85, focus: 0.5 }   // お店の前（名古屋の街に名駅南店の外観写真を合成。img/front_季節.webp）
 };
 
 // ==================================================================
@@ -777,7 +785,7 @@ function loadBg(key) {   // 景色の画像（4季節）を、使うときだけ
         if (one) { SPOT_IMG[key][k] = one; return; }
         const im = new Image(); im.ok = false;
         im.onload = () => { im.ok = true; im.bottomColor = sampleBottom(im); };
-        im.src = BG[key].file || (BG[key].dir || IMG_DIR) + key + '_' + k + '.webp'; SPOT_IMG[key][k] = im;
+        if (BG[key].file) im.src = BG[key].file; else loadFrom(im, key + '_' + k + '.webp'); SPOT_IMG[key][k] = im;
         if (BG[key].file) one = im;
     });
     return SPOT_IMG[key];
@@ -819,6 +827,13 @@ function enterShop() {
     if (USE_POUR) { show('pour'); return; }
     pourResult = { ...NO_POUR_RESULT }; Cheers.prep(); Fresh.start();
 }
+// ▼ 出発の動画（sokunamatabi.mp4）：共通 → 専用 の順にさがし、見つかったときだけ流す（なければ、すぐ出発）
+let MOVIE_SRC = '';
+(function findMovie() {
+    const pv = document.createElement('video'); pv.preload = 'metadata'; pv.muted = true;
+    pv.addEventListener('loadedmetadata', () => { MOVIE_SRC = pv.currentSrc || pv.src; const n = $('routeNote'); if (n) n.textContent = '※ えらぶと出発の動画が流れます（音が出ます）'; });
+    loadFrom(pv, 'sokunamatabi.mp4');
+})();
 const STOP_MS = 8000;        // 1つの景色を走る時間（すぎると自動で次へ）
 // ▼ アンケートの送り先（Google Apps Script のURL）。空のままだと送信しません ▼
 const GAS_URL = '';
@@ -914,7 +929,7 @@ $('seasonList').addEventListener('click', (e) => {
     if (!b) return;
     mode = b.dataset.mode;
     sendSurvey();
-    Movie.start();
+    if (MOVIE_SRC) Movie.start(); else Movie.goJourney();   // 動画がなければ：まぶしく光って、そのまま旅へ
 });
 
 // ---------------- アンケート ----------------
@@ -951,7 +966,7 @@ function sendSurvey() {   // GAS_URL を入れると、スプレッドシート�
 })();
 function heroVideo() {   // トップの背景：今の季節の名古屋テレビ塔の景色を、トラックが走りぬける（動画は使わない）
     const k = currentSeason();
-    $('heroBg').style.backgroundImage = `url(${IMG_DIR}nagoya_${k}.webp)`;
+    const hb = new Image(); hb.onload = () => { $('heroBg').style.backgroundImage = `url(${hb.src})`; }; loadFrom(hb, `nagoya_${k}.webp`);
     const tr = $('shipTruck'), cv = $('heroTruck');
     const paint = () => { cv.width = 640; cv.height = Math.round(640 * 178 / 436); cv.getContext('2d').drawImage(truckRight(tr), 0, 0, cv.width, cv.height); };
     if (tr.complete && tr.naturalWidth) paint(); else tr.addEventListener('load', paint, { once: true });
@@ -966,6 +981,7 @@ const Movie = (() => {
         going = false;
         show('movie');
         $('movieCap').classList.remove('show'); $('btnSound').hidden = true;
+        if (v.getAttribute('src') !== MOVIE_SRC) v.src = MOVIE_SRC;
         try { v.currentTime = 0; } catch (e) {}
         v.muted = false;
         const p = v.play();
@@ -989,7 +1005,7 @@ const Movie = (() => {
     v.addEventListener('timeupdate', () => { if (v.duration && v.duration - v.currentTime < 1.6) $('movieCap').classList.remove('show'); });
     $('btnSkip').addEventListener('click', goJourney);
     $('btnSound').addEventListener('click', () => { v.muted = false; $('btnSound').hidden = true; });
-    return { start, stop() { v.pause(); } };
+    return { start, goJourney, stop() { v.pause(); } };
 })();
 $('btnStart').addEventListener('click', () => show('survey'));
 
@@ -1122,7 +1138,9 @@ class StripScene {   // トラックは左から右へ走り、景色は左へ�
         // 止まる所は、道のり全体を等分した位置に（背景はずっと同じ速さで流れ、止まる間かくも同じになる）
         const ps = this.segs.map((sg, i) => sg.st.arrive || !(sg.st.hold || (sg.st.pops && sg.st.pops.length)) ? -1 : i).filter(i => i >= 0);
         const s0 = this.segs[0].start + this.W / 2, D = this.goalPan - s0;
-        this.holds = ps.map((i, k) => ({ i, pan: s0 + D * (k + 1) / (ps.length + 1), done: false }));
+        this.holds = ps.map((i, k) => ({ i, pan: this.segs[i].st.hold ? Math.max(s0 + 40, this.segs[i].start + this.segs[i].w * 0.5) : s0 + D * (k + 1) / (ps.length + 1), done: false }));   // stop:true の所は、その景色のまん中（テレビ塔）で止まる
+        const p = this.stopPans(), dist = p.map((x, k) => Math.abs(x - (k ? p[k - 1] : s0))), mx = Math.max(...dist, 1);
+        this.legDur = dist.map(d => clamp(LEG_S * d / mx, 3, LEG_S));   // 区間の長さに合わせた時間（短い区間はゆっくりすぎないように）
         this.holdT = 0; this.leg = 0; this.legT = 0; this.isHold = false; this.after = null;
     }
     startPan() { return this.segs[0].start + this.W / 2; }
@@ -1130,12 +1148,13 @@ class StripScene {   // トラックは左から右へ走り、景色は左へ�
     holding() { return this.isHold && this.goto == null; }
     release() { if (!this.isHold) return; this.isHold = false; this.holdT = 0; this.leg++; this.legT = 0; }   // 立ち止まりをおわって、また走り出す
     stopIndex() { return Math.min(this.leg, this.stopPans().length - 1); }
-    stopProgress(k) { return k < this.leg ? 1 : k > this.leg ? 0 : (this.isHold || this.arrived ? 1 : legEase(Math.min(1, this.legT / LEG_S))); }
-    fastForward() { if (!this.isHold && !this.arrived) this.legT = Math.max(this.legT, LEG_S * 0.8); }   // 右タップ：次の止まる所の手前まで早送り
+    stopProgress(k) { return k < this.leg ? 1 : k > this.leg ? 0 : (this.isHold || this.arrived ? 1 : legEase(Math.min(1, this.legT / this.dur()))); }
+    dur(k = this.leg) { return (this.legDur && this.legDur[k]) || LEG_S; }
+    fastForward() { if (!this.isHold && !this.arrived) this.legT = Math.max(this.legT, this.dur() * 0.8); }   // 右タップ：次の止まる所の手前まで早送り
     backStop() {   // 左タップ：1つ前の止まる所へもどる
         const p = this.stopPans(), b = this.leg - 1;
         this.goto = b < 0 ? this.startPan() : p[b];
-        this.after = b < 0 ? { leg: 0, legT: 0, isHold: false } : { leg: b, legT: LEG_S, isHold: true };
+        this.after = b < 0 ? { leg: 0, legT: 0, isHold: false } : { leg: b, legT: this.dur(b), isHold: true };
         this.arrived = false;
     }
     index() {   // いま画面のまん中にある景色の番号
@@ -1160,7 +1179,7 @@ class StripScene {   // トラックは左から右へ走り、景色は左へ�
         } else {   // 区間ごとに同じ時間で走る（押すと速く）
             const p = this.stopPans(), from = this.leg === 0 ? this.startPan() : p[this.leg - 1], to = p[this.leg];
             this.legT += dt * (this.boost > 0 ? BOOST : 1);
-            const u = Math.min(1, this.legT / LEG_S), np = from + (to - from) * legEase(u);
+            const u = Math.min(1, this.legT / this.dur()), np = from + (to - from) * legEase(u);
             this.speed = dt > 0 ? (np - this.pan) / dt : 0; this.pan = np;
             if (u >= 1) { if (this.leg >= p.length - 1) { this.arrived = true; this.speed = 0; } else { this.isHold = true; this.holdT = 0; } }
         }
@@ -1263,7 +1282,7 @@ const Drive = (() => {
     function caption(i) {
         idx = i;
         // 文は「走っている」「止まっている（名所）」「到着」で切りかえる（背景の景色とは関係なし）
-        const s = scene.isHold ? stops[scene.holds[scene.leg].i] : scene.arrived ? stops[stops.length - 1] : (scene.leg === 0 && !scene.isHold ? stops[0] : RUN);
+        const s = scene.isHold ? stops[scene.holds[scene.leg].i] : scene.arrived ? stops[stops.length - 1] : (scene.leg === 0 && !scene.isHold ? (stops[0].hold && SHOP.start ? { place: '', memo: null, ...SHOP.start } : stops[0]) : RUN);
         const key = s.place + '|' + s.title;
         if (key === capKey) return;   // 景色が変わっても、同じ文ならそのまま
         capKey = key;
