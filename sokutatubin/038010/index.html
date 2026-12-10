@@ -147,6 +147,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .qa-title { margin: 6px 0 18px; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 26px; line-height: 1.4; text-align: center; }
 .q { margin-bottom: 16px; padding: 14px; border-radius: 14px; background: rgba(42,26,16,.82); border: 1.5px solid rgba(245,184,46,.35); }
 .q-lab { margin: 0 0 10px; font-size: 15px; font-weight: 900; line-height: 1.5; }
+.q-opt { font-size: 12px; font-weight: 700; opacity: .7; }
 .q-lab span { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--gold); color: #2a1600; font-family: 'Oswald', sans-serif; font-size: 13px; }
 .q-lab small { font-size: 12px; color: #9aa0b8; }
 .q-lab .q-note { display: block; margin-top: 4px; font-size: 12.5px; color: var(--gold2); }
@@ -219,12 +220,11 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .fresh em { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(111,214,255,.9); }
 .cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 70px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(26,15,9,.96), rgba(26,15,9,.62) 60%, transparent); }
 /* 旅のとちゅう：Mr.インディアンが右下から顔を出して、ひとこと */
-.drive-mi { position: absolute; right: 4px; top: -38px; z-index: 4; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; transform: translateY(30px); transition: opacity .35s, transform .45s cubic-bezier(.3,1.5,.5,1); }
+.drive-mi { position: absolute; right: 4px; top: -96px; z-index: 4; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; transform: translateY(30px); transition: opacity .35s, transform .45s cubic-bezier(.3,1.5,.5,1); }
 .drive-mi.show { opacity: 1; transform: none; }
 .drive-mi img { width: 84px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
-.drive-mi p { position: relative; order: -1; max-width: 11.5em; margin: 6px 10px 0 0; padding: 7px 11px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 1.45; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--red); }
+.drive-mi p { position: relative; order: -1; max-width: 13.5em; margin: 6px 10px 0 0; word-break: auto-phrase; padding: 7px 11px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 1.45; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--red); }
 .drive-mi p::after { content: ''; position: absolute; right: -12px; top: 12px; border: 6px solid transparent; border-left: 10px solid var(--ink); border-right: 0; }
-.cap.mi-on #capBody { padding-right: 86px; }
 .cap .lab { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
 .cap .num { font-family: 'Oswald', sans-serif; color: var(--gold); font-size: 26px; line-height: 1; }
 .cap .place { font-size: 13px; font-weight: 700; letter-spacing: .2em; color: #e8eaf6; }
@@ -438,11 +438,11 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
                 <div class="q-opts" data-q="age"><button data-v="35歳以下">35歳以下</button><button data-v="35歳以上">35歳以上</button></div>
             </div>
             <div class="q">
-                <p class="q-lab"><span>Q3</span>ビールを飲んだ方は感想を教えてください。<small class="q-note">💬 コメントは最後のマイカードに反映されるよ！</small></p>
-                <textarea id="qComment" maxlength="100" rows="2" placeholder="例：美味しい！！"></textarea>
+                <p class="q-lab"><span>Q3</span>お店へのひとこと・ビールの感想<small class="q-opt">（任意）</small><small class="q-note">💬 コメントは最後のマイカードに反映されるよ！</small></p>
+                <textarea id="qComment" maxlength="100" rows="2" placeholder="例：ビールがキンキンで最高！"></textarea>
             </div>
-            <button class="btn-vino" id="btnSurvey" disabled>次へ ›</button>
-            <p class="op-note" id="surveyNote">Q1〜Q3 に答えると進めます</p>
+            <button class="btn-vino" id="btnSurvey" disabled>出発進行！ ›</button>
+            <p class="op-note" id="surveyNote">Q1・Q2 に答えると進めます</p>
         </div>
     </section>
 
@@ -547,7 +547,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             </div>
             <div class="ch-actions">
                 <button class="btn-vino" data-go="kao">📸 カオハメ写真をとる</button>
-                <div class="sub-row"><button class="btn-ghost" data-go="route">別の季節で</button><button class="btn-ghost" data-go="opening">トップへ</button></div>
+                <div class="sub-row"><button class="btn-ghost" data-go="route">もう一度走る</button><button class="btn-ghost" data-go="opening">トップへ</button></div>
             </div>
         </div>
     </section>
@@ -584,7 +584,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             <div class="card-actions">
                 <button class="btn-ghost" data-go="kao">📸 記念撮影をとりなおす</button>
                 <button class="btn-vino" id="cardSave">💾 カードを画像で保存</button>
-                <div class="sub-row"><button class="btn-ghost" data-go="route">別の季節で</button><button class="btn-ghost" data-go="opening">トップへ</button></div>
+                <div class="sub-row"><button class="btn-ghost" data-go="route">もう一度走る</button><button class="btn-ghost" data-go="opening">トップへ</button></div>
                 <p class="op-note">※ 写真はこの端末の中だけで使い、どこにも送信しません</p>
             </div>
         </div>
@@ -848,7 +848,7 @@ const GAS_URL = '';
 const $ = (id) => document.getElementById(id);
 // 文の最後の1文字と、そのあとの「…」「！」「。」などをくっつける（記号だけが次の行にこぼれないように）
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const jp = (t) => esc(t || '').replace(/Mr\.インディアン/g, '<span class="nb">Mr.インディアン</span>').replace(/([^\s<>…。、！？!?」』）)～〜])([…。、！？!?」』）)]+)/g, '<span class="nb">$1$2</span>');
+const jp = (t) => esc(t || '').replace(/Mr\.インディアン/g, '<span class="nb">Mr.インディアン</span>').replace(/うそつかない/g, '<span class="nb">うそつかない</span>').replace(/([^\s<>…。、！？!?」』）)～〜])([…。、！？!?」』）)]+)/g, '<span class="nb">$1$2</span>');
 // 画面が拡大・ドラッグで動かないように固定（ピンチ・ダブルタップの拡大を止める）
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -901,7 +901,7 @@ function show(name) {
 }
 document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (b) show(b.dataset.go);
+    if (b) { if (b.dataset.go === 'route') startRun(); else show(b.dataset.go); }
 });
 
 // ---------------- 季節えらび ----------------
@@ -950,11 +950,15 @@ document.querySelectorAll('.q-opts').forEach(g => g.addEventListener('click', (e
     checkSurvey();
 }));
 function checkSurvey() {   // Q1〜Q3 すべてに答えると「次へ」
-    const ok = survey.gender && survey.age && $('qComment').value.trim().length > 0;
-    $('btnSurvey').disabled = !ok; $('surveyNote').textContent = ok ? 'ありがとう！ 季節をえらんで出発しよう' : 'Q1〜Q3 に答えると進めます';
+    const ok = survey.gender && survey.age;
+    $('btnSurvey').disabled = !ok; $('surveyNote').textContent = ok ? 'ありがとう！ さあ、出発しよう' : 'Q1・Q2 に答えると進めます';
 }
 $('qComment').addEventListener('input', checkSurvey);
-$('btnSurvey').addEventListener('click', () => { survey.comment = $('qComment').value.trim().slice(0, 100); show('route'); });
+function startRun() {   // 季節えらびはなし：いまの季節で、すぐ出発
+    mode = currentSeason(); sendSurvey();
+    if (MOVIE_SRC) Movie.start(); else Movie.goJourney();
+}
+$('btnSurvey').addEventListener('click', () => { survey.comment = $('qComment').value.trim().slice(0, 100); startRun(); });
 function sendSurvey() {   // GAS_URL を入れると、スプレッドシートに送ります
     if (!GAS_URL) return;
     const ua = navigator.userAgent, device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'その他';
@@ -1037,7 +1041,7 @@ const Fresh = (() => {
     v.addEventListener('ended', next);
     v.addEventListener('error', () => {   // 動画がまだ無いときは「準備中」の画面（タップか4秒で次へ）
         if (!on || !v.getAttribute('src')) return;
-        $('freshWait').hidden = false; seg(1); waitT = setTimeout(next, 4000);
+        $('freshWait').hidden = false; seg(1); waitT = setTimeout(next, 3000);
     });
     $('freshNext').addEventListener('click', (e) => { e.stopPropagation(); next(); });
     $('freshSound').addEventListener('click', (e) => { e.stopPropagation(); v.muted = false; $('freshSound').hidden = true; });
@@ -1067,8 +1071,8 @@ const Fresh = (() => {
 //   右タップで次の景色へ（早送り）、左タップで前の景色へ。
 // ==================================================================
 const OVERLAP = 0.24;     // 画像どうしを重ねる幅（画像の横はばに対する割合）。広いほどなめらかにつながる
-const HOLD_S = 3;
-const LEG_S = 7.5;          // 出発→1か所目→2か所目→お店、どの区間も同じ時間（秒）で走る。景色の並びとは関係なし
+const HOLD_S = 2.5;
+const LEG_S = 5;          // 出発→1か所目→2か所目→お店、どの区間も同じ時間（秒）で走る。景色の並びとは関係なし
 const EASE_A = 0.06, EASE_B = 0.14;   // 走り出し・止まる前の、ゆっくりの長さ（区間の割合）
 function legEase(u) {   // 区間の進み具合（0〜1）→ 道のりの割合。走り出しと止まる前だけゆっくり、あとは一定の速さ
     const A = 1 - EASE_A / 2 - EASE_B / 2;
@@ -1366,8 +1370,8 @@ const Drive = (() => {
                 size(); scene.setRoute(stops);
                 $('segs').innerHTML = scene.stopPans().map((_, k) => `<div><i id="seg${k}"></i></div>`).join('');   // 上のバーは、止まる所だけ
                 const intro = $('intro'); intro.classList.remove('hide');
-                introUntil = performance.now() + 1600;
-                setTimeout(() => intro.classList.add('hide'), 1600);
+                introUntil = performance.now() + 1000;
+                setTimeout(() => intro.classList.add('hide'), 1000);
                 running = true; last = performance.now(); raf = requestAnimationFrame(frame);
             });
         },
@@ -1834,7 +1838,7 @@ const Kao = (() => {
     let face = null, fx = 0, fy = 0, zoom = 1.1, drag = null;
     // 腕を組んだ Mr.インディアン（顔の部分を透明にぬいたもの）。HOLE … 顔の穴の中心と半径（画像 531×759 の中での位置）
     const BODY = new Image(); BODY.src = MI_DIR + 'mr_indian_kaohame.webp';
-    const BODY_W = 531, BODY_H = 759, HOLE = { x: 252, y: 306, rx: 66, ry: 84 };
+    const BODY_W = 531, BODY_H = 759, HOLE = { x: 252, y: 300, rx: 84, ry: 105 };
     BODY.onload = () => { if ($('s-kao').classList.contains('active')) render(); };
     function board(c, X, Y, W, H) {   // 看板の絵（W:H ＝ 542:368 の横長）。名駅南店の前に Mr.インディアン。顔の穴に自分の顔
         const u = H / 736, goal = Drive.lastStop() || buildStops().pop(), gim = goal && goal.im && goal.im.ok ? goal.im : null;
@@ -1846,7 +1850,7 @@ const Kao = (() => {
         } else if (gim) { const nw = gim.naturalWidth, nh = gim.naturalHeight, sh = nh * 0.8, sw = sh * W / H; c.drawImage(gim, clamp(nw * (goal.focus || .5) - sw / 2, 0, nw - sw), 0, sw, sh, X, Y, W, H); }
         else { c.fillStyle = '#3a2a22'; c.fillRect(X, Y, W, H); }
         // Mr.インディアンの大きさと位置（まん中より少し右。胸から下は画面の外へ）
-        const bh = H * 1.08, s = bh / BODY_H, bw = BODY_W * s, bx = X + W * 0.25 - bw / 2, by = Y + H * 0.04;   // 左寄り・小さめ（右の看板とお店が見えるように）
+        const bh = H * 1.2, s = bh / BODY_H, bw = BODY_W * s, bx = X + W * 0.27 - bw / 2, by = Y - H * 0.02;   // 左寄り・小さめ（右の看板とお店が見えるように）
         const hx = bx + HOLE.x * s, hy = by + HOLE.y * s, rx = HOLE.rx * s, ry = HOLE.ry * s;
         if (face) {   // 自分の顔を、穴より少し大きく下に描いてから、体（穴あき）を重ねる＝髪の毛のふちが顔にかぶる
             c.save(); c.beginPath(); c.ellipse(hx, hy, rx * 1.12, ry * 1.08, 0, 0, 7); c.clip();
@@ -1971,13 +1975,23 @@ const MyCard = (() => {
         const cy = 662 * u, chh = H - 80 * u - cy;
         rr(c, ax, cy, aw, chh, 12 * u); c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
         c.fillStyle = '#d8342a'; c.textAlign = 'left'; c.font = `700 ${13 * u}px 'Oswald'`; c.fillText('MY COMMENT', ax + 16 * u, cy + 24 * u);
-        if (imgReady(MI_HALF)) { const mh = chh * 1.05, mw = mh * MI_HALF.naturalWidth / MI_HALF.naturalHeight; c.drawImage(MI_HALF, ax + aw - mw + 4 * u, cy + chh - mh, mw, mh); }   // 感想の右はしに Mr.インディアン
-        c.fillStyle = '#1d1b22'; c.font = `900 ${24 * u}px 'Zen Kaku Gothic New'`;
-        const txt = (survey.comment || '').slice(0, 60), lines = []; let line = '';
-        for (const ch of txt) { if (c.measureText(line + ch).width > aw - 36 * u - chh * 0.9) { lines.push(line); line = ch; } else line += ch; }
-        if (line) lines.push(line);
-        const show2 = lines.slice(0, 2); if (lines.length > 2) show2[1] = show2[1].slice(0, -1) + '…';
-        show2.forEach((ln, k) => c.fillText(ln, ax + 18 * u, cy + 60 * u + k * 32 * u));
+        let miW = 0;
+        if (imgReady(MI_HALF)) { const mh = chh * 1.12, mw = mh * MI_HALF.naturalWidth / MI_HALF.naturalHeight; miW = mw; c.drawImage(MI_HALF, ax + aw - mw - 4 * u, cy + chh - mh, mw, mh); }   // 感想の右はしに Mr.インディアン
+        c.fillStyle = '#1d1b22';
+        const txt = (survey.comment || 'インディアン、うそつかない。ビール、うまかった！').slice(0, 60), maxW = aw - 30 * u - miW;
+        const wrap = (fs) => { c.font = `900 ${fs}px 'Zen Kaku Gothic New'`; const out = []; let line = '';
+            for (const ch of txt) { if (line && c.measureText(line + ch).width > maxW && !/[、。！？!?）」…ー]/.test(ch)) { out.push(line); line = ch; } else line += ch; }
+            if (line) out.push(line); return out; };
+        const bySent = txt.match(/[^。！？!?]+[。！？!?]*/g) || [txt];   // 文の切れ目（。！？）で2行に分けられるなら、そちらを優先
+        let fs = 34 * u, lines = null;
+        const fits = (ls, f) => { c.font = `900 ${f}px 'Zen Kaku Gothic New'`; return ls.every(l => c.measureText(l).width <= maxW); };
+        for (let f = 34 * u; f >= 28 * u && !lines; f -= 2 * u) if (fits([txt], f)) { fs = f; lines = [txt]; }   // 1行で大きく入るなら1行
+        if (!lines && bySent.length === 2) for (let f = 34 * u; f >= 24 * u && !lines; f -= 2 * u) if (fits(bySent, f)) { fs = f; lines = bySent; }   // 文の切れ目で2行
+        if (!lines) { fs = 34 * u; lines = wrap(fs); while (fs > 20 * u && lines.length > 2) { fs -= 2 * u; lines = wrap(fs); } }   // あとは文字で折り返し
+        if (lines.length > 2) { lines = lines.slice(0, 2); lines[1] = lines[1].slice(0, -1) + '…'; }
+        c.font = `900 ${fs}px 'Zen Kaku Gothic New'`;
+        const lh = fs * 1.3, ty = cy + 30 * u + (chh - 30 * u - lh * lines.length) / 2 + fs * 0.92;
+        lines.forEach((ln, k) => c.fillText(ln, ax + 16 * u, ty + k * lh));
         // シリアル・レア度
         c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,.6)'; c.font = `500 ${15 * u}px 'Oswald'`; c.fillText('No. ' + serial, 50 * u, H - 44 * u);
         c.textAlign = 'right'; c.fillStyle = R.line; c.font = `700 ${16 * u}px 'Oswald'`; c.fillText(R.label + ' RARE', W - 50 * u, H - 44 * u);
