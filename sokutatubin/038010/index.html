@@ -30,7 +30,10 @@ img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: n
 body { background: var(--night); color: #fff; font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; overflow: hidden; height: 100dvh; }
 button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 .num { font-family: 'Oswald', sans-serif; }
-.jp-phrase { word-break: keep-all; overflow-wrap: anywhere; }
+/* 日本語の改行：文節で折り返す（対応ブラウザ）＋ 行のはじめに「…」「。」などが来ないように */
+.jp-phrase { word-break: auto-phrase; line-break: strict; overflow-wrap: break-word; text-wrap: pretty; }
+h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+.nb { white-space: nowrap; }
 
 /* ▼ 背景：夜空に立ちのぼる金色の泡 ▼ */
 .ambience { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
@@ -91,7 +94,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 /* Mr.インディアン（トップで、右下に立つ） */
 .hero-mi { position: absolute !important; z-index: 2 !important; right: -4px; bottom: 96px; height: min(46vh, 330px); pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
 .hero-mi img { height: 100%; display: block; }
-.hero-mi .say { position: absolute; right: 78%; top: -12%; width: 9.5em; padding: 7px 10px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 900; line-height: 1.45; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--red); }
+.hero-mi .say { word-break: auto-phrase; line-break: strict; position: absolute; right: 78%; top: -12%; width: 9.5em; padding: 7px 10px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 900; line-height: 1.45; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--red); }
 .hero-mi .say::after { content: ''; position: absolute; right: -12px; top: 16px; border: 7px solid transparent; border-left: 11px solid var(--ink); }
 .hero-mi.h-in { animation-name: miIn; }
 @keyframes miIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
@@ -186,7 +189,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 #movie { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .movie-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 20px max(84px, calc(env(safe-area-inset-bottom) + 70px)); text-align: center; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); opacity: 0; transform: translateY(12px); transition: opacity .8s, transform .8s; pointer-events: none; }
 .movie-cap.show { opacity: 1; transform: none; }
-.movie-cap p { margin: 0 0 6px; font-size: 13px; font-weight: 900; letter-spacing: .3em; color: var(--fresh); }
+.movie-cap p { margin: 0 0 6px; font-size: 13px; font-weight: 900; letter-spacing: .12em; line-height: 1.7; color: var(--fresh); }
 .movie-cap p b { font-size: 18px; color: #fff; }
 .movie-cap h2 { margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.4; letter-spacing: .06em; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
 .movie-btn { position: absolute; z-index: 2; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .15em; border: 1px solid rgba(255,255,255,.45); background: rgba(0,0,0,.35); }
@@ -238,7 +241,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .story-btn:disabled { opacity: .3; }
 .story-btn.primary { background: linear-gradient(180deg, #ffe58f, var(--gold) 45%, var(--amber)); color: #2a1600; border-color: transparent; font-weight: 900; }
 .controls .hint { margin-left: auto; font-size: 11px; letter-spacing: .1em; color: rgba(255,255,255,.6); }
-.honk { position: absolute; z-index: 4; max-width: 72vw; padding: 7px 13px; border-radius: 16px; background: #fff; color: var(--ink); font-weight: 900; font-size: 14px; line-height: 1.4; pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.8); transition: opacity .25s, transform .3s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 6px 14px rgba(0,0,0,.35); white-space: nowrap; border: 2px solid var(--gold); }
+.honk { position: absolute; z-index: 4; max-width: 72vw; word-break: auto-phrase; line-break: strict; padding: 7px 13px; border-radius: 16px; background: #fff; color: var(--ink); font-weight: 900; font-size: 14px; line-height: 1.4; pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.8); transition: opacity .25s, transform .3s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 6px 14px rgba(0,0,0,.35); white-space: nowrap; border: 2px solid var(--gold); }
 .honk::after { content: ''; position: absolute; left: 22%; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .honk.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .intro { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(26,15,9,.5); transition: opacity .7s; pointer-events: none; }
@@ -357,6 +360,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .card-rarity { margin: 14px 0 2px; font-family: 'Oswald', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .45em; padding-left: .45em; }
 .card-actions { max-width: 340px; margin: 14px auto 10px; display: grid; gap: 10px; }
 .photo-btn { display: block; cursor: pointer; padding: 13px 16px; text-align: center; }
+.file-in { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }   /* 見えないが、ボタンから開ける（display:none だと開けない端末がある） */
 
 /* ▼ カオハメ ▼ */
 #s-kao { padding-top: max(16px, env(safe-area-inset-top)); }
@@ -403,7 +407,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <div class="hero-bg" id="heroBg" aria-hidden="true"><canvas id="heroTruck"></canvas></div>
             <div class="hero-badge h-in" style="--d:.2s"><span class="stamp-red">速達</span>速達生ビール</div>
             <div class="hero-logo h-in" style="--d:.3s"><img src="image/logo.webp" alt="INDIAN'S STEAK HOUSE"><small>名駅南店</small></div>
-            <div class="hero-mi h-in" style="--d:1.3s" aria-hidden="true"><span class="say">インディアン、うそつかない。<br>鮮度バツグンのビール、飲んでほしい！</span><img src="image/mr_indian_full.webp" alt=""></div>
+            <div class="hero-mi h-in" style="--d:1.3s" aria-hidden="true"><span class="say">インディアン、<wbr>うそつかない。<br>鮮度バツグンの<wbr>ビール、<wbr><span class="nb">飲んでほしい！</span></span><img src="image/mr_indian_full.webp" alt=""></div>
             <p class="hero-kicker h-in" style="--d:.4s">Fresh Beer Express</p>
             <h1 class="hero-title h-in" style="--d:.6s"><span class="g">速達生便。</span></h1>
             <p class="hero-sub h-in" style="--d:.75s"><em>肉</em>に合う、新鮮な生。</p>
@@ -457,7 +461,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
     <section class="screen" id="s-movie" aria-label="出発の動画">
         <video id="movie" playsinline preload="none"></video>
         <div class="movie-cap" id="movieCap">
-            <p>サントリー工場を出荷後 <b>2日〜3日以内</b>に届く</p>
+            <p>サントリー工場を出荷後<br><b>2日〜3日以内</b>に届く</p>
             <h2>新鮮な生ビール、<br>お店へ出発！</h2>
         </div>
         <button class="movie-btn sound" id="btnSound" hidden>🔈 音を出す</button>
@@ -476,7 +480,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
         <div class="pop" id="pop" aria-hidden="true"><span class="pop-tag" id="popTag" hidden></span><img id="popImg" alt=""><p id="popCap"></p><small id="popCredit"></small></div>
         <div class="nav-edge l" aria-hidden="true">‹</div><div class="nav-edge r" aria-hidden="true">›</div>
         <div class="cap" id="cap">
-            <div class="drive-mi" id="driveMi" aria-live="polite"><p id="driveMiTxt"></p><img src="image/mr_indian_half.webp" alt="Mr.インディアン"></div>
+            <div class="drive-mi" id="driveMi" aria-live="polite"><p class="jp-phrase" id="driveMiTxt"></p><img src="image/mr_indian_half.webp" alt="Mr.インディアン"></div>
             <div id="capBody" aria-live="polite"></div>
             <div class="controls">
                 <button class="story-btn" id="btnPrev" hidden>‹ 戻る</button>
@@ -556,9 +560,12 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <p class="pour-sub" style="margin-bottom:14px;text-align:center">あなたが Mr.インディアンに！ 名駅南店の前でパチリ。</p>
             <div class="kao-wrap"><canvas id="kaoCv" aria-label="カオハメ写真"></canvas></div>
             <div class="kao-zoom" id="kaoZoomRow" hidden><span>小</span><input type="range" id="kaoZoom" min="0.6" max="3" step="0.01" value="1.1" aria-label="顔の大きさ"><span>大</span></div>
-            <p class="op-note" id="kaoNote">「写真を撮る」で、Mr.インディアンの顔があなたに！</p>
+            <p class="op-note" id="kaoNote">「カメラで撮る」で、Mr.インディアンの顔があなたに！</p>
             <div class="card-actions">
-                <label class="btn-vino photo-btn">📸 写真を撮る<input type="file" accept="image/*" capture="user" id="kaoCam" hidden></label>
+                <button class="btn-vino" id="kaoCamBtn">📸 カメラで撮る</button>
+                <button class="btn-ghost" id="kaoPickBtn">🖼 撮った写真からえらぶ</button>
+                <input type="file" accept="image/*" capture="user" id="kaoCam" class="file-in" tabindex="-1" aria-hidden="true">
+                <input type="file" accept="image/*" id="kaoPick" class="file-in" tabindex="-1" aria-hidden="true">
                 <button class="btn-vino" id="kaoDone" hidden>この写真でカードにする ›</button>
                 <button class="btn-ghost" data-go="card" id="kaoSkip">写真なしでカードにする ›</button>
                 <p class="op-note">※ 写真はこの端末の中だけで使い、どこにも送信しません</p>
@@ -839,6 +846,9 @@ const STOP_MS = 8000;        // 1つの景色を走る時間（すぎると自�
 const GAS_URL = '';
 
 const $ = (id) => document.getElementById(id);
+// 文の最後の1文字と、そのあとの「…」「！」「。」などをくっつける（記号だけが次の行にこぼれないように）
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const jp = (t) => esc(t || '').replace(/Mr\.インディアン/g, '<span class="nb">Mr.インディアン</span>').replace(/([^\s<>…。、！？!?」』）)～〜])([…。、！？!?」』）)]+)/g, '<span class="nb">$1$2</span>');
 // 画面が拡大・ドラッグで動かないように固定（ピンチ・ダブルタップの拡大を止める）
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -1017,7 +1027,7 @@ const Fresh = (() => {
     function seg(p) { list.forEach((_, k) => { const el = $('fseg' + k); if (el) el.style.width = (k < n ? 100 : k > n ? 0 : p * 100) + '%'; }); }
     function play(k) {
         n = k; clearTimeout(waitT);
-        const it = list[k]; $('freshCap').textContent = it.caption || ''; $('freshNo').textContent = k + 1; $('freshWait').hidden = true; seg(0);
+        const it = list[k]; $('freshCap').innerHTML = jp(it.caption); $('freshNo').textContent = k + 1; $('freshWait').hidden = true; seg(0);
         v.muted = false; v.src = photoUrl(it.src);
         const p = v.play();
         if (p && p.catch) p.catch(() => { v.muted = true; $('freshSound').hidden = false; v.play().catch(() => {}); });
@@ -1287,12 +1297,12 @@ const Drive = (() => {
         if (key === capKey) return;   // 景色が変わっても、同じ文ならそのまま
         capKey = key;
         // Mr.インディアンのひとこと（止まった場所・到着・出発で）
-        $('driveMiTxt').textContent = s.say || ''; $('driveMi').classList.toggle('show', !!s.say); $('cap').classList.toggle('mi-on', !!s.say);
+        $('driveMiTxt').innerHTML = jp(s.say); $('driveMi').classList.toggle('show', !!s.say); $('cap').classList.toggle('mi-on', !!s.say);
         if (s.say) { $('honk').classList.remove('show'); bubbleOn = 0; }   // 吹き出しが重ならないように
         $('capBody').innerHTML = `<div class="cap-in">
-            ${s.place ? `<p class="lab"><span class="place">${s.place}</span></p>` : ''}
-            <h2 class="jp-phrase">${s.title}</h2>
-            <p class="txt jp-phrase">${s.text}</p>
+            ${s.place ? `<p class="lab"><span class="place">${esc(s.place)}</span></p>` : ''}
+            <h2 class="jp-phrase">${jp(s.title)}</h2>
+            <p class="txt jp-phrase">${jp(s.text)}</p>
             ${s.memo ? `<p class="memo"><span>歴史メモ</span><b>${s.memo[0]}</b><span class="jp-phrase">${s.memo[1]}</span></p>` : ''}</div>`;
     }
     let popTimer = 0, popKey = null;
@@ -1303,7 +1313,7 @@ const Drive = (() => {
         const one = () => {
             if (!list.length || popKey === null) return;
             const p = list[n % list.length];
-            $('popImg').src = p.src; $('popCap').textContent = p.caption || (stops[i].arrive ? SHOP.name : stops[i].place);
+            $('popImg').src = p.src; $('popCap').innerHTML = jp(p.caption || (stops[i].arrive ? SHOP.name : stops[i].place));
             $('popTag').textContent = p.tag || ''; $('popTag').hidden = !p.tag; $('popCredit').textContent = p.credit ? '写真：' + p.credit : '';
             pop.classList.add('show');
             if (list.length > 1) popTimer = setTimeout(() => { pop.classList.remove('show'); n++; popTimer = setTimeout(one, 900); }, 3400);
@@ -1836,20 +1846,24 @@ const Kao = (() => {
         } else if (gim) { const nw = gim.naturalWidth, nh = gim.naturalHeight, sh = nh * 0.8, sw = sh * W / H; c.drawImage(gim, clamp(nw * (goal.focus || .5) - sw / 2, 0, nw - sw), 0, sw, sh, X, Y, W, H); }
         else { c.fillStyle = '#3a2a22'; c.fillRect(X, Y, W, H); }
         // Mr.インディアンの大きさと位置（まん中より少し右。胸から下は画面の外へ）
-        const bh = H * 1.5, s = bh / BODY_H, bw = BODY_W * s, bx = X + W * 0.6 - bw / 2, by = Y - H * 0.07;
+        const bh = H * 1.08, s = bh / BODY_H, bw = BODY_W * s, bx = X + W * 0.25 - bw / 2, by = Y + H * 0.04;   // 左寄り・小さめ（右の看板とお店が見えるように）
         const hx = bx + HOLE.x * s, hy = by + HOLE.y * s, rx = HOLE.rx * s, ry = HOLE.ry * s;
         if (face) {   // 自分の顔を、穴より少し大きく下に描いてから、体（穴あき）を重ねる＝髪の毛のふちが顔にかぶる
             c.save(); c.beginPath(); c.ellipse(hx, hy, rx * 1.12, ry * 1.08, 0, 0, 7); c.clip();
             const k = Math.max(rx * 2.2 / face.naturalWidth, ry * 2.1 / face.naturalHeight) * zoom, fw = face.naturalWidth * k, fh = face.naturalHeight * k;
             c.drawImage(face, hx - fw / 2 + fx * u, hy - fh / 2 + fy * u, fw, fh); c.restore();
         }
+        if (!face) {   // 写真を撮るまでは、顔の穴（ここに顔が入る）
+            c.save(); c.beginPath(); c.ellipse(hx, hy, rx * 1.1, ry * 1.06, 0, 0, 7); c.fillStyle = '#1a0f09'; c.fill();
+            c.fillStyle = '#f5b82e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${Math.round(rx * 0.42)}px 'Zen Kaku Gothic New'`;
+            c.fillText('ここに', hx, hy - rx * 0.26); c.fillText('顔！', hx, hy + rx * 0.26); c.restore();
+        }
         c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16 * u; c.shadowOffsetX = 5 * u;
-        if (face && imgReady(BODY)) c.drawImage(BODY, bx, by, bw, bh);
-        else if (imgReady(MI_HALF)) c.drawImage(MI_HALF, bx, by, bw, bh);   // 写真を撮るまでは、Mr.インディアン本人の顔
+        if (imgReady(BODY)) c.drawImage(BODY, bx, by, bw, bh);   // 顔のところが穴になった Mr.インディアン
         c.restore();
         // 自分で注いだジョッキを、左下に
         const jug = $('chJug');
-        if (jug && jug.width) { const jh = H * 0.5, jw = jh * jug.width / jug.height; c.drawImage(jug, bx - jw * 0.62, Y + H - jh * 0.97, jw, jh); }
+        if (jug && jug.width) { const jh = H * 0.42, jw = jh * jug.width / jug.height; c.drawImage(jug, bx + bw * 0.78, Y + H - jh * 0.97, jw, jh); }   // 右どなりに、ジョッキ
         c.restore();
     }
     function render() {
@@ -1860,10 +1874,13 @@ const Kao = (() => {
     function load(e) {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { const im = new Image(); im.onload = () => { face = im; fx = 0; fy = 0; zoom = 1.1; $('kaoZoom').value = 1.1; $('kaoZoomRow').hidden = false; $('kaoDone').hidden = false; $('kaoSkip').hidden = true; $('kaoNote').textContent = '写真をドラッグで位置、スライダーで大きさを合わせてね'; render(); }; im.src = rd.result; };
+        rd.onload = () => { const im = new Image(); im.onload = () => { face = im; fx = 0; fy = 0; zoom = 1.1; $('kaoZoom').value = 1.1; $('kaoZoomRow').hidden = false; $('kaoDone').hidden = false; $('kaoSkip').hidden = true; $('kaoCamBtn').textContent = '📸 撮りなおす'; $('kaoNote').textContent = '写真をドラッグで位置、スライダーで大きさを合わせてね'; render(); }; im.src = rd.result; };
         rd.readAsDataURL(f); e.target.value = '';
     }
     $('kaoCam').addEventListener('change', load);
+    $('kaoPick').addEventListener('change', load);
+    $('kaoCamBtn').addEventListener('click', () => $('kaoCam').click());   // カメラ（アプリ内ブラウザなどで開かないときは「えらぶ」から）
+    $('kaoPickBtn').addEventListener('click', () => $('kaoPick').click());
     $('kaoZoom').addEventListener('input', (e) => { zoom = +e.target.value; render(); });
     cv.addEventListener('pointerdown', (e) => { if (!face) return; drag = { x: e.clientX, y: e.clientY, fx, fy }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
     cv.addEventListener('pointermove', (e) => { if (!drag) return; const k = 736 / cv.clientHeight; fx = drag.fx + (e.clientX - drag.x) * k; fy = drag.fy + (e.clientY - drag.y) * k; render(); });
