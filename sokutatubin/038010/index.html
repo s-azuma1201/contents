@@ -444,6 +444,11 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .g-machine-tag { position: absolute; left: 50%; bottom: max(70px, calc(env(safe-area-inset-bottom) + 56px)); transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; white-space: nowrap; background: rgba(26,15,9,.85); border: 2px solid var(--gold); color: var(--gold); font-size: 13px; font-weight: 900; letter-spacing: .08em; pointer-events: none; }
 .g-back { position: absolute; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 2; }
 /* 動画 */
+/* ▼ TOP（あそびの入口）に戻るボタン：右上にいつも出す ▼ */
+.to-top { position: fixed; z-index: 25; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px; border-radius: 999px;
+    background: rgba(26,15,9,.82); border: 1.5px solid #f5b82e; color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.to-top:active { transform: scale(.95); }
+.to-top.low { top: calc(max(10px, env(safe-area-inset-top)) + 46px); }   /* 配達中は、上の「ゴール」表示の下に
 #gVideoWrap { position: fixed; inset: 0; z-index: 30; background: #000; }
 #gVideoWrap[hidden] { display: none !important; }
 #gVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
@@ -497,6 +502,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 </head>
 <body>
 <div class="ambience" aria-hidden="true" id="ambience"></div>
+<a class="to-top" id="toTop" href="../../000TOP/038010/" hidden>🏠 TOP</a>
 
 <div id="app">
 
@@ -738,6 +744,16 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
     <div class="flash" id="flash" aria-hidden="true"></div>
 </div>
 
+<script src="../../kiroku.js"></script>
+<script>
+/* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+const 版 = '2026-12-11';
+/* 店舗ID：このフォルダの名前（6桁）を自動で使います */
+const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || '038010';
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function () { const f = () => {}; f.はじめる = f; f.店舗 = ID;
+    f.リンク = (u, a) => u + '?' + new URLSearchParams(a) + location.hash; f.移動 = u => location.href = u; return f; })();
+</script>
 <script>
 (() => {
 'use strict';
@@ -749,6 +765,12 @@ function loadFrom(el, name, onFail) {   // 共通 → 専用 の順にためす�
     const list = [IMG_DIR + name, LOCAL_DIR + name]; let i = 0;
     const next = () => { if (i < list.length) el.src = list[i++]; else { el.removeEventListener('error', next); if (onFail) onFail(); } };
     el.addEventListener('error', next); next();
+}
+const FROM_TOP = new URLSearchParams(location.search).get('from') === 'top';
+document.getElementById('toTop').onclick = (e) => { e.preventDefault(); backTop(); };
+function backTop() {   // TOP（あそびの入口）へ戻る
+    記録('TOPに戻った');
+    記録.移動(記録.リンク('../../000TOP/' + ID + '/', { back: 'beer' }));
 }
 const MI_DIR = 'image/';                     // Mr.インディアン・ロゴ・トラック・お店前の背景（このフォルダの image/）
 
@@ -975,6 +997,7 @@ function goalStop(k) {   // 最後に着くお店
 const USE_POUR = false;
 const NO_POUR_RESULT = { name: '鮮度バツグン！ 速達生ビール', rank: 'S', msg: '', b: 0.7, f: 0.3, ratio: '7：3' };   // 注がないときのカードの中身
 function enterShop() {   // お店に着いたら → 速達生ビールガチャ
+    記録('お店に到着');
     Gacha.open();
 }
 // ▼ 出発の動画（sokunamatabi.mp4）：共通 → 専用 の順にさがし、見つかったときだけ流す（なければ、すぐ出発）
@@ -986,7 +1009,7 @@ let MOVIE_SRC = '';
 })();
 const STOP_MS = 8000;        // 1つの景色を走る時間（すぎると自動で次へ）
 // ▼ アンケートの送り先（Google Apps Script のURL）。空のままだと送信しません ▼
-const GAS_URL = '';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbywUquCksD91EOG9taXWzUZ5ncoD0IhjIF4etILA__iK8Du0fMR5SpbyLtvPlSBIvddRg/exec';
 
 const $ = (id) => document.getElementById(id);
 // 文の最後の1文字と、そのあとの「…」「！」「。」などをくっつける（記号だけが次の行にこぼれないように）
@@ -1029,7 +1052,10 @@ function applyShop() {
 })();
 
 // ---------------- 画面の切り替え ----------------
+const 画面名 = { opening: 'はじめの画面', survey: 'アンケート', movie: '出発の動画', drive: '配達', gacha: 'ガチャ' };
 function show(name) {
+    if (画面名[name]) 記録.画面 = 画面名[name];
+    $('toTop').hidden = name === 'opening' || name === 'movie'; $('toTop').classList.toggle('low', name === 'drive');   // はじめの画面・出発の動画では出さない
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
     if (name !== 'drive') Drive.stop();
     if (name !== 'pour') Pour.stop();
@@ -1046,7 +1072,9 @@ function show(name) {
 }
 document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (b) { if (b.dataset.go === 'route') startRun(); else show(b.dataset.go); }
+    if (!b) return;
+    if (b.dataset.go === 'opening' && FROM_TOP) { backTop(); return; }   // TOPから来た人は、TOP（あそびの入口）へ戻る
+    if (b.dataset.go === 'route') startRun(); else show(b.dataset.go);
 });
 
 // ---------------- 季節えらび ----------------
@@ -1103,7 +1131,8 @@ function startRun() {   // 季節えらびはなし：いまの季節で、す�
     mode = currentSeason(); sendSurvey();
     if (MOVIE_SRC) Movie.start(); else Movie.goJourney();
 }
-$('btnSurvey').addEventListener('click', () => { survey.comment = $('qComment').value.trim().slice(0, 100); startRun(); });
+$('btnSurvey').addEventListener('click', () => { survey.comment = $('qComment').value.trim().slice(0, 100);
+    記録('アンケート', '', { 性別: survey.gender, 年齢: survey.age, ひとこと: survey.comment }); startRun(); });
 function sendSurvey() {   // GAS_URL を入れると、スプレッドシートに送ります
     if (!GAS_URL) return;
     const ua = navigator.userAgent, device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'その他';
@@ -1166,7 +1195,7 @@ const Movie = (() => {
     $('btnSound').addEventListener('click', () => { v.muted = false; $('btnSound').hidden = true; });
     return { start, goJourney, stop() { v.pause(); } };
 })();
-$('btnStart').addEventListener('click', () => show('survey'));
+$('btnStart').addEventListener('click', () => { 記録('はじめた'); show('survey'); });
 
 // ==================================================================
 // ▼ 速達生ビールガチャ（お店に着いたら引ける） ▼
@@ -1198,6 +1227,7 @@ const Gacha = (() => {
         if (v.preload !== 'auto') { v.preload = 'auto'; v.src = LOCAL_DIR + 'gacha.mp4'; v.load(); }   // 動画は、ガチャ画面に来てから読みこむ
         const r = load();
         pane(r ? 'gAgain' : 'gChoose');   // 今日もう引いた人は「また明日ひいてね！」
+        if (r) 記録('ガチャ（今日はもう引いた）', r.win ? 'あたり' : 'はずれ', { コース: GACHA[r.course] ? GACHA[r.course].label : '' });
     }
     function choose(c) { course = c; $('gMachineTag').textContent = (c === 'kid' ? '🍭 ' : '🍺 ') + GACHA[c].label + 'ガチャ'; pane('gMachine'); }
     function play() {
@@ -1209,6 +1239,7 @@ const Gacha = (() => {
         if (navigator.vibrate) try { navigator.vibrate([100, 50, 100]); } catch (e) {}
         const now = new Date();
         const r = { day: dayKey(now), at: now.getTime(), course, win: Math.random() * 100 < GACHA[course].win };
+        記録('ガチャ', r.win ? 'あたり' : 'はずれ', { コース: GACHA[course].label });
         save(r);   // 引いた時点で保存（動画のとちゅうで閉じても、引き直しはできない）
         $('gVideoWrap').hidden = false;
         let done = false;
@@ -2299,6 +2330,18 @@ const MyCard = (() => {
         },
         stop() { running = false; cancelAnimationFrame(raf); }
     };
+})();
+
+// ▼ TOP（あそびの入口：000TOP/店舗ID/）とのつなぎ ＋ 記録のはじまり
+//   TOPから来たとき（?from=top）は、このページの「出発進行！」を飛ばして、すぐアンケートへ。
+//   ガチャ画面の「トップへ」は、端末ID・訪問ID・店舗IDを引きついで TOP に戻る（?back=beer）。
+(function topLink() {
+    記録.はじめる({ コンテンツ: 'beer', 版 });
+    記録.画面 = 画面名.opening;
+    if (FROM_TOP) {
+        document.querySelectorAll('[data-go="opening"]').forEach(b => { b.textContent = '🏠 TOPに戻る（肉×酒マッチングもどうぞ）'; });
+        記録('はじめた'); show('survey');
+    }
 })();
 })();
 </script>
