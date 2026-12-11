@@ -1,1 +1,255 @@
 
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f09">
+<title>インディアンズ 名駅南店｜あそびの入口</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Oswald:wght@500&display=swap" rel="stylesheet">
+<script src="../../kiroku.js"></script>
+<script>
+/* =========================================================
+   ★ ここだけ編集すればOK ★（QRコードはこのページのまま）
+   画像は Canva で作成 → photo フォルダに入れて差し替え
+   場所は、このファイルから見た書き方です（../../ = contents の一番上）
+   店舗IDは、このフォルダの名前（6桁）を自動で使います。新しい店舗はフォルダをコピーするだけ。
+
+   CONTENTS に並べた数だけタブが出ます。
+     ・1つだけ … タブを出さずに、すぐそのコンテンツへ飛びます（記録は残ります）
+     ・3つ以上 … タブが横に並びます
+   id は記録用の名前です（beer＝速達便、sake＝ソムリエ。新しいコンテンツは受付に足した名前）
+   ========================================================= */
+const 版 = "2026-12-11";   // このページを直した日（記録に付きます）
+const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || "038010";
+const SAKE = "../../sakesindanREV.2/" + ID + "/";
+const BEER = "../../sokutatubin/" + ID + "/";
+const LOGO = BEER + "image/logo.webp";
+const SUN  = LOGO;
+
+const CONTENTS = [
+  { tab: "速達ガチャ便", en: "BEER", img: "photo/top_beer.webp",
+    btn: "出発進行！", note: "お店に着いたら1日1回ガチャ！・約1分", url: BEER, id: "beer" },
+  { tab: "肉×酒マッチング", en: "SAKE", img: "photo/top_sake.webp",
+    btn: "マッチング スタート", note: "質問は5つだけ・約40秒", url: SAKE, id: "sake" },
+];
+
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function(){ const f=()=>{}; f.はじめる=f; f.店舗=ID;
+  f.リンク=(u,a)=>u+'?'+new URLSearchParams(a)+location.hash; f.移動=u=>location.href=u; f.置きかえ=u=>location.replace(u); return f; })();
+/* コンテンツが1つで、QRから来たときは、画面を出さずにすぐ飛ぶ */
+const BACK = new URLSearchParams(location.search).get('back') || '';
+if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump');
+</script>
+<style>
+  :root{
+    --bg:#1a0f09; --orange:#d9731a; --gold:#f5b82e; --cream:#fff6e6;
+    --ctrl:186px; /* 下のボタン部分の高さ */
+  }
+  html.jump body{visibility:hidden}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+  body{font-family:"Zen Old Mincho",serif;color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+  /* ===== Canvaのビジュアル ===== */
+  .visual{position:fixed;left:50%;top:var(--top,0px);width:var(--w,100vw);aspect-ratio:1080/1512;transform:translateX(-50%);overflow:hidden}
+  .visual::after{ /* 左右と下を背景色になじませる */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,var(--bg) 0,transparent var(--edge,0%),transparent calc(100% - var(--edge,0%)),var(--bg) 100%),
+               linear-gradient(180deg,transparent 80%,var(--bg) 100%),
+               linear-gradient(0deg,transparent calc(100% - var(--tfade,0%)),var(--bg) 100%)}
+  .shot{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+  .shot img{width:100%;height:100%;display:block;transform-origin:50% 35%}
+  .shot.on{opacity:1}
+  .shot.on img{animation:enter 1.1s cubic-bezier(.2,.8,.2,1) both, breathe 9s 1.1s ease-in-out infinite alternate}
+  @keyframes enter{from{transform:scale(1.14)}to{transform:scale(1)}}
+  @keyframes breathe{to{transform:scale(1.045)}}
+
+  /* 光のスイープ */
+  .sweep{position:absolute;inset:-20% -60%;pointer-events:none;opacity:0;
+    background:linear-gradient(105deg,transparent 40%,rgba(255,197,61,.0) 44%,rgba(255,224,160,.35) 50%,rgba(255,197,61,0) 56%,transparent 60%)}
+  .sweep.go{animation:sweep 1.1s cubic-bezier(.4,0,.2,1)}
+  @keyframes sweep{0%{opacity:1;transform:translateX(-40%)}100%{opacity:1;transform:translateX(40%)}}
+  .glow{position:absolute;right:-20%;top:-14%;width:70%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,170,70,.3),rgba(255,120,30,.12) 40%,transparent 65%);animation:flicker 4s ease-in-out infinite}
+  @keyframes flicker{0%,100%{opacity:.7}40%{opacity:1}60%{opacity:.8}}
+
+  /* 本物のロゴを上にのせる */
+  .head{position:absolute;left:0;right:0;top:0;height:12%;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 2%) 5% 0;background:linear-gradient(180deg,rgba(26,15,9,.75) 0%,rgba(26,15,9,.35) 60%,transparent 100%)}
+  .head img{height:68%;max-height:58px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+  .num{font:500 12px Oswald;letter-spacing:.15em;color:rgba(246,239,226,.75);text-align:right;line-height:1.1}
+  .num b{display:block;font-size:24px;color:var(--gold);font-weight:500}
+
+  canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+  /* ===== ボタン・タブ ===== */
+  .ctrl{position:fixed;left:0;right:0;bottom:0;padding:22px 18px calc(env(safe-area-inset-bottom) + 14px);
+    background:linear-gradient(180deg,transparent,rgba(26,15,9,.92) 26%,var(--bg) 60%);text-align:center}
+  .start{position:relative;width:min(100%,380px);height:64px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(255,230,170,.9);
+    background:linear-gradient(180deg,#ffd27a 0%,#f2a24a 48%,#d9622b 100%);color:#2a1206;
+    font:900 20px/1 "Zen Old Mincho";letter-spacing:.14em;
+    box-shadow:0 5px 0 #8a3a12,0 0 0 4px rgba(232,135,58,.18),0 10px 34px rgba(232,135,58,.55);
+    overflow:hidden;animation:pulse 2.4s ease-in-out infinite;transition:transform .1s,box-shadow .1s}
+  .start::before{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid rgba(255,197,61,.8);
+    animation:ring 2.4s ease-out infinite}
+  .start::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 3s infinite}
+  @keyframes pulse{50%{transform:scale(1.025)}}
+  @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.35)}}
+  @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+  .start:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3a12,0 6px 20px rgba(232,135,58,.5);animation:none}
+  .start span{display:inline-block}
+  .start .ico{margin-right:10px;font-size:14px;vertical-align:2px;animation:nudge 1s infinite}
+  @keyframes nudge{50%{transform:translateX(4px)}}
+  .start .lbl.swap{animation:lbl .45s cubic-bezier(.2,.8,.3,1)}
+  @keyframes lbl{from{opacity:0;transform:translateY(10px)}}
+  .note{margin:9px 0 12px;font-size:11.5px;letter-spacing:.12em;color:rgba(246,239,226,.7)}
+
+  .tabs{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:4px;border-radius:16px;max-width:380px;margin:0 auto;
+    background:rgba(255,255,255,.05);border:1px solid rgba(232,135,58,.45)}
+  .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));border-radius:12px;
+    background:linear-gradient(180deg,rgba(232,135,58,.95),rgba(180,83,26,.95));box-shadow:0 0 16px rgba(232,135,58,.45);
+    transition:transform .5s cubic-bezier(.5,1.5,.4,1)}
+  .tab{position:relative;border:0;background:none;cursor:pointer;padding:9px 4px 8px;color:rgba(246,239,226,.7);
+    font:700 14.5px/1.1 "Zen Old Mincho";letter-spacing:.08em;transition:color .3s}
+  .tab small{display:block;margin-top:3px;font:500 9.5px Oswald;letter-spacing:.3em;opacity:.8}
+  .tab.on{color:#fff}
+
+  /* ===== スタート演出 ===== */
+  .curtain{position:fixed;inset:0;z-index:50;
+    background:radial-gradient(circle at 50% 45%,#3a1a08 0%,var(--bg) 60%);opacity:0;pointer-events:none}
+  .curtain.go{animation:cur .35s .15s both}
+  @keyframes cur{to{opacity:1}}
+  @keyframes sun{from{transform:scale(.2) rotate(-180deg)}to{transform:none}}
+  .visual.zoom .shot.on img{animation:zoom .8s cubic-bezier(.6,0,.4,1) forwards}
+  @keyframes zoom{to{transform:scale(1.5)}}
+
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="visual" id="visual">
+  <div id="shots"></div>
+  <div class="glow"></div>
+  <div class="sweep" id="sweep"></div>
+  <div class="head"><img id="logo" alt="INDIAN'S STEAK HOUSE 名駅南店"><div class="num"><b id="num">01</b>/ <span id="total">02</span></div></div>
+</div>
+<canvas id="fx"></canvas>
+
+<div class="ctrl" id="ctrl">
+  <button class="start" id="start"><span class="ico">▶</span><span class="lbl" id="lbl"></span></button>
+  <p class="note" id="note"></p>
+  <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
+</div>
+
+<div class="curtain" id="curtain"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+$('logo').src=LOGO;
+
+CONTENTS.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='shot';
+  d.innerHTML=`<img src="${c.img}" alt="${c.tab}">`; $('shots').appendChild(d);
+  const b=document.createElement('button'); b.className='tab';
+  b.innerHTML=`${c.tab}<small>${c.en}</small>`; b.onclick=()=>select(i,true); $('tabs').appendChild(b);
+});
+
+/* 画面の高さに合わせて、絵の文字がボタンに隠れないよう幅を決める */
+function layout(){
+  const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
+  const textBottom=0.80;                    // 絵の中の説明文はおよそ上から80%まで
+  const maxW=(vh-ctrl+30)/(1512/1080*textBottom);
+  const w=Math.min(vw,520,maxW);
+  document.documentElement.style.setProperty('--w',w+'px');
+  document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
+  /* 縦長の画面で下が空くときは、絵を少し下げてまん中に（上は背景色になじませる） */
+  const free=vh-ctrl-w*1512/1080*textBottom, top=Math.max(0,Math.min(free*0.5,vh*0.12));
+  document.documentElement.style.setProperty('--top',top+'px');
+  document.documentElement.style.setProperty('--tfade', top>0 ? '6%' : '0%');
+  cv.width=vw*DPR; cv.height=vh*DPR; cx.setTransform(DPR,0,0,DPR,0,0); W=vw; H=vh;
+}
+
+let cur=-1, busy=false;
+const N=CONTENTS.length;
+document.documentElement.style.setProperty('--n',N);
+$('total').textContent=String(N).padStart(2,'0');
+if(N<2){ $('tabs').style.display='none'; document.querySelector('.num').style.display='none'; }
+function select(i,fx){
+  if(i===cur) return; cur=i; const c=CONTENTS[i];
+  document.querySelectorAll('.shot').forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',k===i));
+  $('pill').style.transform=`translateX(${i*100}%)`;
+  $('num').textContent=String(i+1).padStart(2,'0');
+  const l=$('lbl'); l.textContent=c.btn; l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap');
+  $('note').textContent=c.note;
+  if(fx){
+    記録('タブを見た', c.tab);
+    const s=$('sweep'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+    burst(); navigator.vibrate&&navigator.vibrate(10);
+  }
+}
+
+/* ===== 火の粉 ===== */
+const cv=$('fx'), cx=cv.getContext('2d'); let W=0,H=0; const DPR=Math.min(2,devicePixelRatio||1); const P=[];
+function spawn(x,y,b){
+  const a=Math.random()*Math.PI*2, sp=b?1.5+Math.random()*4:0;
+  P.push({x:x??Math.random()*W,y:y??H+10,vx:b?Math.cos(a)*sp:(Math.random()-.5)*.3,vy:b?Math.sin(a)*sp-1:-(.35+Math.random()*.9),
+    r:.8+Math.random()*2,life:1,d:b?.016:.0025+Math.random()*.003,t:Math.random()*6});
+}
+function burst(){ const r=$('visual').getBoundingClientRect(); for(let k=0;k<26;k++) spawn(r.left+r.width/2, r.top+r.height*.4, true); }
+(function loop(){
+  if(P.length<45&&Math.random()<.3) spawn();
+  cx.clearRect(0,0,W,H);
+  for(let k=P.length-1;k>=0;k--){
+    const p=P[k]; p.t+=.03; p.x+=p.vx+Math.sin(p.t)*.3; p.y+=p.vy; p.vx*=.97; p.life-=p.d;
+    if(p.life<=0||p.y<-20){P.splice(k,1);continue;}
+    cx.globalAlpha=Math.min(1,p.life*1.4)*(.6+.4*Math.sin(p.t*4));
+    const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+    g.addColorStop(0,'rgba(255,236,180,1)'); g.addColorStop(.3,'rgba(255,160,60,.8)'); g.addColorStop(1,'rgba(255,90,0,0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,7); cx.fill();
+  }
+  cx.globalAlpha=1; requestAnimationFrame(loop);
+})();
+
+/* ===== スタート ===== */
+/* 行き先に「TOPから来た（from=top）」と、端末ID・訪問ID・店舗IDを付けて渡す
+   → 行き先では、同じ「はじめる」ボタンをもう一度押さずに、すぐ始まります */
+const go = c => 記録.リンク(c.url, { from:'top' });
+$('start').onclick=()=>{
+  if(busy) return; busy=true; const c=CONTENTS[cur];
+  記録('選んだ', c.tab);
+  burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
+  $('visual').classList.add('zoom'); $('curtain').classList.add('go');
+  setTimeout(()=>{ 記録.移動(go(c)); },550);
+};
+addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
+
+/* ===== スワイプ ===== */
+let sx=null;
+$('visual').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+$('visual').addEventListener('touchend',e=>{
+  if(sx===null)return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+  if(Math.abs(dx)>45) select((cur+(dx<0?1:-1)+CONTENTS.length)%CONTENTS.length,true);
+});
+
+addEventListener('resize',layout); layout();
+/* ===== 記録と、はじめに選ぶタブ ===== */
+const from = CONTENTS.findIndex(c => c.id === BACK);           // どのコンテンツから戻ってきたか
+記録.はじめる({ コンテンツ:'top', 版, 来た道: BACK ? 'コンテンツから' : 'QR',
+  開いたの名前: from >= 0 ? '戻ってきた' : '開いた', 内容: from >= 0 ? CONTENTS[from].tab : '' });
+記録.画面 = 'TOP';
+if (N === 1 && !BACK) {                                         // 1つだけ：すぐ飛ぶ
+  記録('選んだ', CONTENTS[0].tab, { 自動: 'はい' });
+  記録.置きかえ(go(CONTENTS[0]));
+}
+const q=parseInt(new URLSearchParams(location.search).get('c'),10);
+select(from >= 0 ? (from + 1) % N : q>0&&q<=N ? q-1 : 0, false);   // 戻ってきたら、次のコンテンツを見せる
+</script>
+</body>
+</html>
