@@ -251,7 +251,7 @@ img { display: block; }
 .pair .g, .second .g, .pair-chip .g { display: block; flex: none; overflow: hidden; border-radius: 10px; }
 .dimg.cover { object-fit: cover; filter: none; }
 .dimg { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
-.mt-card.r .mt-photo { width: 84%; height: 84%; object-fit: contain; }
+.mt-card.r .mt-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pf { border-radius: 18px; overflow: hidden; background: #fff; color: var(--ink); border: 3px solid transparent; box-shadow: 0 8px 18px -8px rgba(0,0,0,.8); transition: transform .12s; }
 .pf:active { transform: scale(.96); }
@@ -814,7 +814,8 @@ async function startMatch() {
     $('mtMeat').src = ans.meat['画像']; $('mtMeatName').textContent = ans.meat['名前'];
     $('mtDrink').innerHTML = '<span class="q">?</span>'; $('mtPct').textContent = '0';
     void st.offsetWidth; st.classList.add('go');
-    await sleep(1100); $('mtDrink').innerHTML = (top.d['写真'] ? `<img class="mt-photo" src="${top.d['写真']}" alt="">` : glassSVG(top.d['見た目'], 'mt')) + `<div class="cap">${esc(top.d['名前'])}</div>`;
+    await sleep(1100); const ph = top.d['ヒーロー写真'] || top.d['ポスター'] || top.d['写真'];   // マッチのカード：動画のお酒はポスター（静止画）
+    $('mtDrink').innerHTML = (ph ? `<img class="mt-photo" src="${ph}" alt="">` : glassSVG(top.d['見た目'], 'mt')) + `<div class="cap">${esc(top.d['名前'])}</div>`;
     await sleep(700); burst();
     const target = 92 + Math.min(7, top.v - (sc[1] ? sc[1].v : 0) + 3); let n = 0;
     const t = setInterval(() => { n = Math.min(target, n + 4); $('mtPct').textContent = n; if (n >= target) clearInterval(t); }, 30);
@@ -842,7 +843,7 @@ function heroDeco(d, meat) {
     if (P && L === '松ちゃん') return `<p class="kinniku">筋肉！</p>`;
     if (P && L === '翠') return '';
     if (L === '恵那山') return `<span class="stampx">TOP SECRET</span>
-        ${d['動画'] ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
+        ${d['動画'] || P ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
     if (L === '翠') return `<span class="kanji-sui">翠</span><div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
     if (L === '角') return `${Array.from({ length: 12 }, (_, i) => `<i class="bub" style="left:${(i * 37) % 100}%;width:${8 + (i % 4) * 6}px;height:${8 + (i % 4) * 6}px;animation-delay:${i * .35}s"></i>`).join('')}
         <p class="chip-y">SUNTORY WHISKY 角瓶 ─ since 1937</p>`;
@@ -877,7 +878,7 @@ function showResult(d, pct) {
     res.innerHTML = `
     <div class="res-hero ${d['動画'] ? 'has-vid' : d['ヒーロー写真'] ? 'has-photo' : ''}" ${L === 'ハッスル' ? `style="background-image:url(${D['お店']['夜の名古屋']})"` : d['背景'] ? `style="background-image:url(${d['背景']})"` : ''}>
         ${d['ヒーロー写真'] && !d['動画'] ? `<img class="drink-photo" src="${d['ヒーロー写真']}" alt="">` : ''}
-        ${d['動画'] ? `<video class="hero-vid" src="${d['動画']}" poster="${d['ポスター'] || ''}" autoplay muted loop playsinline></video>${d['リボン'] ? `<span class="ribbon">${esc(d['リボン'])}</span>` : ''}` : ''}
+        ${d['動画'] ? `<video class="hero-vid" src="${d['動画']}" poster="${d['ポスター'] || ''}" autoplay muted loop playsinline></video>` : ''}${d['リボン'] ? `<span class="ribbon">${esc(d['リボン'])}</span>` : ''}
         <p class="res-kicker">${L === '恵那山' ? 'CLASSIFIED' : '運命のお相手は…'}</p>
         <p class="res-type">${esc(d['種類'])}</p>
         <h2 class="res-name">${esc(d['名前']).replace(/^(ド[SM]な|夜の)/, '<span class="pre">$1</span>')}</h2>
@@ -897,7 +898,6 @@ function showResult(d, pct) {
             <p class="p-desc">${esc(d['説明'])}</p>
             ${d['英語の説明'] ? `<p class="p-eng">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
-        <div class="band"><img src="${meat['画像']}" alt=""><img src="${d['サムネ'] || d['写真'] || ''}" alt=""><img src="${d['帯の写真'] || D['お店']['店内の写真']}" alt=""><p><b>${esc(M)} × ${esc(d['名前'])}</b><span>STEAK HOUSE INDIANS 名駅南店で</span></p></div>
         <div class="order"><small>この画面をスタッフに見せてね</small><b>「${esc(d['名前'])}」<br>ください！</b><span>${esc(M)}と一緒に、どうぞ。</span></div>
         ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><i>›</i></button></div>` : ''}
         <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">${FROM_TOP ? '🏠 TOPに戻る（速達ガチャ便もどうぞ）' : 'トップへ'}</button></div>
@@ -917,6 +917,7 @@ function showResult(d, pct) {
 // ---------- はじまり ----------
 (async () => {
     D = await (await fetch('data.json', { cache: 'no-store' })).json();
+    D['お酒'].forEach(x => { const u = x['ヒーロー写真'] || x['ポスター'] || x['写真']; if (u) new Image().src = u; });   // マッチの瞬間にすぐ出るよう、先に読みこむ
     buildTop(); buildMeat();
     { const t = allQ().length + 1; $('meatNo').textContent = `STEP 1 / ${t}`; $('meatDots').innerHTML = Array.from({ length: t }, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join(''); }
     $('btnStart').onclick = () => { 記録('はじめた'); show('qMeat'); };
