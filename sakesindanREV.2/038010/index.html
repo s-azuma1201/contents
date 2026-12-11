@@ -603,6 +603,14 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .meat-card .like { top: 8px !important; right: 8px; width: 34px !important; height: 34px !important; font-size: 16px !important; }
 .meat-card h3 { font-size: clamp(18px, 5.4vw, 21px) !important; white-space: nowrap; }
 
+/* ===== v8 ===== */
+.mood { padding: 10px 14px 10px 10px !important; }
+.mood .em.ph { width: 92px; height: 72px; border-radius: 12px; overflow: hidden; padding: 0; background: #000 !important; }
+.mood .em.ph img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.mood.night .em.ph img { object-position: center; }
+.sm-card .fuda { position: absolute; z-index: 3; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; background: #fff; color: #111; font-style: normal; font-size: 11.5px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.sm-card.red .ic.photo { object-position: center top; }
+.sm-card.blue .ic.photo { object-position: right center; }
 </style>
 </head>
 <body>
@@ -754,10 +762,10 @@ function showQ(k) {
         $('qOpts').innerHTML = `<div class="prof-grid">${O.map((o, n) => `<button class="pf ${o['画像'] ? 'img' : 'txt'}" data-n="${n}">${o['画像'] ? `<img src="${o['画像']}" alt="">` : `<span class="en">${esc(o['文字'])}</span>`}<b>${esc(o['名前'])}</b></button>`).join('')}</div>`;
     } else if (O.some(o => o['色'])) {   // S or M 型
         const big = O.filter(o => o['色']), rest = O.filter(o => !big.includes(o));
-        $('qOpts').innerHTML = `<div class="opt-list"><div class="sm-row">${big.map(o => `<button class="sm-card ${o['色']}" data-n="${O.indexOf(o)}">${o['写真'] ? `<img class="ic photo" src="${o['写真']}" alt="">` : o['色'] === 'red' ? HARISEN_IC : '<span class="ic emoji">💪</span>'}<b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></button>`).join('')}</div>
+        $('qOpts').innerHTML = `<div class="opt-list"><div class="sm-row">${big.map(o => `<button class="sm-card ${o['色']}" data-n="${O.indexOf(o)}">${o['写真'] ? `<img class="ic photo" src="${o['写真']}" alt="">` : o['色'] === 'red' ? HARISEN_IC : '<span class="ic emoji">💪</span>'}${o['札'] ? `<i class="fuda">${esc(o['札'])}</i>` : ''}<b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></button>`).join('')}</div>
             ${rest.map(o => `<button class="sm-none" data-n="${O.indexOf(o)}">${esc(o['名前'])}<small>${esc(o['説明'])}</small></button>`).join('')}</div>`;
     } else {
-        $('qOpts').innerHTML = `<div class="opt-list">${O.map((o, n) => `<button class="mood ${/夜/.test(o['名前']) ? 'night' : ''}" data-n="${n}"><span class="em">${o['絵'] || '🍺'}</span><span><b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></span></button>`).join('')}</div>`;
+        $('qOpts').innerHTML = `<div class="opt-list">${O.map((o, n) => `<button class="mood ${/夜/.test(o['名前']) ? 'night' : ''}" data-n="${n}"><span class="em${o['写真'] ? ' ph' : ''}">${o['写真'] ? `<img src="${o['写真']}" alt="">` : (o['絵'] || '🍺')}</span><span><b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></span></button>`).join('')}</div>`;
     }
     $('qOpts').onclick = async (e) => {
         const b = e.target.closest('[data-n]'); if (!b) return;
