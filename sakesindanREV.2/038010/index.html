@@ -376,6 +376,189 @@ body, .app { background: var(--bg); color: var(--ink); }
 .top-title .t1 { font-size: 22px; }
 .top-mi { bottom: 395px; height: 250px; }
 .top-title .t2 { font-size: 38px; }
+/* ===== v4 ===== */
+/* TOP：黒ベース×黄色 */
+#top { background: #111 !important; color: #fff; }
+#top::before, #top::after { display: none !important; }
+#top .top-photo::after { background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 30%, rgba(17,17,17,.75) 72%, #111); }
+#top .top-body { color: #fff; }
+#top .top-en { color: var(--yellow, #ffd400); }
+#top .top-title .t1 { color: #fff; }
+#top .top-title .t1 em { color: #ffd400; }
+#top .top-title .t2 { color: #ffd400; }
+#top .top-title .t2 .x, #top .top-title .t2 .bang { color: #fff; }
+#top .top-title .t2 b { background: #ffd400; color: #111; }
+#top .top-title .t2 b.y { background: #fff; color: #111; }
+#top .top-sub { background: none !important; color: #111 !important; background-color: #ffd400 !important; box-shadow: none !important; }
+#top .pair-chip { background: #1e1e1e !important; border-color: #ffd400 !important; color: #fff !important; box-shadow: 0 4px 0 #ffd400 !important; }
+#top .pair-chip p b, #top .pair-chip .h { color: #ffd400 !important; }
+#top .pair-chip .nb { color: #fff !important; }
+#top .btn { background: #ffd400 !important; color: #111 !important; box-shadow: 0 6px 0 #8a7300 !important; border: 0 !important; }
+#top .note { color: rgba(255,255,255,.6) !important; }
+/* マッチング率を出さない */
+.mt-pct, .pair .pct { display: none !important; }
+/* 文字の読みやすさ */
+.res-body .card p, .res-body .card li { font-size: 15px; line-height: 1.85; color: #1a0f09; }
+.res-hero .res-catch { font-size: 21px !important; line-height: 1.55 !important; font-weight: 900; }
+.res-hero .res-type { font-size: 13px !important; font-weight: 900; opacity: 1 !important; }
+.has-photo .res-type, .has-photo .res-catch, .has-photo .res-name, .has-photo .res-kicker { position: relative; z-index: 3; }
+.th-sui .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(0,55,60,.92), rgba(0,70,75,.65) 50%, rgba(0,70,75,0) 80%), linear-gradient(0deg, rgba(0,40,45,.5), transparent 30%) !important; }
+.th-hama .res-hero.has-photo::after, .th-matsu .res-hero.has-photo::after, .th-hustle .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.4) 50%, transparent 78%), linear-gradient(0deg, rgba(0,0,0,.5), transparent 30%) !important; }
+.th-kaku .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(255,205,0,.96), rgba(255,205,0,.75) 48%, rgba(255,205,0,0) 78%) !important; }
+.th-kaku .res-hero.has-photo .res-catch, .th-kaku .res-hero.has-photo .res-type { color: #1a0f09 !important; }
+.th-enasan .res-catch { color: #fff !important; text-shadow: 0 2px 10px #000; }
+.th-enasan .res-type, .th-enasan .secret { color: #e9e3d0 !important; text-shadow: 0 1px 6px #000; }
+.th-enasan .res-name { color: #fff !important; text-shadow: 0 3px 14px #000; }
+.th-hustle .res-hero.has-photo .fly { display: none; }
+/* 商品画像（右下） */
+.res-hero .prod { position: absolute; z-index: 4; right: 10px; bottom: 74px; height: 190px; width: auto; filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); animation: prodIn .7s .3s both; }
+.th-kaku .res-hero .prod { height: 150px; right: 6px; }
+.th-sui .res-hero .prod { height: 210px; }
+.th-enasan .res-hero .prod { height: 230px; right: 14px; bottom: 70px; }
+@keyframes prodIn { from { opacity: 0; transform: translateY(30px) rotate(6deg); } to { opacity: 1; transform: none; } }
+/* 話題のドラマ */
+.buzz { position: relative; z-index: 4; margin: 12px 0 0; display: inline-block; max-width: 62%; padding: 8px 12px; background: #ffd400; color: #111; font-size: 13px; font-weight: 900; line-height: 1.45; border-radius: 6px; box-shadow: 4px 4px 0 #c4161c; transform: rotate(-1.5deg); }
+.buzz span { display: block; font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: .14em; color: #c4161c; }
+/* プロフィール */
+.prof2 { padding-top: 18px !important; }
+.prof2 .p-en { margin: 0 !important; font-family: 'Oswald', sans-serif; font-size: 12px !important; letter-spacing: .3em; color: #c4161c !important; font-weight: 700; }
+.prof2 .p-name { margin: 2px 0 12px; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #111; }
+.p-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.p-tiles div, .p-char { background: #111; color: #fff; border-radius: 10px; padding: 10px 12px; }
+.p-tiles small, .p-char small { display: block; font-size: 11px; font-weight: 900; color: #ffd400; letter-spacing: .1em; }
+.p-tiles b { display: block; font-size: 14px; line-height: 1.4; }
+.p-char { margin-top: 8px; background: #ffd400; color: #111; }
+.p-char small { color: #c4161c; }
+.p-char b { display: block; font-size: 18px; line-height: 1.4; font-weight: 900; }
+.prof2 .p-desc { margin-top: 12px !important; font-size: 15.5px !important; }
+.prof2 .p-eng { margin-top: 6px !important; font-size: 13px !important; color: #6b5a4a !important; font-style: italic; }
+/* 帯写真 */
+.band { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; height: 140px; margin: 14px -16px; overflow: hidden; border-top: 4px solid #111; border-bottom: 4px solid #111; background: #111; }
+.band img { width: 100%; height: 100%; object-fit: cover; }
+.band p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 12px 8px; background: linear-gradient(0deg, rgba(0,0,0,.85), transparent); color: #fff; text-align: center; }
+.band b { display: block; font-size: 16px; font-weight: 900; color: #ffd400; }
+.band span { font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+/* S/M：ハッスル */
+.sm-card.hustle { grid-column: 1 / -1; min-height: 150px; background: #2a0b4a; }
+.sm-card.hustle .ic.photo { object-position: center 35%; }
+.sm-card.hustle b { font-size: 40px; color: #ffd400; }
+/* S/M カードの文字 */
+.sm-card::after { background: linear-gradient(0deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 32%, transparent 62%) !important; }
+.sm-card b { color: #fff !important; -webkit-text-stroke: 0; text-shadow: 0 3px 0 #000, 0 0 12px rgba(0,0,0,.8) !important; }
+.sm-card span { color: #ffd400 !important; font-size: 13px !important; text-shadow: 0 1px 4px #000 !important; }
+.sm-card.hustle b { color: #ffd400 !important; }
+.sm-card.hustle span { color: #fff !important; }
+.sm-card .ic.photo { opacity: 1 !important; }
+.th-kaku .res-hero .prod { height: 185px !important; }
+.band { height: auto !important; grid-template-rows: 120px auto; }
+.band p { position: static !important; grid-column: 1 / -1; background: #111 !important; padding: 9px 12px 10px !important; }
+.band b { font-size: 16.5px; }
+
+/* ===== v5 ===== */
+/* 文字の影を少し薄く */
+.res-hero.has-photo .res-name, .res-hero.has-photo .res-type, .res-hero.has-photo .res-catch { text-shadow: 0 1px 6px rgba(0,0,0,.35) !important; }
+.th-sui .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(0,55,60,.7), rgba(0,70,75,.4) 50%, rgba(0,70,75,0) 78%) !important; }
+.th-hama .res-hero.has-photo::after, .th-matsu .res-hero.has-photo::after, .th-hustle .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.25) 50%, transparent 75%), linear-gradient(0deg, rgba(0,0,0,.35), transparent 25%) !important; }
+.th-kaku .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(255,205,0,.85), rgba(255,205,0,.5) 45%, rgba(255,205,0,0) 72%) !important; }
+.th-kaku .res-hero.has-photo .res-catch, .th-kaku .res-hero.has-photo .res-type, .th-kaku .res-hero.has-photo .res-name { text-shadow: 0 1px 6px rgba(255,255,255,.5) !important; }
+.th-enasan .res-catch, .th-enasan .res-name, .th-enasan .res-type { text-shadow: 0 1px 8px rgba(0,0,0,.55) !important; }
+.th-hustle .res-name { animation: none !important; text-shadow: 0 0 6px rgba(255,47,160,.7) !important; }
+/* ヒーローを短く */
+.res-hero.has-photo { min-height: 470px !important; }
+.res-hero.has-vid { min-height: 500px !important; }
+/* ハッスル：右下にインディアン */
+.th-hustle .res-hero .prod { height: 250px; right: -6px; bottom: 60px; }
+/* 合う理由：インディアン登場 */
+.reason { display: flex; align-items: flex-end; gap: 6px; margin: 14px 0; }
+.reason .mi { flex: none; width: 84px; height: auto; margin-bottom: -4px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.reason .rbub { position: relative; flex: 1; background: #fff; border: 3px solid #111; border-radius: 16px; padding: 12px 14px; box-shadow: 4px 4px 0 #c4161c; }
+.reason .rbub::before { content: ''; position: absolute; left: -14px; bottom: 22px; border: 8px solid transparent; border-right: 12px solid #111; }
+.reason .rbub h4 { margin: 0 0 4px; font-size: 13px; color: #c4161c; }
+.reason .rbub p { margin: 0; font-size: 15px; line-height: 1.75; font-weight: 700; color: #111; }
+.reason .rbub small { display: block; margin-top: 4px; text-align: right; font-size: 11px; color: #8a7a6a; }
+/* プロフィールを詰める */
+.prof2 .p-name { font-size: 24px; margin-bottom: 8px; }
+.prof2 .p-desc { font-size: 14.5px !important; line-height: 1.75 !important; }
+.award { padding: 4px 0; }
+.award .medal { width: 42px; height: 42px; font-size: 12px; }
+.story figure figcaption { font-size: 11px; }
+/* S/M：4枠を同じ大きさに */
+.sm-row { grid-template-columns: 1fr 1fr; }
+.sm-card, .sm-card.hustle { grid-column: auto !important; min-height: 180px !important; }
+.sm-card b, .sm-card.hustle b { font-size: 38px !important; }
+.sm-card.gray { background: #e9e0cc; }
+.sm-card.gray .ic.photo { object-fit: contain; object-position: center 10%; background: #f3ead6; }
+.sm-card.gray b { font-size: 24px !important; }
+#top .top-photo { height: 66% !important; }
+.sm-card.hustle b { font-size: 30px !important; }
+.sm-card.gray b { font-size: 19px !important; white-space: nowrap; }
+.sm-card span { font-size: 11.5px !important; }
+
+/* ===== v6：全体を黒×黄色に ===== */
+:root { --bg: #111; --bg2: #1b1b1b; --Y: #ffd400; }
+body, .app, #result { background: #111 !important; color: #fff; }
+.wood, #match { background: radial-gradient(120% 45% at 50% 0%, rgba(255,212,0,.16), transparent 60%), #111 !important; color: #fff !important; }
+.screen { color: #fff; }
+.note { color: rgba(255,255,255,.55) !important; }
+/* 質問 */
+.q-back { color: #fff !important; }
+.q-title { color: #fff; }
+.q-no { color: var(--Y) !important; }
+.dots i { background: rgba(255,255,255,.18) !important; }
+.dots i.on { background: var(--Y) !important; }
+.meat-card { background: #1e1e1e !important; color: #fff !important; border: 2px solid var(--Y) !important; box-shadow: 0 4px 0 var(--Y) !important; }
+.meat-card b, .meat-card h3 { color: #fff; }
+.meat-card p { color: rgba(255,255,255,.72) !important; }
+.meat-card .tag { background: var(--Y) !important; color: #111 !important; }
+.meat-card .like { border-color: #111 !important; }
+.mood { background: #1e1e1e !important; color: #fff !important; border: 2px solid var(--Y) !important; box-shadow: 0 4px 0 var(--Y) !important; }
+.mood b { color: var(--Y); }
+.mood span { color: rgba(255,255,255,.75) !important; }
+.mood .em { background: #2b2b2b !important; }
+.mood.night { background: var(--Y) !important; color: #111 !important; box-shadow: 0 4px 0 #8a7300 !important; }
+.mood.night b { color: #111; }
+.mood.night span { color: rgba(0,0,0,.7) !important; }
+.pf { border: 2px solid var(--Y) !important; box-shadow: 0 4px 0 var(--Y) !important; }
+.pf.txt { background: #1e1e1e !important; color: var(--Y); }
+.sm-card { border-color: var(--Y) !important; box-shadow: 0 4px 0 var(--Y) !important; }
+.say { box-shadow: 3px 3px 0 var(--Y) !important; }
+/* マッチング演出 */
+.mt-card { border-color: var(--Y) !important; }
+.mt-big { color: var(--Y) !important; text-shadow: 0 4px 0 #000 !important; }
+/* 結果 */
+.card { background: #1c1c1c !important; color: #fff !important; border: 2px solid var(--Y) !important; box-shadow: 0 4px 0 var(--Y) !important; }
+.card h4 { color: var(--Y) !important; }
+.res-body .card p, .res-body .card li { color: rgba(255,255,255,.9) !important; }
+.prof2 .p-en { color: var(--Y) !important; }
+.prof2 .p-name { color: #fff !important; }
+.p-tiles div { background: var(--Y) !important; color: #111 !important; }
+.p-tiles small { color: #8a1a1a !important; }
+.prof2 .p-desc { color: #fff !important; }
+.award small, .story figcaption { color: rgba(255,255,255,.6) !important; }
+.award + .award { border-top-color: rgba(255,255,255,.15) !important; }
+.second b { color: #fff; }
+.second span { color: rgba(255,255,255,.7) !important; }
+.second i { color: var(--Y) !important; }
+.order { background: var(--Y) !important; color: #111 !important; border: 0 !important; box-shadow: 0 6px 0 #8a7300 !important; }
+.order small { color: #8a1a1a !important; }
+.btn { background: var(--Y) !important; color: #111 !important; box-shadow: 0 6px 0 #8a7300 !important; border: 0 !important; }
+.btn-ghost { background: transparent !important; color: #fff !important; border: 2px solid #fff !important; }
+.band { border-color: var(--Y) !important; }
+/* 合う理由：マッチングごと吹き出しに */
+.reason { margin: -40px 0 14px !important; position: relative; z-index: 5; align-items: flex-end; }
+.reason .mi { width: 78px; }
+.reason .rbub { background: #fff !important; border: 3px solid #111; box-shadow: 4px 4px 0 var(--Y) !important; padding: 10px 12px 10px !important; }
+.reason .rbub::before { border-right-color: #fff !important; }
+.reason .pair { margin: 0 0 8px !important; padding: 0 0 8px !important; border: 0 !important; border-bottom: 2px dashed rgba(0,0,0,.2) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; gap: 6px; }
+.reason .pair img { width: 56px; height: 56px; border-radius: 10px; }
+.reason .pair .g { width: 44px; height: 56px; }
+.reason .pair .h { font-size: 20px; }
+.reason .rbub h4 { color: #c4161c !important; }
+.reason .rbub p { color: #111 !important; }
+/* TOPのひとこと */
+.top-hook { margin: 4px 0 6px; font-size: 15px; font-weight: 900; line-height: 1.45; color: #fff; }
+.top-hook b { font-size: 22px; color: var(--Y); }
+
 </style>
 </head>
 <body>
@@ -388,12 +571,13 @@ body, .app { background: var(--bg); color: var(--ink); }
         <div class="top-mi"><span class="say" id="topSay"></span><img id="topMi" alt=""></div>
         <div class="top-body">
             <p class="top-en" id="topEn"></p>
+            <p class="top-hook" id="topHook"></p>
             <h1 class="top-title"><span class="t1"><em>インディアン</em>による</span><span class="t2"><b>肉</b><span class="x">×</span><b class="y">酒</b>マッチング<span class="bang">‼</span></span></h1>
             <p class="top-sub">～肉の部位ごとに合うお酒を提案します～</p>
             
-            <div class="swipe-deck"><div class="swipe-track" id="deck"></div></div>
-            <button class="btn" id="btnStart">20歳以上です｜マッチング スタート</button>
-            <p class="note">質問は5つだけ・約40秒 ／ <span id="topNote"></span></p>
+            
+            <button class="btn" id="btnStart">マッチング スタート ▶</button>
+            <p class="note">質問は5つだけ・約40秒 ／ ※写真はイメージです</p>
         </div>
     </section>
 
@@ -427,7 +611,7 @@ body, .app { background: var(--bg); color: var(--ink); }
             <div class="mt-card r" id="mtDrink"><span class="q">?</span></div>
             <div class="mt-heart">♥</div>
             <div class="mt-big">MATCH!</div>
-            <div class="mt-pct">相性 <b id="mtPct">0</b><b>%</b></div>
+            <div class="mt-pct" hidden><b id="mtPct">0</b></div>
         </div>
     </section>
 
@@ -498,11 +682,9 @@ function buildTop() {
     $('topPhoto').style.backgroundImage = `url(${S['お店の写真']})`;
     $('topLogo').src = S['ロゴ']; $('topMi').src = S['仲人（全身）'];
     document.querySelectorAll('.mi-half').forEach(i => i.src = S['仲人（上半身）']);
-    $('topSay').innerHTML = S['仲人のひとこと']; $('topEn').textContent = S['英語の見出し'];
-    $('topNote').textContent = S['注意書き'];
+    $('topSay').innerHTML = S['仲人のひとこと']; $('topEn').textContent = S['英語の見出し']; $('topHook').innerHTML = S['TOPのひとこと'] || '';
     // お肉×お酒のカップルが流れていく
     const chips = D['お肉'].map(m => { const best = scores(m['名前'], [])[0].d; return `<div class="pair-chip"><img src="${m['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(best)}</span><p><b>${esc(m['名前'])} ×</b><span class="nb">${esc(best['名前'])}</span></p></div>`; }).join('');
-    $('deck').innerHTML = chips + chips;
 }
 
 // ---------- 質問 ----------
@@ -516,7 +698,7 @@ function buildMeat() {
         react(esc(ans.meat['ひとこと'])); await sleep(750); showQ(0);
     };
 }
-function allQ() { return D['質問'].concat(D['あなたについての質問'] || []); }
+function allQ() { const q = D['質問'], sm = x => x['選択肢'].some(o => o['色']); return q.filter(x => !sm(x)).concat(D['あなたについての質問'] || [], q.filter(sm)); }
 function showQ(k) {
     const Q = allQ()[k]; if (!Q) return startMatch();
     const total = allQ().length + 1;
@@ -525,9 +707,9 @@ function showQ(k) {
     $('qSay').innerHTML = `<small>Mr.Indian</small>${esc(Q['仲人のひとこと'] || '')}`;
     const O = Q['選択肢'];
     if (O.some(o => o['画像'] || o['文字'])) {   // あなたについての質問（性別・年齢）
-        $('qOpts').innerHTML = `<div class="prof-grid">${O.map((o, n) => `<button class="pf ${o['画像'] ? 'img' : 'txt'}" data-n="${n}">${o['画像'] ? `<img src="${o['画像']}" alt="">` : `<span class="en">${esc(o['文字'])}</span>`}<b>${esc(o['名前'])}</b></button>`).join('')}</div><p class="note">※ 診断の結果には影響しません</p>`;
+        $('qOpts').innerHTML = `<div class="prof-grid">${O.map((o, n) => `<button class="pf ${o['画像'] ? 'img' : 'txt'}" data-n="${n}">${o['画像'] ? `<img src="${o['画像']}" alt="">` : `<span class="en">${esc(o['文字'])}</span>`}<b>${esc(o['名前'])}</b></button>`).join('')}</div>`;
     } else if (O.some(o => o['色'])) {   // S or M 型
-        const big = O.filter(o => o['色'] === 'red' || o['色'] === 'blue'), rest = O.filter(o => !big.includes(o));
+        const big = O.filter(o => o['色']), rest = O.filter(o => !big.includes(o));
         $('qOpts').innerHTML = `<div class="opt-list"><div class="sm-row">${big.map(o => `<button class="sm-card ${o['色']}" data-n="${O.indexOf(o)}">${o['写真'] ? `<img class="ic photo" src="${o['写真']}" alt="">` : o['色'] === 'red' ? HARISEN_IC : '<span class="ic emoji">💪</span>'}<b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></button>`).join('')}</div>
             ${rest.map(o => `<button class="sm-none" data-n="${O.indexOf(o)}">${esc(o['名前'])}<small>${esc(o['説明'])}</small></button>`).join('')}</div>`;
     } else {
@@ -574,9 +756,8 @@ function heroDeco(d, meat) {
     const L = d['見た目'], P = !!d['ヒーロー写真'] && !d['動画'];
     if (P && L === '浜ちゃん') return `<p class="nande">なんでやねん！</p>`;
     if (P && L === '松ちゃん') return `<p class="kinniku">筋肉！</p>`;
-    if (P && L === '翠') return `<div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
+    if (P && L === '翠') return '';
     if (L === '恵那山') return `<span class="stampx">TOP SECRET</span>
-        <p class="secret">FILE No.038010 ─ 極秘<span class="cur">_</span><br>任務：<b>${esc(meat)}との極秘接触</b><br>コードネーム：<b>ENASAN</b><br>${esc(d['英語'] || '')}</p>
         ${d['動画'] ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
     if (L === '翠') return `<span class="kanji-sui">翠</span><div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
     if (L === '角') return `${Array.from({ length: 12 }, (_, i) => `<i class="bub" style="left:${(i * 37) % 100}%;width:${8 + (i % 4) * 6}px;height:${8 + (i % 4) * 6}px;animation-delay:${i * .35}s"></i>`).join('')}
@@ -614,23 +795,25 @@ function showResult(d, pct) {
         <h2 class="res-name">${esc(d['名前']).replace(/^(ド[SM]な|夜の)/, '<span class="pre">$1</span>')}</h2>
         <p class="res-catch">${d['キャッチ'] || ''}</p>
         ${heroDeco(d, M)}
+        ${d['話題'] ? `<p class="buzz"><span>📺 NOW TRENDING</span>${esc(d['話題'])}</p>` : ''}
+        ${d['商品画像'] ? `<img class="prod" src="${d['商品画像']}" alt="${esc(d['名前'])}">` : ''}
         ${d['動画'] || d['ヒーロー写真'] ? '' : `<div class="res-art ${d['写真'] ? 'photo' : ''}">${d['写真'] ? `<img src="${d['写真']}" alt="">` : glassSVG(L, 'res')}</div>`}
     </div>
     <div class="res-body">
-        <div class="pair"><img src="${meat['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(d, 'pr')}</span>
-            <div class="t"><small>MATCH!</small><b>${esc(M)} ×<br><span class="dn">${esc(d['名前']).replace(/^(ド[SM]な|夜の)(.+)$/, '$1<span class="nb">$2</span>')}</span></b></div><div class="pct">相性<b>${pct}%</b></div></div>
-        <div class="card"><h4>♥ ふたりが合う理由</h4><p>${esc(reason)}</p></div>
-        <div class="card"><h4>プロフィール</h4><table class="prof">
-            <tr><th>種類</th><td>${esc(d['種類'])}</td></tr><tr><th>出身</th><td>${esc(d['出身'])}</td></tr>
-            <tr><th>性格</th><td>${esc(d['性格'])}</td></tr></table>
-            <p style="margin-top:10px;font-size:13.5px">${esc(d['説明'])}</p>
-            ${d['英語の説明'] ? `<p style="margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.7)">${esc(d['英語の説明'])}</p>` : ''}</div>
+        <div class="reason"><img class="mi" src="${D['お店']['仲人（上半身）']}" alt="Mr.Indian"><div class="rbub">
+            <div class="pair"><img src="${meat['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(d, 'pr')}</span>
+            <div class="t"><small>MATCH!</small><b>${esc(M)} ×<br><span class="dn">${esc(d['名前']).replace(/^(ド[SM]な|夜の)(.+)$/, '$1<span class="nb">$2</span>')}</span></b></div></div>
+            <h4>♥ ふたりが合う理由</h4><p>${esc(reason)}</p><small>── Mr.Indian</small></div></div>
+        <div class="card prof2"><p class="p-en">PROFILE</p><h3 class="p-name">${esc(d['名前'])}</h3>
+            <div class="p-tiles"><div><small>種類</small><b>${esc(d['種類'])}</b></div><div><small>出身</small><b>${esc(d['出身'])}</b></div></div>
+            <p class="p-desc">${esc(d['説明'])}</p>
+            ${d['英語の説明'] ? `<p class="p-eng">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
+        <div class="band"><img src="${meat['画像']}" alt=""><img src="${d['サムネ'] || d['写真'] || ''}" alt=""><img src="${d['帯の写真'] || D['お店']['店内の写真']}" alt=""><p><b>${esc(M)} × ${esc(d['名前'])}</b><span>STEAK HOUSE INDIANS 名駅南店で</span></p></div>
         <div class="order"><small>この画面をスタッフに見せてね</small><b>「${esc(d['名前'])}」<br>ください！</b><span>${esc(M)}と一緒に、どうぞ。</span></div>
         ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><i>›</i></button></div>` : ''}
-        <div class="card"><h4>♥ お肉×お酒 相性表</h4><div class="chart">${D['お肉'].map(m => { const b = scores(m['名前'], [])[0].d; return `<button class="${m === meat ? 'me' : ''}" data-meat="${esc(m['名前'])}" data-name="${esc(b['名前'])}"><img src="${m['画像']}" alt=""><div class="c"><b>${esc(m['名前'])}</b>♥ ${esc(b['名前'])}</div></button>`; }).join('')}</div></div>
         <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">トップへ</button></div>
-        <p class="note">${esc(D['お店']['注意書き'])}</p>
+        <p class="note">${esc(D['お店']['写真の注意'] || '')}　${esc(D['お店']['注意書き'])}</p>
     </div>`;
     res.onclick = (e) => {
         const b = e.target.closest('button'); if (!b) return;
