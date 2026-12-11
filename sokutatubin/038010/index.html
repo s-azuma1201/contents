@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>速達生便。× INDIAN'S STEAK HOUSE 名駅南店</title>
+<title>速達ガチャ便。× INDIAN'S STEAK HOUSE 名駅南店</title>
 <!-- Google Fonts（見出し：Dela Gothic One ／ 本文：Zen Kaku Gothic New ／ 数字：Oswald ／ 西部劇風の英字：Rye） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -395,6 +395,101 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .card-rarity.shine { background: linear-gradient(90deg, var(--rc1), #fff, var(--rc2), #fff, var(--rc1)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: rareText 3s linear infinite; }
 @keyframes rareText { to { background-position: 300% 0; } }
 
+/* ==================================================================
+   ▼ 6. 速達生ビールガチャ（お店に着いたら 1人1日1回） ▼
+   ================================================================== */
+/* トップ：ゴールのガチャの案内 */
+.hero-luck { align-self: flex-start; margin: 0; padding: 2px 10px; border-radius: 8px; background: rgba(26,15,9,.8); font-family: 'Dela Gothic One', sans-serif; font-size: 18px; letter-spacing: .06em; color: #ff5a3c; -webkit-text-stroke: .6px #5a0f08; text-shadow: 0 2px 0 #5a0f08, 0 0 14px rgba(0,0,0,.9); }
+.hero-title .gc { color: #ff5a3c; -webkit-text-stroke: 1px #5a0f08; text-shadow: 0 3px 0 #5a0f08, 0 0 28px rgba(0,0,0,.9); }
+.hero-fresh { margin: 6px 0 0; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.hero-fresh b { color: var(--gold); font-weight: 900; }
+.hero-fresh .num { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0; margin: 0 1px 0 2px; }
+/* ガチャのイラスト ＋ 景品（イラストは、カードの上にはみ出して大きく） */
+.hero-gacha { position: relative; align-self: flex-start; width: calc(100% - 64px); max-width: 300px; margin: 46px 0 0; padding: 10px 10px 10px 118px; border-radius: 14px; background: rgba(26,15,9,.88); border: 2px solid var(--gold); box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+.hg-img { position: absolute; left: 6px; bottom: 6px; width: 108px; border-radius: 12px; border: 2px solid var(--gold); box-shadow: 0 8px 18px rgba(0,0,0,.6); transform: rotate(-4deg); animation: hgBob 2.6s ease-in-out infinite; }
+.hero-title { font-size: 38px; }
+@media (min-height: 780px) { .hero-gacha { padding-left: 128px; margin-top: 58px; } .hg-img { width: 118px; } }
+@keyframes hgBob { 50% { transform: rotate(-4deg) translateY(-4px); } }
+.hg-head { position: relative; margin: 0 0 6px; font-size: 11.5px; font-weight: 900; line-height: 1.3; color: #fff; }
+.hg-head b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; color: var(--gold); letter-spacing: .04em; }
+.hg-head small { display: inline-block; margin-left: 5px; vertical-align: 1px; padding: 2px 7px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; }
+.hg-p { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; font-size: 11.5px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+.hg-p i { flex: none; font-style: normal; padding: 1px 6px; border-radius: 5px; background: var(--gold); color: #2a1600; font-size: 10px; }
+.hg-p.kid i { background: #9be0ff; color: #0f3d5c; }
+.hero-days .row .lab { line-height: 1.2; }
+
+@media (max-height: 700px) { .hero-gacha { margin-top: 34px; } .hg-img { width: 94px; } .hero-gacha { padding-left: 104px; } }   /* 「今日のガチャ結果を見る」ボタンが出ているとき */
+
+/* ガチャ画面 */
+#s-gacha { padding: 0; justify-content: flex-start; background: var(--night); }
+.g-pane { position: relative; width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); }
+.g-pane[hidden] { display: none !important; }
+.g-course { width: 100%; display: grid; gap: 12px; }
+.g-course button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 14px; border-radius: 18px; text-align: left; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--red); transition: transform .1s; }
+.g-course button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--red); }
+.g-course button.kid { box-shadow: 4px 4px 0 #2a8fd8; }
+.g-course .ic { flex: none; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--gold); border: 2.5px solid var(--ink); }
+.g-course .kid .ic { background: #9be0ff; }
+.g-course .tx { flex: 1; min-width: 0; }
+.g-course .tx b { display: block; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.25; }
+.g-course .tx small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: #7a5a44; }
+.g-course .tx span { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 8px; background: #fff1dc; border: 1.5px dashed #c98a3a; font-size: 12.5px; font-weight: 900; color: #8a3a12; line-height: 1.4; }
+.g-course .kid .tx span { background: #e8f7ff; border-color: #4aa8d8; color: #1a5a86; }
+.g-rule { margin: 14px 0 0; font-size: 11.5px; line-height: 1.7; color: #d8c8b4; text-align: center; }
+/* マシン（タップでスタート） */
+#gMachine { padding: 0; justify-content: flex-start; }
+.g-machine { position: relative; width: 100%; height: 100%; min-height: 100dvh; padding: 0; border: 0; display: block; background: #000 url(image/gacha.webp) 50% 50% / cover no-repeat; animation: gPulse 2.2s ease-in-out infinite; }
+.g-machine:active { filter: brightness(1.15); }
+@keyframes gPulse { 50% { filter: brightness(1.08); } }
+.g-machine-tag { position: absolute; left: 50%; bottom: max(70px, calc(env(safe-area-inset-bottom) + 56px)); transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; white-space: nowrap; background: rgba(26,15,9,.85); border: 2px solid var(--gold); color: var(--gold); font-size: 13px; font-weight: 900; letter-spacing: .08em; pointer-events: none; }
+.g-back { position: absolute; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 2; }
+/* 動画 */
+#gVideoWrap { position: fixed; inset: 0; z-index: 30; background: #000; }
+#gVideoWrap[hidden] { display: none !important; }
+#gVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
+#gVideoWrap .movie-btn.skip { position: absolute; }
+/* 結果 */
+#gResult { justify-content: space-between; overflow: hidden; background: #000; }
+#gResult::before { content: ''; position: absolute; left: 50%; top: 42%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; z-index: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, #000 0deg 10deg, #3d2500 10deg 20deg); animation: gSpin 40s linear infinite; }
+#gResult.lose::before { background: repeating-conic-gradient(from 0deg, #0b0b10 0deg 10deg, #1d1f2a 10deg 20deg); }
+@keyframes gSpin { to { transform: rotate(360deg); } }
+#gResult > * { position: relative; z-index: 1; }
+.g-res { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: gPop .6s cubic-bezier(.175,.885,.32,1.275) both; }
+@keyframes gPop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.g-res .shop { margin: 0 0 8px; font-size: 12px; font-weight: 900; letter-spacing: .12em; color: #fff; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.g-res .course { display: inline-block; margin: 0 0 6px; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: #2a1600; font-size: 13px; font-weight: 900; }
+.g-res .course.kid { background: #9be0ff; color: #0f3d5c; }
+.g-res .emo { display: flex; margin: 4px 0 6px; align-items: center; justify-content: center; gap: 6px; font-size: 40px; }
+.g-res .big { margin: 4px 0 6px; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 54px; line-height: 1.1; letter-spacing: .04em;
+    background: linear-gradient(#fff 0%, #fede53 35%, #f1ad04 70%, #9a6500 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 18px rgba(255,200,60,.6)); }
+#gResult.lose .big { background: linear-gradient(#fff, #c9ccd8 60%, #8a8ea0); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 0 #000); font-size: 44px; }
+.g-ticket { position: relative; width: 100%; max-width: 330px; margin: 6px auto 0; padding: 16px 14px 14px; border-radius: 12px; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 0 0 4px var(--gold), 0 14px 30px rgba(0,0,0,.6); }
+.g-ticket::before, .g-ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #1a0f09; border: 3px solid var(--ink); }
+.g-ticket::before { left: -14px; } .g-ticket::after { right: -14px; }
+.g-ticket .l1 { margin: 0; font-size: 14px; font-weight: 900; color: #8a3a12; }
+.g-ticket .l2 { margin: 2px 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 27px; line-height: 1.3; color: var(--red); }
+.g-ticket .l3 { margin: 0; font-size: 12px; font-weight: 700; color: #6a4a34; }
+.g-lose-msg { margin: 6px 0 0; font-size: 16px; font-weight: 900; line-height: 1.7; color: #e8eaf6; }
+.g-how { width: 100%; max-width: 340px; margin: 16px auto 0; padding: 12px 12px 10px; border-radius: 16px; background: var(--red); color: #fff; border: 3px solid #fff; box-shadow: 0 0 0 4px var(--red), 0 10px 24px rgba(0,0,0,.6); animation: gHow 1.1s ease-in-out infinite; }
+@keyframes gHow { 50% { transform: scale(1.04); box-shadow: 0 0 0 4px var(--red), 0 0 30px 8px rgba(255,90,60,.75); } }
+.g-how-t { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.2; letter-spacing: .02em; text-align: left; color: #fff; text-shadow: 0 3px 0 #7a1a12; }
+.g-how-t .cam { font-size: 44px; animation: gCam 1.1s ease-in-out infinite; }
+@keyframes gCam { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-14deg) scale(1.15); } 90% { transform: rotate(10deg); } }
+.g-how-s { margin: 8px 0 0; padding: 6px 8px; border-radius: 10px; background: #fff; color: var(--red); font-size: 14px; font-weight: 900; line-height: 1.5; }
+.g-how small { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; line-height: 1.5; opacity: .95; }
+.g-clock { width: 100%; text-align: center; padding: 8px 0 0; }
+.g-clock .now { font-family: 'Oswald', monospace; font-size: 28px; font-weight: 700; letter-spacing: .04em; color: #fff; white-space: nowrap; -webkit-text-stroke: .8px #000; paint-order: stroke fill; text-shadow: 0 3px 6px rgba(0,0,0,.95); }
+.g-clock .now .sec { color: var(--gold); }
+.g-clock .at { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.75); letter-spacing: .06em; }
+.g-foot { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.g-again-img { width: 150px; border-radius: 16px; border: 3px solid var(--gold); box-shadow: 0 10px 24px rgba(0,0,0,.6); transform: rotate(-4deg); filter: grayscale(.35) brightness(.85); }
+.g-again-t { margin: 18px 0 14px; font-family: 'Dela Gothic One', sans-serif; font-size: 36px; line-height: 1.3; text-align: center; color: var(--gold); text-shadow: 0 3px 0 #7a3a00, 0 0 20px rgba(0,0,0,.8); }
+#gAgain .mi-say { width: 100%; max-width: 340px; }
+.g-conf { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.g-conf i { position: absolute; top: -20px; width: 8px; height: 14px; opacity: .9; animation: gFall linear infinite; }
+@keyframes gFall { to { transform: translateY(110vh) rotate(720deg); } }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
 }
@@ -412,14 +507,17 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             <div class="hero-badge h-in" style="--d:.2s"><span class="stamp-red">速達</span>速達生ビール</div>
             <div class="hero-logo h-in" style="--d:.3s"><img src="image/logo.webp" alt="INDIAN'S STEAK HOUSE"><small>名駅南店</small></div>
             <div class="hero-mi h-in" style="--d:1.3s" aria-hidden="true"><img src="image/mr_indian_full.webp" alt=""></div>
-            <p class="hero-kicker h-in" style="--d:.4s">Fresh Beer Express</p>
-            <h1 class="hero-title h-in" style="--d:.6s"><span class="g">速達生便。</span></h1>
-            <p class="hero-sub h-in" style="--d:.75s"><em>肉</em>に合う、新鮮な生。</p>
-            <div class="hero-days h-in" style="--d:.9s">
-                <span class="from">サントリー工場を出荷後</span>
-                <span class="row"><span class="big">2<small>日〜</small>3<small>日</small></span><b class="lab">以内に届く！</b></span>
+            <p class="hero-luck h-in" style="--d:.4s">1日1回の運試し！！</p>
+            <h1 class="hero-title h-in" style="--d:.6s"><span class="g">速達<span class="gc">ガチャ</span>便。</span></h1>
+            <p class="hero-fresh h-in" style="--d:.8s">工場出荷後 <b class="num">2〜3</b><b>日</b> の新鮮な生ビール</p>
+            <div class="hero-gacha h-in" style="--d:1s">
+                <img class="hg-img" src="image/gacha_top.webp" alt="速達生ビールガチャ">
+                <div class="hg-tx">
+                    <p class="hg-head">お店に着いたら<small>1日1回</small><br><b>ガチャ！</b></p>
+                    <p class="hg-p"><i>大人</i>生ビール1杯無料券</p>
+                    <p class="hg-p kid"><i>子ども</i>お菓子引換券</p>
+                </div>
             </div>
-            <p class="hero-say h-in" style="--d:1.1s"><span class="nb">インディアン、うそつかない。</span><br><span class="nb">鮮度バツグンのビール、</span><br><span class="nb">飲んでほしい！</span></p>
         </div>
 
         <div class="op-start">
@@ -442,7 +540,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
                 <div class="q-opts" data-q="age"><button data-v="35歳以下">35歳以下</button><button data-v="35歳以上">35歳以上</button></div>
             </div>
             <div class="q">
-                <p class="q-lab"><span>Q3</span>お店へのひとこと・ビールの感想<small class="q-opt">（任意）</small><small class="q-note">💬 コメントは最後のマイカードに反映されるよ！</small></p>
+                <p class="q-lab"><span>Q3</span>お店へのひとこと・ビールの感想<small class="q-opt">（任意）</small></p>
                 <textarea id="qComment" maxlength="100" rows="2" placeholder="例：ビールがキンキンで最高！"></textarea>
             </div>
             <button class="btn-vino" id="btnSurvey" disabled>出発進行！ ›</button>
@@ -488,14 +586,14 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             <div id="capBody" aria-live="polite"></div>
             <div class="controls">
                 <button class="story-btn" id="btnPrev" hidden>‹ 戻る</button>
-                <button class="story-btn primary" id="btnNext" hidden>お店に入る ›</button>
+                <button class="story-btn primary" id="btnNext" hidden>🎰 ガチャを引く ›</button>
                 <span class="hint" id="navHint">◀ 戻る ／ 進む ▶　トラックをタップで加速！</span>
             </div>
         </div>
         <div class="intro" id="intro">
             <img src="image/mr_indian_half.webp" alt="">
             <p class="t">出発進行！</p>
-            <p class="s jp-phrase">運転は Mr.インディアン<br>右をタップで進む／左で戻る<br>トラックをタップすると加速＆ジャンプ！</p>
+            <p class="s jp-phrase">運転は Mr.インディアン<br>お店に着いたら ガチャが引ける！<br>右をタップで進む／左で戻る<br>トラックをタップすると加速＆ジャンプ！</p>
         </div>
     </section>
 
@@ -594,6 +692,49 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         </div>
     </section>
 
+    <!-- ▼ 6. 速達生ビールガチャ（お店に着いたら。1人1日1回。結果はどこにも送信しない） ▼ -->
+    <section class="screen" id="s-gacha" aria-label="速達生ビールガチャ">
+        <!-- 6-1. 大人向け／お子様向けをえらぶ -->
+        <div class="g-pane" id="gChoose">
+            <p class="qa-kicker">Fresh Beer Gacha</p>
+            <h2 class="qa-title" style="margin-bottom:12px">新鮮な生、届いた！<br>ガチャを引こう</h2>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">ガチャは 1日1回だけ。</span><wbr><span class="nb">どっちを引くか、えらべ。</span></p></div>
+            <div class="g-course">
+                <button data-course="adult"><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール1杯無料券</span></span></button>
+                <button data-course="kid" class="kid"><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子引換券</span></span></button>
+            </div>
+            <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたりの画面をスクリーンショットして、本日お会計のときにレジでお見せください</p>
+            <div class="g-foot"><button class="btn-ghost" data-go="opening">トップへ</button></div>
+        </div>
+        <!-- 6-2. マシン（タップでスタート） -->
+        <div class="g-pane" id="gMachine" hidden>
+            <button class="g-machine" id="gPlay" aria-label="タップしてガチャをスタート"></button>
+            <p class="g-machine-tag" id="gMachineTag">大人向けガチャ</p>
+            <button class="btn-ghost g-back" id="gBack">‹ えらびなおす</button>
+        </div>
+        <!-- 6-4. 2回目以降（その日はもう引いた） -->
+        <div class="g-pane" id="gAgain" hidden>
+            <img class="g-again-img" src="image/gacha_top.webp" alt="">
+            <p class="g-again-t">また明日<br>ひいてね！</p>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">ガチャは 1日1回。</span><wbr><span class="nb">今日はもう引いた。</span><wbr><span class="nb">明日も来てほしい！</span></p></div>
+            <div class="g-foot"><button class="btn-ghost" data-go="opening">トップへ</button></div>
+        </div>
+        <!-- 6-3. 結果（あたり／はずれ）。日付と時刻はいまの時刻を1秒ごとに表示 -->
+        <div class="g-pane" id="gResult" hidden>
+            <div class="g-conf" id="gConf" aria-hidden="true"></div>
+            <div class="g-res" id="gRes"></div>
+            <div class="g-clock">
+                <div class="now" id="gNow">----/--/-- --:--:--</div>
+                <p class="at" id="gAt"></p>
+                <div class="g-foot"><button class="btn-ghost" data-go="opening">トップへ</button></div>
+            </div>
+        </div>
+    </section>
+    <div id="gVideoWrap" hidden>
+        <video id="gVideo" playsinline preload="none"></video>
+        <button class="movie-btn skip" id="gSkip">スキップ ›</button>
+    </div>
+
     <div class="flash" id="flash" aria-hidden="true"></div>
 </div>
 
@@ -685,14 +826,13 @@ const FALLBACK_SHOP = {
     name: 'インディアンズ 名駅南店',
     start: { place: '出発', title: '新鮮な生ビール、配達中！', text: '新鮮な生ビールを積んで出発！ 運転するのは、おなじみ Mr.インディアン。', say: 'インディアン、運転する！' },
     stops: [
-        { spot: 'nagoya', name: '名古屋テレビ塔', title: 'お肉のいいにおいがしてきた…', stop: true, say: 'くんくん…お肉のいいにおいがしてきた…',
-          text: 'テレビ塔が見えてきた。名駅南店はもうすぐ。お店のほうから、ステーキの焼けるいいにおいが…',
-          photos: [{ photo: 'steak.webp', caption: 'お肉のいいにおいがしてきた…', tag: 'そのころ、お店では…' }] }
+        { spot: 'nagoya', name: '名古屋テレビ塔', title: '名駅南店は、もうすぐ！', stop: true, say: 'もうすぐ到着。ガチャ、楽しみにしてて！',
+          text: 'テレビ塔が見えてきた。新鮮な生ビールを届けたら、お店でガチャが引けるよ！' }
     ],
-    goal: { bg: 'front', sign: true, title: 'インディアンズ 名駅南店に到着！', text: '肉に合う、新鮮な生ビールをお届け。さあ、お店に入ろう。',
-        say: 'インディアン、うそつかない。ビール、新鮮なまま届いた！', photo: 'shop_front.webp' },
-    counter: 'shop_counter.webp',
-    videos: [{ src: 'fresh1.mp4', caption: 'サントリー工場を出荷後2日〜3日以内に届く' }, { src: 'fresh2.mp4', caption: '肉に合う、新鮮な生ビール' }]
+    goal: { bg: 'front', sign: true, title: 'インディアンズ 名駅南店に到着！', text: '工場出荷後2日〜3日以内の、新鮮な生ビールをお届け！ さあ、ガチャを引こう。',
+        say: 'インディアン、うそつかない。ビール、新鮮なまま届いた！' },
+    counter: false,
+    videos: []
 };
 // Mr.インディアンの絵（切りぬき）とロゴ
 const MI_HALF = new Image(); MI_HALF.src = MI_DIR + 'mr_indian_half.webp';
@@ -834,9 +974,8 @@ function goalStop(k) {   // 最後に着くお店
 // ▼ 注ぐ画面（ジョッキに注ぐゲーム）を使うか。false … 到着 → ショート動画 → 記念撮影 → カード
 const USE_POUR = false;
 const NO_POUR_RESULT = { name: '鮮度バツグン！ 速達生ビール', rank: 'S', msg: '', b: 0.7, f: 0.3, ratio: '7：3' };   // 注がないときのカードの中身
-function enterShop() {
-    if (USE_POUR) { show('pour'); return; }
-    pourResult = { ...NO_POUR_RESULT }; Cheers.prep(); Fresh.start();
+function enterShop() {   // お店に着いたら → 速達生ビールガチャ
+    Gacha.open();
 }
 // ▼ 出発の動画（sokunamatabi.mp4）：共通 → 専用 の順にさがし、見つかったときだけ流す（なければ、すぐ出発）
 let MOVIE_SRC = '';
@@ -880,7 +1019,7 @@ function applyShop() {
     (SHOP.stops || []).forEach(d => loadBg(d.bg || d.spot)); loadBg((SHOP.goal || {}).bg || 'nagoya');
     if ((SHOP.goal || {}).photo) imgOnce(photoUrl(SHOP.goal.photo));   // 記念撮影・マイカードで使う外観写真を先に読む
     if (SHOP.counter !== false) imgOnce(photoUrl(SHOP.counter || 'shop_counter.webp'));   // 注ぐ画面の背景（お店のカウンター）
-    document.title = '速達生便。× ' + SHOP.name;
+    document.title = '速達ガチャ便。× ' + SHOP.name;
 }
 (function loadShop() {
     const sc = document.createElement('script'); sc.src = SHOP_DIR + 'shop.js';
@@ -903,6 +1042,7 @@ function show(name) {
     if (name === 'cheers') renderCheers();
     if (name === 'card') MyCard.start(); else if (typeof MyCard !== 'undefined') MyCard.stop();
     if (name === 'kao') Kao.start();
+    if (name !== 'gacha' && typeof Gacha !== 'undefined') Gacha.stop();
 }
 document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
@@ -1027,6 +1167,93 @@ const Movie = (() => {
     return { start, goJourney, stop() { v.pause(); } };
 })();
 $('btnStart').addEventListener('click', () => show('survey'));
+
+// ==================================================================
+// ▼ 速達生ビールガチャ（お店に着いたら引ける） ▼
+//   ・引く前に「大人向け」「お子様向け」をえらぶ
+//   ・1人1日1回（この端末に、その日の結果を保存。同じ日はもう一度引けず、結果だけ見られる）
+//   ・結果はどこにも送信しません（スプレッドシートには飛ばない）
+//   ・結果の画面には、いまの日付と時刻を1秒ごとに表示 → スクショしてレジで交換
+// ==================================================================
+const GACHA = {
+    adult: { label: '大人向け', win: 10,   // あたりの確率（%）
+        prize: ['次回使える', '生ビール1杯 無料券', 'つぎのご来店で使えます'] },
+    kid:   { label: 'お子様向け', win: 50,
+        prize: ['お菓子と交換できる', 'お菓子引換券', 'レジでお菓子と交換します'] }
+};
+const Gacha = (() => {
+    const KEY = 'sokutatubin_gacha_' + SHOP_ID;   // この端末に保存する名前（お店ごと）
+    const v = $('gVideo');
+    let course = 'adult', clockT = 0, playing = false, audio = null;
+    const pad = (n) => String(n).padStart(2, '0');
+    const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;   // 端末の日付（日本時間）
+    const fmt = (d, sec = true) => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` + (sec ? `:<span class="sec">${pad(d.getSeconds())}</span>` : '');
+    function load() {
+        try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); return r && r.day === dayKey(new Date()) ? r : null; } catch (e) { return null; }
+    }
+    function save(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+    function pane(id) { ['gChoose', 'gMachine', 'gResult', 'gAgain'].forEach(k => { $(k).hidden = k !== id; }); $('s-gacha').scrollTop = 0; }
+    function open() {
+        show('gacha');
+        if (v.preload !== 'auto') { v.preload = 'auto'; v.src = LOCAL_DIR + 'gacha.mp4'; v.load(); }   // 動画は、ガチャ画面に来てから読みこむ
+        const r = load();
+        pane(r ? 'gAgain' : 'gChoose');   // 今日もう引いた人は「また明日ひいてね！」
+    }
+    function choose(c) { course = c; $('gMachineTag').textContent = (c === 'kid' ? '🍭 ' : '🍺 ') + GACHA[c].label + 'ガチャ'; pane('gMachine'); }
+    function play() {
+        if (playing) return;
+        if (load()) { pane('gAgain'); return; }   // 今日はもう引いている
+        playing = true;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        try { if (!audio && AC) audio = new AC(); if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {}
+        if (navigator.vibrate) try { navigator.vibrate([100, 50, 100]); } catch (e) {}
+        const now = new Date();
+        const r = { day: dayKey(now), at: now.getTime(), course, win: Math.random() * 100 < GACHA[course].win };
+        save(r);   // 引いた時点で保存（動画のとちゅうで閉じても、引き直しはできない）
+        $('gVideoWrap').hidden = false;
+        let done = false;
+        const end = () => { if (done) return; done = true; clearTimeout(guard); v.pause(); $('gVideoWrap').hidden = true; playing = false; result(r, true); };
+        const guard = setTimeout(() => { if (v.paused) end(); }, 4000);   // 動画が流れないときは、そのまま結果へ
+        v.onended = end; v.onerror = end; $('gSkip').onclick = end;
+        try { v.currentTime = 0; } catch (e) {}
+        v.muted = false;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(end); });
+    }
+    function fanfare() {
+        if (!audio) return;
+        try {
+            const t0 = audio.currentTime;
+            [[523.25, 0, .15], [659.25, .15, .15], [783.99, .3, .15], [1046.5, .45, .5]].forEach(([f, s, d]) => {
+                const o = audio.createOscillator(), g = audio.createGain(); o.connect(g); g.connect(audio.destination);
+                o.type = 'triangle'; o.frequency.value = f;
+                g.gain.setValueAtTime(0, t0 + s); g.gain.linearRampToValueAtTime(.2, t0 + s + .05); g.gain.setValueAtTime(.2, t0 + s + d - .05); g.gain.linearRampToValueAtTime(0, t0 + s + d);
+                o.start(t0 + s); o.stop(t0 + s + d);
+            });
+        } catch (e) {}
+    }
+    function result(r, fresh) {
+        const c = GACHA[r.course] || GACHA.adult, kid = r.course === 'kid';
+        $('gResult').classList.toggle('lose', !r.win);
+        $('gRes').innerHTML = `<p class="shop">${esc(SHOP.name)}</p>
+            <span class="course${kid ? ' kid' : ''}">${kid ? '🍭' : '🍺'} ${c.label}ガチャ</span>` + (r.win
+            ? `<p class="emo"><span>🎉</span><span class="big">あたり！</span><span>🎉</span></p>
+               <div class="g-ticket"><p class="l1">${c.prize[0]}</p><p class="l2">${c.prize[1]}</p><p class="l3">${c.prize[2]}</p></div>
+               <div class="g-how"><p class="g-how-t"><span class="cam">📸</span>今すぐ<br>スクショしてね！</p><p class="g-how-s">この画面を、本日お会計のときに<br>レジでお見せください</p><small>※ 下の日付・時刻が入った画面が必要です<br>※ 画面を閉じると、もう表示できません</small></div>`
+            : `<p class="big">はずれ…</p>
+               <p class="g-lose-msg">ざんねん！<br>また明日、チャレンジしてね</p>`);
+        $('gAt').innerHTML = `引いた日時：${fmt(new Date(r.at), false)}　｜　ガチャは1日1回`;
+        $('gConf').innerHTML = r.win ? Array.from({ length: 36 }, () => `<i style="left:${rand(0, 100)}%;background:${pick(['#ffc53d', '#fff', '#e5322d', '#4fd0d6', '#ffe08a'])};animation-duration:${rand(2.6, 5.5)}s;animation-delay:${-rand(0, 5)}s"></i>`).join('') : '';
+        pane('gResult');
+        if (fresh && r.win) fanfare();
+        tick(); clearInterval(clockT); clockT = setInterval(tick, 1000);
+    }
+    function tick() { $('gNow').innerHTML = fmt(new Date()); }
+    document.querySelectorAll('[data-course]').forEach(b => b.addEventListener('click', () => choose(b.dataset.course)));
+    $('gPlay').addEventListener('click', play);
+    $('gBack').addEventListener('click', () => pane('gChoose'));
+    return { open, stop() { clearInterval(clockT); v.pause(); $('gVideoWrap').hidden = true; playing = false; } };
+})();
 
 // ---------------- 店内：ビールの新鮮さが伝わるショート動画（1本ずつ順番に → 記念撮影へ） ----------------
 const Fresh = (() => {
@@ -1330,7 +1557,7 @@ const Drive = (() => {
         popTimer = setTimeout(one, 500);
     }
     // ときどき出る吹き出し
-    const LINES = ['インディアン、うそつかない！', 'ビール、新鮮なまま届く！', '鮮度バツグンのビール、飲んでほしい！', 'サントリー工場出荷後2日〜3日以内！', '肉に合う生、運んでる！', '名駅南まで、まっしぐら！'];   // 運転席の Mr.インディアンのセリフ
+    const LINES = ['インディアン、うそつかない！', 'ビール、新鮮なまま届く！', '鮮度バツグンのビール、飲んでほしい！', 'サントリー工場出荷後2日〜3日以内！', '肉に合う生、運んでる！', '名駅南まで、まっしぐら！', '着いたら、ガチャ引ける！'];   // 運転席の Mr.インディアンのセリフ
     let bubbleT = 3, bubbleOn = 0, lineN = 0;
     function bubble(dt) {
         const h = $('honk');
@@ -1377,7 +1604,7 @@ const Drive = (() => {
     return {
         start() {
             stops = buildStops(); honks = 0; idx = -1; popKey = null; capKey = ''; bubbleT = 3; bubbleOn = 0; $('honk').classList.remove('show'); $('driveMi').classList.remove('show');
-            $('chip').textContent = SEASONS[mode].jp + 'ルート';
+            $('chip').textContent = 'ゴールでガチャ！';
             requestAnimationFrame(() => {
                 size(); scene.setRoute(stops);
                 $('segs').innerHTML = scene.stopPans().map((_, k) => `<div><i id="seg${k}"></i></div>`).join('');   // 上のバーは、止まる所だけ
