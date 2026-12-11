@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>インディアンによる肉×酒マッチング‼｜STEAK HOUSE INDIANS 名駅南店</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -558,6 +558,50 @@ body, .app, #result { background: #111 !important; color: #fff; }
 /* TOPのひとこと */
 .top-hook { margin: 4px 0 6px; font-size: 15px; font-weight: 900; line-height: 1.45; color: #fff; }
 .top-hook b { font-size: 22px; color: var(--Y); }
+
+/* ===== v7：スマホ表示の調整・白を増やす ===== */
+html, body { overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+.app { height: 100dvh; height: 100svh; }
+.screen { overscroll-behavior: contain; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* TOP：重なり防止 */
+#top .top-mi { top: calc(84px + env(safe-area-inset-top)); bottom: auto; height: clamp(150px, calc(100svh - 480px), 250px); right: 0; }
+#top .top-mi .say { top: 0; right: 62%; font-size: 12px; }
+#top .top-title .t1 { font-size: clamp(18px, 5.6vw, 22px); }
+#top .top-title .t2 { font-size: clamp(28px, 9.4vw, 38px); color: #fff; }
+#top .top-title .t2 .x, #top .top-title .t2 .bang { font-size: .8em; color: #ffd400; }
+#top .top-sub { background-color: #fff !important; color: #111 !important; font-size: clamp(11px, 3.4vw, 13px); }
+#top .top-hook { font-size: clamp(13px, 3.9vw, 15px); }
+#top .top-hook b { font-size: clamp(18px, 5.6vw, 22px); }
+#top .btn { margin-top: 16px; }
+#top .top-body { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+/* 白の比率を増やす */
+.meat-card, .mood, .pf, .sm-card, .card { border-color: #fff !important; }
+.meat-card .tag { background: #fff !important; }
+.card h4, .q-no { color: #ffd400 !important; }
+.p-tiles div { background: #fff !important; }
+.p-tiles small { color: #c4161c !important; }
+.order { background: #fff !important; box-shadow: 0 6px 0 #ffd400 !important; }
+.mood.night { background: #fff !important; box-shadow: 0 4px 0 #ffd400 !important; }
+.dots i.on { background: #fff !important; }
+.band { border-color: #fff !important; }
+.band b { color: #fff !important; }
+/* 小さい画面 */
+@media (max-height: 700px) {
+  .q-title { font-size: 23px !important; margin-bottom: 6px !important; }
+  .q-wrap { padding-top: 10px !important; }
+  .meat-card img { height: 92px !important; }
+  .sm-card, .sm-card.hustle { min-height: 150px !important; }
+  .pf.img img { height: 150px !important; }
+}
+@media (max-width: 370px) {
+  .q-title { font-size: 22px !important; }
+  .res-name { font-size: 34px !important; }
+  .th-enasan .res-name { font-size: 46px !important; }
+  .sm-card b { font-size: 32px !important; }
+}
+.meat-card .like { top: 8px !important; right: 8px; width: 34px !important; height: 34px !important; font-size: 16px !important; }
+.meat-card h3 { font-size: clamp(18px, 5.4vw, 21px) !important; white-space: nowrap; }
 
 </style>
 </head>
