@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>肉と酒のお見合い｜STEAK HOUSE INDIANS 名駅南店</title>
+<title>インディアンによる肉×酒マッチング‼｜STEAK HOUSE INDIANS 名駅南店</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rye&family=Oswald:wght@500;700&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -297,6 +297,85 @@ img { display: block; }
 .howto img, .official img { width: 100%; border-radius: 12px; }
 .official { padding: 6px; }
 .howto ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 14px; font-weight: 700; line-height: 1.9; }
+/* ===== ベース色：赤・黒・黄の3色＋ベージュの地（明るい背景） ===== */
+:root { --bg: #fbf1d9; --bg2: #f6e3b4; --yellow: #f5b82e; }
+body, .app { background: var(--bg); color: var(--ink); }
+.wood { background:
+    radial-gradient(120% 50% at 50% 0%, rgba(245,184,46,.35), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(26,15,9,.025) 0 2px, transparent 2px 10px),
+    linear-gradient(180deg, #fff7e3, var(--bg) 60%, var(--bg2)); color: var(--ink); }
+.screen { color: var(--ink); }
+.note { color: rgba(26,15,9,.6); }
+.btn-ghost { color: var(--ink); border-color: var(--ink); background: #fff; }
+/* TOP */
+.top-photo { height: 50%; }
+.top-photo::after { background: linear-gradient(180deg, rgba(26,15,9,.35), rgba(26,15,9,0) 30%, rgba(251,241,217,.6) 72%, var(--bg)); }
+.top-body { color: var(--ink); }
+.top-en { color: var(--red); }
+.top-title .t1 { display: block; font-size: 25px; line-height: 1.2; color: var(--ink); }
+.top-title .t1 em { font-style: normal; color: var(--red); }
+.top-title .t2 { display: flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 50px; line-height: 1.05; color: var(--ink); }
+.top-title .t2 .x { color: var(--red); font-size: 40px; }
+.top-title .t2 .bang { color: var(--red); }
+.top-title .t2 b { font-weight: 400; color: #fff; -webkit-text-stroke: 0; background: var(--ink); padding: 0 8px; border-radius: 6px; }
+.top-title .t2 b.y { color: var(--ink); background: var(--yellow); }
+.top-sub { margin: 8px 0 0; display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--red); color: #fff; font-size: 13px; font-weight: 900; }
+.pair-chip { background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--red); }
+.pair-chip p b { color: var(--red); }
+/* 質問 */
+.q-back { color: var(--ink); }
+.dots i { background: rgba(26,15,9,.15); }
+.dots i.on { background: var(--red); }
+.q-no { color: var(--red); }
+.meat-card { background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.meat-card p { color: rgba(26,15,9,.75); }
+.meat-card .like { border: 2px solid var(--ink); }
+.sm-none { background: #fff; border: 2px dashed var(--ink); color: var(--ink); }
+.sm-none small { color: rgba(26,15,9,.6); }
+.mood { background: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.mood span { color: rgba(26,15,9,.7); }
+.mood .em { background: var(--bg2); }
+.mood.night { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--red); }
+.mood.night span { color: rgba(255,255,255,.75); }
+.pf { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.pf.txt { background: var(--ink); }
+/* マッチング */
+#match { background: radial-gradient(circle at 50% 45%, #fff3c4, var(--bg) 60%, var(--bg2)); color: var(--ink); }
+.mt-card { border-color: var(--ink); }
+.mt-big { color: var(--red); text-shadow: 0 4px 0 var(--ink); }
+.mt-pct b { color: var(--red); }
+/* 結果（下の部分はベージュ地） */
+#result { background: var(--bg); }
+.card { background: #fff; border: 2px solid var(--ink); color: var(--ink); box-shadow: 4px 4px 0 rgba(26,15,9,.85); }
+.card h4 { color: var(--red); }
+.prof th { color: rgba(26,15,9,.55); }
+.prof td { border-bottom-color: rgba(26,15,9,.15); }
+.second span { color: rgba(26,15,9,.7); }
+.second i { color: var(--red); }
+.chart button { background: var(--ink); color: #fff; border: 2px solid var(--ink); }
+.chart .c b { color: var(--yellow); }
+.award small, .story figcaption { color: rgba(26,15,9,.6); }
+.award + .award { border-top-color: rgba(26,15,9,.15); }
+.rec small { color: rgba(26,15,9,.6); }
+.pair { border: 2px solid var(--ink); }
+.order { box-shadow: 4px 4px 0 var(--ink); border-color: var(--ink); }
+.drink-photo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.has-photo::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.15) 55%, transparent), linear-gradient(0deg, rgba(0,0,0,.45), transparent 30%); }
+.res-hero.has-photo { min-height: 560px; color: #fff; }
+.res-hero.has-photo .res-name, .res-hero.has-photo .res-type, .res-hero.has-photo .res-catch { color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.th-kaku .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(250,190,0,.92), rgba(250,190,0,.55) 50%, transparent 75%); }
+.th-kaku .res-hero.has-photo .res-name, .th-kaku .res-hero.has-photo .res-type, .th-kaku .res-hero.has-photo .res-catch { color: #2a1600; text-shadow: none; }
+.th-sui .res-hero.has-photo::after { background: linear-gradient(90deg, rgba(0,80,85,.75), rgba(0,90,95,.3) 55%, transparent); }
+.sm-card .ic.photo { width: 100%; height: 100%; top: 0; left: 0; transform: none; object-fit: cover; animation: none; opacity: .9; }
+.sm-card .ic.photo + b { position: relative; }
+.sm-card { border: 3px solid var(--ink); }
+.sm-card b, .sm-card span { position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.sm-card::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(0,0,0,.7), transparent 55%); }
+.top-title .t2 { font-size: 40px; white-space: nowrap; }
+.top-title .t2 .x { font-size: 32px; }
+.top-title .t1 { font-size: 22px; }
+.top-mi { bottom: 395px; height: 250px; }
+.top-title .t2 { font-size: 38px; }
 </style>
 </head>
 <body>
@@ -309,10 +388,11 @@ img { display: block; }
         <div class="top-mi"><span class="say" id="topSay"></span><img id="topMi" alt=""></div>
         <div class="top-body">
             <p class="top-en" id="topEn"></p>
-            <h1 class="top-title"><span class="l1"><b>肉</b><span class="heart">♥</span><b>酒</b></span><span class="l2">お見合い</span></h1>
-            <p class="top-catch" id="topCatch"></p>
+            <h1 class="top-title"><span class="t1"><em>インディアン</em>による</span><span class="t2"><b>肉</b><span class="x">×</span><b class="y">酒</b>マッチング<span class="bang">‼</span></span></h1>
+            <p class="top-sub">～肉の部位ごとに合うお酒を提案します～</p>
+            
             <div class="swipe-deck"><div class="swipe-track" id="deck"></div></div>
-            <button class="btn" id="btnStart">20歳以上です｜お見合いスタート</button>
+            <button class="btn" id="btnStart">20歳以上です｜マッチング スタート</button>
             <p class="note">質問は5つだけ・約40秒 ／ <span id="topNote"></span></p>
         </div>
     </section>
@@ -320,8 +400,8 @@ img { display: block; }
     <!-- 質問1：お肉 -->
     <section class="screen wood" id="qMeat">
         <div class="q-wrap">
-            <div class="q-head"><button class="q-back" data-back="top">← 戻る</button><div class="dots"><i class="on"></i><i></i><i></i></div></div>
-            <p class="q-no">STEP 1 / 3</p>
+            <div class="q-head"><button class="q-back" data-back="top">← 戻る</button><div class="dots" id="meatDots"><i class="on"></i><i></i><i></i></div></div>
+            <p class="q-no" id="meatNo">STEP 1 / 3</p>
             <h2 class="q-title">今夜のお相手、<br>まずはお肉を選んで</h2>
             <div class="mi-row q-mi"><img class="mi-half" alt=""><p class="say"><small>Mr.Indian</small>どの部位を頼む？（頼んだ？）<br>インディアン、運命の酒を探す。</p></div>
             <div class="meat-grid" id="meatGrid"></div>
@@ -419,7 +499,6 @@ function buildTop() {
     $('topLogo').src = S['ロゴ']; $('topMi').src = S['仲人（全身）'];
     document.querySelectorAll('.mi-half').forEach(i => i.src = S['仲人（上半身）']);
     $('topSay').innerHTML = S['仲人のひとこと']; $('topEn').textContent = S['英語の見出し'];
-    $('topCatch').innerHTML = esc(S['キャッチ']).replace('運命の一杯', '<em>運命の一杯</em>');
     $('topNote').textContent = S['注意書き'];
     // お肉×お酒のカップルが流れていく
     const chips = D['お肉'].map(m => { const best = scores(m['名前'], [])[0].d; return `<div class="pair-chip"><img src="${m['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(best)}</span><p><b>${esc(m['名前'])} ×</b><span class="nb">${esc(best['名前'])}</span></p></div>`; }).join('');
@@ -449,7 +528,7 @@ function showQ(k) {
         $('qOpts').innerHTML = `<div class="prof-grid">${O.map((o, n) => `<button class="pf ${o['画像'] ? 'img' : 'txt'}" data-n="${n}">${o['画像'] ? `<img src="${o['画像']}" alt="">` : `<span class="en">${esc(o['文字'])}</span>`}<b>${esc(o['名前'])}</b></button>`).join('')}</div><p class="note">※ 診断の結果には影響しません</p>`;
     } else if (O.some(o => o['色'])) {   // S or M 型
         const big = O.filter(o => o['色'] === 'red' || o['色'] === 'blue'), rest = O.filter(o => !big.includes(o));
-        $('qOpts').innerHTML = `<div class="opt-list"><div class="sm-row">${big.map(o => `<button class="sm-card ${o['色']}" data-n="${O.indexOf(o)}">${o['色'] === 'red' ? HARISEN_IC : '<span class="ic emoji">💪</span>'}<b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></button>`).join('')}</div>
+        $('qOpts').innerHTML = `<div class="opt-list"><div class="sm-row">${big.map(o => `<button class="sm-card ${o['色']}" data-n="${O.indexOf(o)}">${o['写真'] ? `<img class="ic photo" src="${o['写真']}" alt="">` : o['色'] === 'red' ? HARISEN_IC : '<span class="ic emoji">💪</span>'}<b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></button>`).join('')}</div>
             ${rest.map(o => `<button class="sm-none" data-n="${O.indexOf(o)}">${esc(o['名前'])}<small>${esc(o['説明'])}</small></button>`).join('')}</div>`;
     } else {
         $('qOpts').innerHTML = `<div class="opt-list">${O.map((o, n) => `<button class="mood ${/夜/.test(o['名前']) ? 'night' : ''}" data-n="${n}"><span class="em">${o['絵'] || '🍺'}</span><span><b>${esc(o['名前'])}</b><span>${esc(o['説明'])}</span></span></button>`).join('')}</div>`;
@@ -492,7 +571,10 @@ function burst() {
 // ---------- 結果 ----------
 const THEME = { '恵那山': 'enasan', '翠': 'sui', '角': 'kaku', '浜ちゃん': 'hama', '松ちゃん': 'matsu', 'ハッスル': 'hustle' };
 function heroDeco(d, meat) {
-    const L = d['見た目'];
+    const L = d['見た目'], P = !!d['ヒーロー写真'] && !d['動画'];
+    if (P && L === '浜ちゃん') return `<p class="nande">なんでやねん！</p>`;
+    if (P && L === '松ちゃん') return `<p class="kinniku">筋肉！</p>`;
+    if (P && L === '翠') return `<div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
     if (L === '恵那山') return `<span class="stampx">TOP SECRET</span>
         <p class="secret">FILE No.038010 ─ 極秘<span class="cur">_</span><br>任務：<b>${esc(meat)}との極秘接触</b><br>コードネーム：<b>ENASAN</b><br>${esc(d['英語'] || '')}</p>
         ${d['動画'] ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
@@ -524,14 +606,15 @@ function showResult(d, pct) {
     const res = $('res'); res.className = 'res th-' + (THEME[L] || 'kaku');
     const reason = (d['合う理由'] || {})[M] || '';
     res.innerHTML = `
-    <div class="res-hero ${d['動画'] ? 'has-vid' : ''}" ${L === 'ハッスル' ? `style="background-image:url(${D['お店']['夜の名古屋']})"` : d['背景'] ? `style="background-image:url(${d['背景']})"` : ''}>
+    <div class="res-hero ${d['動画'] ? 'has-vid' : d['ヒーロー写真'] ? 'has-photo' : ''}" ${L === 'ハッスル' ? `style="background-image:url(${D['お店']['夜の名古屋']})"` : d['背景'] ? `style="background-image:url(${d['背景']})"` : ''}>
+        ${d['ヒーロー写真'] && !d['動画'] ? `<img class="drink-photo" src="${d['ヒーロー写真']}" alt="">` : ''}
         ${d['動画'] ? `<video class="hero-vid" src="${d['動画']}" poster="${d['ポスター'] || ''}" autoplay muted loop playsinline></video>${d['リボン'] ? `<span class="ribbon">${esc(d['リボン'])}</span>` : ''}` : ''}
         <p class="res-kicker">${L === '恵那山' ? 'CLASSIFIED' : '運命のお相手は…'}</p>
         <p class="res-type">${esc(d['種類'])}</p>
         <h2 class="res-name">${esc(d['名前']).replace(/^(ド[SM]な|夜の)/, '<span class="pre">$1</span>')}</h2>
         <p class="res-catch">${d['キャッチ'] || ''}</p>
         ${heroDeco(d, M)}
-        ${d['動画'] ? '' : `<div class="res-art ${d['写真'] ? 'photo' : ''}">${d['写真'] ? `<img src="${d['写真']}" alt="">` : glassSVG(L, 'res')}</div>`}
+        ${d['動画'] || d['ヒーロー写真'] ? '' : `<div class="res-art ${d['写真'] ? 'photo' : ''}">${d['写真'] ? `<img src="${d['写真']}" alt="">` : glassSVG(L, 'res')}</div>`}
     </div>
     <div class="res-body">
         <div class="pair"><img src="${meat['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(d, 'pr')}</span>
@@ -539,14 +622,14 @@ function showResult(d, pct) {
         <div class="card"><h4>♥ ふたりが合う理由</h4><p>${esc(reason)}</p></div>
         <div class="card"><h4>プロフィール</h4><table class="prof">
             <tr><th>種類</th><td>${esc(d['種類'])}</td></tr><tr><th>出身</th><td>${esc(d['出身'])}</td></tr>
-            <tr><th>性格</th><td>${esc(d['性格'])}</td></tr>${d['価格'] ? `<tr><th>価格</th><td>${esc(d['価格'])}</td></tr>` : ''}</table>
+            <tr><th>性格</th><td>${esc(d['性格'])}</td></tr></table>
             <p style="margin-top:10px;font-size:13.5px">${esc(d['説明'])}</p>
             ${d['英語の説明'] ? `<p style="margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.7)">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
         <div class="order"><small>この画面をスタッフに見せてね</small><b>「${esc(d['名前'])}」<br>ください！</b><span>${esc(M)}と一緒に、どうぞ。</span></div>
         ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><i>›</i></button></div>` : ''}
         <div class="card"><h4>♥ お肉×お酒 相性表</h4><div class="chart">${D['お肉'].map(m => { const b = scores(m['名前'], [])[0].d; return `<button class="${m === meat ? 'me' : ''}" data-meat="${esc(m['名前'])}" data-name="${esc(b['名前'])}"><img src="${m['画像']}" alt=""><div class="c"><b>${esc(m['名前'])}</b>♥ ${esc(b['名前'])}</div></button>`; }).join('')}</div></div>
-        <div class="res-btns"><button class="btn" data-act="again">もう一回お見合いする</button><button class="btn-ghost" data-act="top">トップへ</button></div>
+        <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">トップへ</button></div>
         <p class="note">${esc(D['お店']['注意書き'])}</p>
     </div>`;
     res.onclick = (e) => {
@@ -564,6 +647,7 @@ function showResult(d, pct) {
 (async () => {
     D = await (await fetch('data.json', { cache: 'no-store' })).json();
     buildTop(); buildMeat();
+    { const t = allQ().length + 1; $('meatNo').textContent = `STEP 1 / ${t}`; $('meatDots').innerHTML = Array.from({ length: t }, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join(''); }
     $('btnStart').onclick = () => show('qMeat');
     document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back));
 })();
