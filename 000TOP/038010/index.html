@@ -21,6 +21,7 @@
      ・1つだけ … タブを出さずに、すぐそのコンテンツへ飛びます（記録は残ります）
      ・3つ以上 … タブが横に並びます
    id は記録用の名前です（beer＝速達便、sake＝ソムリエ。新しいコンテンツは受付に足した名前）
+   play は、まるい再生ボタンを置く場所 [横%, 縦%]（絵の左上が 0,0。人物や文字にかからない所に）
    ========================================================= */
 const 版 = "2026-12-14";   // このページを直した日（記録に付きます）
 const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || "038010";
@@ -31,9 +32,9 @@ const SUN  = LOGO;
 
 const CONTENTS = [
   { tab: "速達ガチャ便", en: "BEER", img: "top_beer.webp",
-    btn: "出発進行！", note: "お店に着いたら1日1回ガチャ！・約30秒", url: BEER, id: "beer" },
+    btn: "出発進行！", note: "お店に着いたら1日1回ガチャ！・約30秒", url: BEER, id: "beer", play: [50, 45] },
   { tab: "肉×酒マッチング", en: "SAKE", img: "top_sake.webp",
-    btn: "マッチング スタート", note: "質問は4つだけ・約20秒", url: SAKE, id: "sake" },
+    btn: "マッチング スタート", note: "質問は4つだけ・約20秒", url: SAKE, id: "sake", play: [70, 75] },
 ];
 
 /* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
@@ -45,7 +46,7 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
 </script>
 <style>
   :root{
-    --bg:#1a0f09; --orange:#d9731a; --gold:#f5b82e; --cream:#fff6e6;
+    --bg:#1a0f09; --orange:#d9731a; --gold:#ffd400; --cream:#fff6e6; --yel:#ffd400; --ink:#141414;
     --ctrl:186px; /* 下のボタン部分の高さ */
   }
   html.jump body{visibility:hidden}
@@ -54,14 +55,13 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
   body{font-family:"Zen Old Mincho",serif;color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
   /* ===== Canvaのビジュアル ===== */
-  .visual{position:fixed;left:50%;top:var(--top,0px);width:var(--w,100vw);aspect-ratio:1080/1512;transform:translateX(-50%);overflow:hidden}
-  .visual::after{ /* 左右と下を背景色になじませる */
+  /* 画像は縦長（1125×2000）を、画面いっぱいに敷く（はみ出た左右は少し切れる） */
+  .visual{position:fixed;left:50%;top:0;bottom:0;width:var(--w,100vw);transform:translateX(-50%);overflow:hidden}
+  .visual::after{ /* 横長の画面のときだけ、左右を背景色になじませる */
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(90deg,var(--bg) 0,transparent var(--edge,0%),transparent calc(100% - var(--edge,0%)),var(--bg) 100%),
-               linear-gradient(180deg,transparent 80%,var(--bg) 100%),
-               linear-gradient(0deg,transparent calc(100% - var(--tfade,0%)),var(--bg) 100%)}
+    background:linear-gradient(90deg,var(--bg) 0,transparent var(--edge,0%),transparent calc(100% - var(--edge,0%)),var(--bg) 100%)}
   .shot{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
-  .shot img{width:100%;height:100%;display:block;transform-origin:50% 35%}
+  .shot img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 0;transform-origin:50% 35%}
   .shot.on{opacity:1}
   .shot.on img{animation:enter 1.1s cubic-bezier(.2,.8,.2,1) both, breathe 9s 1.1s ease-in-out infinite alternate}
   @keyframes enter{from{transform:scale(1.14)}to{transform:scale(1)}}
@@ -78,55 +78,73 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
 
   /* 本物のロゴを上にのせる */
   .head{position:absolute;left:0;right:0;top:0;height:12%;display:flex;align-items:center;justify-content:space-between;
-    padding:calc(env(safe-area-inset-top) + 2%) 5% 0;background:linear-gradient(180deg,rgba(26,15,9,.75) 0%,rgba(26,15,9,.35) 60%,transparent 100%)}
+    padding:calc(env(safe-area-inset-top) + 2%) 5% 0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 100%)}
   .head img{height:68%;max-height:58px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-  .num{font:500 12px Oswald;letter-spacing:.15em;color:rgba(246,239,226,.75);text-align:right;line-height:1.1}
+  .num{font:500 12px Oswald;letter-spacing:.15em;color:#fff;text-align:right;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .num b{display:block;font-size:24px;color:var(--gold);font-weight:500}
 
   canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 
   /* ===== ボタン・タブ ===== */
   .ctrl{position:fixed;left:0;right:0;bottom:0;padding:22px 18px calc(env(safe-area-inset-bottom) + 14px);
-    background:linear-gradient(180deg,transparent,rgba(26,15,9,.92) 26%,var(--bg) 60%);text-align:center}
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.35) 40%,rgba(0,0,0,.55));text-align:center}
   .start{position:relative;width:min(100%,380px);height:64px;border-radius:999px;cursor:pointer;
-    border:1.5px solid rgba(255,230,170,.9);
-    background:linear-gradient(180deg,#ffd27a 0%,#f2a24a 48%,#d9622b 100%);color:#2a1206;
+    border:2px solid var(--ink);
+    background:linear-gradient(180deg,#fff27a 0%,#ffd400 50%,#f2b800 100%);color:var(--ink);
     font:900 20px/1 "Zen Old Mincho";letter-spacing:.14em;
-    box-shadow:0 5px 0 #8a3a12,0 0 0 4px rgba(232,135,58,.18),0 10px 34px rgba(232,135,58,.55);
+    box-shadow:0 5px 0 var(--ink),0 0 0 4px rgba(255,212,0,.25),0 10px 34px rgba(255,212,0,.5);
     overflow:hidden;animation:pulse 2.4s ease-in-out infinite;transition:transform .1s,box-shadow .1s}
-  .start::before{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid rgba(255,197,61,.8);
+  .start::before{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid rgba(255,212,0,.9);
     animation:ring 2.4s ease-out infinite}
   .start::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 3s infinite}
   @keyframes pulse{50%{transform:scale(1.025)}}
   @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.35)}}
   @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
-  .start:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3a12,0 6px 20px rgba(232,135,58,.5);animation:none}
+  .start:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),0 6px 20px rgba(255,212,0,.5);animation:none}
   .start span{display:inline-block}
   .start .ico{margin-right:10px;font-size:14px;vertical-align:2px;animation:nudge 1s infinite}
   @keyframes nudge{50%{transform:translateX(4px)}}
   .start .lbl.swap{animation:lbl .45s cubic-bezier(.2,.8,.3,1)}
   @keyframes lbl{from{opacity:0;transform:translateY(10px)}}
-  .note{margin:9px 0 12px;font-size:11.5px;letter-spacing:.12em;color:rgba(246,239,226,.7)}
+  .note{margin:11px 0 12px;font-size:12px;font-weight:700;letter-spacing:.12em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 
   .tabs{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:4px;border-radius:16px;max-width:380px;margin:0 auto;
-    background:rgba(255,255,255,.05);border:1px solid rgba(232,135,58,.45)}
+    background:rgba(0,0,0,.55);border:1.5px solid var(--yel)}
   .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));border-radius:12px;
-    background:linear-gradient(180deg,rgba(232,135,58,.95),rgba(180,83,26,.95));box-shadow:0 0 16px rgba(232,135,58,.45);
+    background:var(--yel);box-shadow:0 0 16px rgba(255,212,0,.45);
     transition:transform .5s cubic-bezier(.5,1.5,.4,1)}
-  .tab{position:relative;border:0;background:none;cursor:pointer;padding:9px 4px 8px;color:rgba(246,239,226,.7);
+  .tab{position:relative;border:0;background:none;cursor:pointer;padding:9px 4px 8px;color:rgba(255,255,255,.85);
     font:700 14.5px/1.1 "Zen Old Mincho";letter-spacing:.08em;transition:color .3s}
   .tab small{display:block;margin-top:3px;font:500 9.5px Oswald;letter-spacing:.3em;opacity:.8}
-  .tab.on{color:#fff}
+  .tab.on{color:var(--ink)}
 
   /* ===== スタート演出 ===== */
   .curtain{position:fixed;inset:0;z-index:50;
-    background:radial-gradient(circle at 50% 45%,#3a1a08 0%,var(--bg) 60%);opacity:0;pointer-events:none}
+    background:radial-gradient(circle at 50% 45%,#ffd400 0%,#f2b800 35%,var(--bg) 75%);opacity:0;pointer-events:none}
   .curtain.go{animation:cur .35s .15s both}
   @keyframes cur{to{opacity:1}}
   @keyframes sun{from{transform:scale(.2) rotate(-180deg)}to{transform:none}}
   .visual.zoom .shot.on img{animation:zoom .8s cubic-bezier(.6,0,.4,1) forwards}
   @keyframes zoom{to{transform:scale(1.5)}}
+
+  /* ===== まるい再生ボタン（YouTubeのように、絵の上に置く） ===== */
+  .play{position:absolute;z-index:5;left:var(--px,50%);top:var(--py,50%);transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:9px;border:0;background:none;cursor:pointer;
+    transition:left .55s cubic-bezier(.5,1.4,.4,1),top .55s cubic-bezier(.5,1.4,.4,1),opacity .3s}
+  .play .disc{position:relative;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#fff59a,#ffd400 55%,#f2b800);border:3px solid var(--ink);
+    box-shadow:0 6px 0 var(--ink),0 12px 30px rgba(0,0,0,.45);animation:pulse 2.4s ease-in-out infinite}
+  .play .disc::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(255,212,0,.95);animation:ring 2.4s ease-out infinite}
+  .play .tri{width:0;height:0;margin-left:8px;border-style:solid;border-width:18px 0 18px 30px;border-color:transparent transparent transparent var(--ink)}
+  .play:active .disc{transform:translateY(4px);box-shadow:0 2px 0 var(--ink),0 6px 18px rgba(0,0,0,.4);animation:none}
+  .play .lbl{padding:7px 18px 8px;border-radius:999px;background:var(--yel);color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);
+    font:900 17px/1.1 "Zen Old Mincho";letter-spacing:.12em;white-space:nowrap}
+  .play .lbl.swap{animation:lbl .45s cubic-bezier(.2,.8,.3,1)}
+  .play .note{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9)}
+  .visual.zoom .play{opacity:0}
+  /* 下はタブだけの細い帯 */
+  .ctrl{padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))!important}
 
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
@@ -136,13 +154,12 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
   <div id="shots"></div>
   <div class="glow"></div>
   <div class="sweep" id="sweep"></div>
+  <button class="play" id="start" aria-label="スタート"><span class="disc"><i class="tri"></i></span><span class="lbl" id="lbl"></span><span class="note" id="note"></span></button>
   <div class="head"><img id="logo" alt="INDIAN'S STEAK HOUSE 名駅南店"><div class="num"><b id="num">01</b>/ <span id="total">02</span></div></div>
 </div>
 <canvas id="fx"></canvas>
 
 <div class="ctrl" id="ctrl">
-  <button class="start" id="start"><span class="ico">▶</span><span class="lbl" id="lbl"></span></button>
-  <p class="note" id="note"></p>
   <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
 </div>
 
@@ -162,15 +179,10 @@ CONTENTS.forEach((c,i)=>{
 /* 画面の高さに合わせて、絵の文字がボタンに隠れないよう幅を決める */
 function layout(){
   const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
-  const textBottom=0.80;                    // 絵の中の説明文はおよそ上から80%まで
-  const maxW=(vh-ctrl+30)/(1512/1080*textBottom);
-  const w=Math.min(vw,520,maxW);
+  /* スマホは画面いっぱい。横長の画面（PC・タブレット）は、縦長の絵の幅まで */
+  const w=Math.min(vw, vh*1125/2000);
   document.documentElement.style.setProperty('--w',w+'px');
   document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
-  /* 縦長の画面で下が空くときは、絵を少し下げてまん中に（上は背景色になじませる） */
-  const free=vh-ctrl-w*1512/1080*textBottom, top=Math.max(0,Math.min(free*0.5,vh*0.12));
-  document.documentElement.style.setProperty('--top',top+'px');
-  document.documentElement.style.setProperty('--tfade', top>0 ? '6%' : '0%');
   cv.width=vw*DPR; cv.height=vh*DPR; cx.setTransform(DPR,0,0,DPR,0,0); W=vw; H=vh;
 }
 
@@ -187,6 +199,7 @@ function select(i,fx){
   $('num').textContent=String(i+1).padStart(2,'0');
   const l=$('lbl'); l.textContent=c.btn; l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap');
   $('note').textContent=c.note;
+  const pl=c.play||[50,50]; $('visual').style.setProperty('--px',pl[0]+'%'); $('visual').style.setProperty('--py',pl[1]+'%');
   if(fx){
     記録('タブを見た', c.tab);
     const s=$('sweep'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
