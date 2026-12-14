@@ -620,6 +620,23 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .to-top { position: fixed; z-index: 25; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px; border-radius: 999px;
     background: rgba(26,15,9,.82); border: 1.5px solid #f5b82e; color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .to-top:active { transform: scale(.95); }
+/* ===== ジムビーム：赤×白の太いセリフ文字 ===== */
+.th-beam { --Y: #e3241b; }
+.th-beam .res-hero { color: #fff; background: radial-gradient(circle at 72% 42%, #e8261e, #bf1218 55%, #7c0a0f) !important; min-height: 520px; }
+.th-beam .res-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; opacity: .25; pointer-events: none;
+    background-image: radial-gradient(rgba(0,0,0,.6) 1px, transparent 1.4px); background-size: 5px 5px; }
+.th-beam .beam-bg { position: absolute; z-index: 0; right: -40px; top: 60px; font-family: 'Rye', serif; font-size: 150px; line-height: .9; color: rgba(40,0,0,.45); transform: rotate(-10deg); pointer-events: none; white-space: nowrap; }
+.th-beam .res-kicker { background: #fff !important; color: #bf1218 !important; }
+.th-beam .res-type { color: #fff; }
+.th-beam .res-name { color: #fff !important; font-family: 'Rye', 'Dela Gothic One', serif; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.th-beam .res-catch { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.th-beam .beam-no1 { position: absolute; z-index: 3; left: 18px; bottom: 70px; margin: 0; font-family: 'Rye', serif; font-size: 60px; line-height: .9; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.th-beam .beam-no1 small { display: block; font-size: 26px; }
+.th-beam .beam-no1 span { display: block; font-size: 28px; letter-spacing: .02em; margin-top: 4px; }
+.th-beam .res-art { z-index: 2; right: 8px; bottom: 14px; width: 40%; height: 360px; }
+.th-beam .res-art.photo img { transform: rotate(10deg); filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
+.th-beam .btn { color: #fff !important; box-shadow: 0 6px 0 #7c0a0f !important; }
+.th-beam .order { box-shadow: 0 6px 0 #7c0a0f !important; }
 /* ふたりが合う理由：写真の代わりにマッチ率 */
 .reason .pair.mp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pair.mp .mrate { flex: none; text-align: center; color: var(--red); line-height: 1; }
@@ -860,7 +877,7 @@ function burst() {
 }
 
 // ---------- 結果 ----------
-const THEME = { '恵那山': 'enasan', '翠': 'sui', '角': 'kaku', '浜ちゃん': 'hama', '松ちゃん': 'matsu', 'ハッスル': 'hustle' };
+const THEME = { 'ジムビーム': 'beam', '恵那山': 'enasan', '翠': 'sui', '角': 'kaku', '浜ちゃん': 'hama', '松ちゃん': 'matsu', 'ハッスル': 'hustle' };
 function heroDeco(d, meat) {
     const L = d['見た目'], P = !!d['ヒーロー写真'] && !d['動画'];
     if (P && L === '浜ちゃん') return `<p class="nande">なんでやねん！</p>`;
@@ -869,6 +886,8 @@ function heroDeco(d, meat) {
     if (L === '恵那山') return `<span class="stampx">TOP SECRET</span>
         ${d['動画'] || P ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
     if (L === '翠') return `<span class="kanji-sui">翠</span><div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
+    if (L === 'ジムビーム') return `<span class="beam-bg" aria-hidden="true">JIM<br>BEAM</span>
+        <p class="beam-no1"><small>World&#96;s</small>No.1<span>BOURBON</span></p>`;
     if (L === '角') return `${Array.from({ length: 12 }, (_, i) => `<i class="bub" style="left:${(i * 37) % 100}%;width:${8 + (i % 4) * 6}px;height:${8 + (i % 4) * 6}px;animation-delay:${i * .35}s"></i>`).join('')}
         <p class="chip-y">${esc(d['帯の文字'] || 'SUNTORY WHISKY 角瓶 ─ since 1937')}</p>`;   // 帯の文字は data.json で変えられる
     if (L === '浜ちゃん') return `<p class="nande">なんでやねん！</p>${HARISEN}<span class="bashi">バシッ！</span>`;
