@@ -286,6 +286,7 @@ img { display: block; }
 .award + .award { border-top: 1px dashed rgba(255,255,255,.15); }
 .award .medal { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 14px; color: #222; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.4); }
 .award.silver .medal { background: radial-gradient(circle at 35% 30%, #fff, #c9ccd4 45%, #8d919b); }
+.award.bronze .medal { background: radial-gradient(circle at 35% 30%, #ffe2c4, #d08a4e 45%, #8a4f22); }
 .award.gold .medal { background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c94c 45%, #b8860b); }
 .award b { display: block; font-size: 14px; }
 .award small { font-size: 11.5px; color: rgba(255,255,255,.65); }
@@ -619,6 +620,15 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .to-top { position: fixed; z-index: 25; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px; border-radius: 999px;
     background: rgba(26,15,9,.82); border: 1.5px solid #f5b82e; color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .to-top:active { transform: scale(.95); }
+/* ふたりが合う理由：写真の代わりにマッチ率 */
+.reason .pair.mp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pair.mp .mrate { flex: none; text-align: center; color: var(--red); line-height: 1; }
+.pair.mp .mrate small { display: block; font-size: 11px; font-weight: 900; letter-spacing: .1em; margin-bottom: 2px; }
+.pair.mp .mrate b { font-family: 'Oswald', sans-serif; font-size: 44px; font-weight: 700; }
+.pair.mp .mrate i { font-style: normal; font-size: 22px; margin-left: 1px; }
+.second .s-rate { flex: none; font-style: normal; font-size: 10px; font-weight: 900; text-align: center; color: var(--gold); line-height: 1.1; }
+.second .s-rate b { display: block; font-family: 'Oswald', sans-serif; font-size: 20px; }
+.award-img { display: block; width: 120px; margin: 4px auto 10px; }
 .to-top[hidden] { display: none; }
 .q-head { padding-right: 78px; }   /* 右上の TOP ボタンと重ならないように */
 </style>
@@ -640,7 +650,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
             
             
             <button class="btn" id="btnStart">マッチング スタート ▶</button>
-            <p class="note">質問は4つだけ・約20秒 ／ ※写真はイメージです</p>
+            <p class="note">質問は5つだけ・約25秒 ／ ※写真はイメージです</p>
         </div>
     </section>
 
@@ -756,6 +766,12 @@ function scores(meatName, picks) {
         return { d, i, v, base: (d['肉との相性'] || {})[meatName] || 0 };
     }).sort((a, b) => b.v - a.v || b.base - a.base || a.i - b.i);
 }
+let TOP_PCT = 95;   // いちばん合うお酒のマッチ率（95〜99%。マッチング演出のときに決まる）
+function matchPct(d) {   // 1位は TOP_PCT、2杯目以降は 90〜95%（1位との点差が小さいほど高い）
+    const sc = scores(ans.meat['名前'], ans.picks), s = sc.find(x => x.d === d);
+    if (!s || s === sc[0]) return TOP_PCT;
+    return Math.max(90, Math.min(95, TOP_PCT - 1 - (sc[0].v - s.v)));
+}
 const pctOf = (s, top) => Math.min(99, 86 + Math.round(13 * s.v / Math.max(1, top)) - (s === undefined ? 0 : 0));
 
 // ---------- TOP ----------
@@ -781,14 +797,12 @@ function buildMeat() {
         react(esc(ans.meat['ひとこと'])); await sleep(750); showQ(0);
     };
 }
-// 年代は、速達ガチャ便のアンケートとこの診断で共通（この端末に保存）。どちらかで答えていれば、もう聞かない
-const AGE_KEY = 'shared_age';
-const sharedAge = () => { try { return localStorage.getItem(AGE_KEY) || ''; } catch (e) { return ''; } };
+// 性別・年齢は、この診断でもいつも聞く。答えはこの端末に保存し、速達ガチャ便のアンケートで最初から選んでおく
+const AGE_KEY = 'shared_age', GENDER_KEY = 'shared_gender';
 const isAgeQ = (Q) => /年齢|年代/.test(String(Q['見出し'] || '') + String(Q['質問文'] || ''));
 let QS = null;   // 質問の並び（はじめに1回だけ決める。とちゅうで変わらないように）
 function allQ() { return QS || (QS = buildQ()); }
-function buildQ() { const q = D['質問'], sm = x => x['選択肢'].some(o => o['色']); const age = sharedAge(), me = (D['あなたについての質問'] || []).filter(Q => !(isAgeQ(Q) && Q['選択肢'].some(o => o['名前'] === age)));
-    return q.filter(x => !sm(x)).concat(me, q.filter(sm)); }
+function buildQ() { const q = D['質問'], sm = x => x['選択肢'].some(o => o['色']); return q.filter(x => !sm(x)).concat(D['あなたについての質問'] || [], q.filter(sm)); }
 function showQ(k) {
     const Q = allQ()[k]; if (!Q) return startMatch();
     const total = allQ().length + 1;
@@ -808,7 +822,7 @@ function showQ(k) {
     $('qOpts').onclick = async (e) => {
         const b = e.target.closest('[data-n]'); if (!b) return;
         const o = O[+b.dataset.n]; ans.picks[k] = o;
-        if (isAgeQ(Q)) try { localStorage.setItem(AGE_KEY, o['名前']); } catch (_) {}   // 速達ガチャ便でも使う
+        try { if (isAgeQ(Q)) localStorage.setItem(AGE_KEY, o['名前']); else if (/性別/.test(String(Q['見出し'] || '') + String(Q['質問文'] || ''))) localStorage.setItem(GENDER_KEY, o['名前']); } catch (_) {}   // 速達ガチャ便でも使う
         記録('回答', (k + 2) + '：' + o['名前']); if (o['ひとこと']) react(esc(o['ひとこと'])); else b.classList.add('pick');
         await sleep(750); showQ(k + 1);
     };
@@ -827,7 +841,7 @@ async function startMatch() {
     await sleep(800); const ph = top.d['ヒーロー写真'] || top.d['ポスター'] || top.d['写真'];   // マッチのカード：動画のお酒はポスター（静止画）
     $('mtDrink').innerHTML = (ph ? `<img class="mt-photo" src="${ph}" alt="">` : glassSVG(top.d['見た目'], 'mt')) + `<div class="cap">${esc(top.d['名前'])}</div>`;
     await sleep(500); burst();
-    const target = 92 + Math.min(7, top.v - (sc[1] ? sc[1].v : 0) + 3); let n = 0;
+    const target = 95 + Math.min(4, top.v - (sc[1] ? sc[1].v : 0)); TOP_PCT = target; let n = 0;   // 95〜99%
     const t = setInterval(() => { n = Math.min(target, n + 4); $('mtPct').textContent = n; if (n >= target) clearInterval(t); }, 30);
     await sleep(1200);   // マッチング演出は合計 約2.5秒（前は 約3.5秒）
     記録('結果', top.d['名前'], Object.assign({ お肉: ans.meat['名前'] }, profile()));
@@ -856,7 +870,7 @@ function heroDeco(d, meat) {
         ${d['動画'] || P ? '' : `<svg class="mtn" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V130l60-40 50 26 90-90 70 64 40-20 90 60v70z" fill="#1b2230"/><path d="M0 200v-40l80-30 70 22 80-50 90 46 80-20v72z" fill="#0d1118"/></svg>`}`;
     if (L === '翠') return `<span class="kanji-sui">翠</span><div class="bota"><span>柚子</span><span>緑茶</span><span>生姜</span></div>`;
     if (L === '角') return `${Array.from({ length: 12 }, (_, i) => `<i class="bub" style="left:${(i * 37) % 100}%;width:${8 + (i % 4) * 6}px;height:${8 + (i % 4) * 6}px;animation-delay:${i * .35}s"></i>`).join('')}
-        <p class="chip-y">SUNTORY WHISKY 角瓶 ─ since 1937</p>`;
+        <p class="chip-y">${esc(d['帯の文字'] || 'SUNTORY WHISKY 角瓶 ─ since 1937')}</p>`;   // 帯の文字は data.json で変えられる
     if (L === '浜ちゃん') return `<p class="nande">なんでやねん！</p>${HARISEN}<span class="bashi">バシッ！</span>`;
     if (L === '松ちゃん') return `<p class="kinniku">筋肉！</p><img class="mi-flex" src="${D['お店']['仲人（全身）']}" alt="">${[[60, 150], [40, 330], [150, 260]].map(([x, y], i) => `<span class="musc" style="left:${x}%;top:${y}px;animation-delay:${i * .3}s">💪</span>`).join('')}`;
     if (L === 'ハッスル') return `${Array.from({ length: 22 }, (_, i) => `<i class="star" style="left:${(i * 41) % 100}%;top:${(i * 23) % 60}%;animation-delay:${(i % 5) * .4}s"></i>`).join('')}<p class="fly">🚀 NAGOYA NIGHT ── TAKE OFF</p>`;
@@ -865,7 +879,7 @@ function heroDeco(d, meat) {
 function extras(d) {   // お酒ごとの追加の見せ場（受賞・トピック・蔵の話・つくり方・公式の写真）
     let h = '';
     if (d['おすすめ']) h += `<div class="card rec"><h4>おすすめの飲み方</h4><p>${esc(d['おすすめ'])}</p>${d['スペック'] ? `<small>${esc(d['スペック'])}</small>` : ''}</div>`;
-    if (d['受賞']) h += `<div class="card"><h4>🏅 受賞歴</h4>${d['受賞'].map(a => `<div class="award ${a['メダル']}"><span class="medal">${esc(a['年'])}</span><div><b>${esc(a['名前'])}</b><small>${esc(a['補足'] || '')}</small></div></div>`).join('')}</div>`;
+    if (d['受賞']) h += `<div class="card"><h4>🏅 受賞歴</h4>${d['受賞の画像'] ? `<img class="award-img" src="${d['受賞の画像']}" alt="">` : ''}${d['受賞'].map(a => `<div class="award ${a['メダル']}"><span class="medal">${esc(a['年'])}</span><div><b>${esc(a['名前'])}</b><small>${esc(a['補足'] || '')}</small></div></div>`).join('')}</div>`;
     if (d['トピック']) h += `<div class="card topic"><h4>TOPICS</h4><b>${esc(d['トピック']['見出し'])}</b><p>${esc(d['トピック']['本文'])}</p></div>`;
     const st = d['蔵の話'];
     if (st) h += `<div class="card story"><h4>${esc(st['見出し'] || '蔵のこと')}</h4>
@@ -878,7 +892,6 @@ function extras(d) {   // お酒ごとの追加の見せ場（受賞・トピッ
 }
 function profile() {   // 「あなたについての質問」（性別・年齢など）の答え
     const o = {}; (D['あなたについての質問'] || []).forEach(Q => { const k = allQ().indexOf(Q), a = ans.picks[k]; if (a) { const t = String(Q['質問文']).replace(/<[^>]*>/g, ''); o[/性別/.test(t) ? '性別' : /年齢/.test(t) ? '年齢' : t.slice(0, 20)] = a['名前']; } });
-    if (!o['年齢'] && sharedAge()) o['年齢'] = sharedAge();   // 年齢を聞かなかった（速達ガチャ便で答えた）ときは、その答え
     return o;
 }
 function showResult(d, pct) {
@@ -901,8 +914,8 @@ function showResult(d, pct) {
     </div>
     <div class="res-body">
         <div class="reason"><img class="mi" src="${D['お店']['仲人（上半身）']}" alt="Mr.Indian"><div class="rbub">
-            <div class="pair"><img src="${meat['画像']}" alt=""><span class="h">♥</span><span class="g">${drinkThumb(d, 'pr')}</span>
-            <div class="t"><small>MATCH!</small><b>${esc(M)} ×<br><span class="dn">${esc(d['名前']).replace(/^(ド[SM]な|夜の)(.+)$/, '$1<span class="nb">$2</span>')}</span></b></div></div>
+            <div class="pair mp"><div class="t"><small>MATCH!</small><b>${esc(M)} ×<br><span class="dn">${esc(d['名前']).replace(/^(ド[SM]な|夜の)(.+)$/, '$1<span class="nb">$2</span>')}</span></b></div>
+            <div class="mrate"><small>マッチ率</small><b>${pct}<i>%</i></b></div></div>
             <h4>♥ ふたりが合う理由</h4><p>${esc(reason)}</p><small>── Mr.Indian</small></div></div>
         <div class="card prof2"><p class="p-en">PROFILE</p><h3 class="p-name">${esc(d['名前'])}</h3>
             <div class="p-tiles"><div><small>種類</small><b>${esc(d['種類'])}</b></div><div><small>出身</small><b>${esc(d['出身'])}</b></div></div>
@@ -910,7 +923,7 @@ function showResult(d, pct) {
             ${d['英語の説明'] ? `<p class="p-eng">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
         <div class="order"><small>この画面をスタッフに見せてね</small><b>「${esc(d['名前'])}」<br>ください！</b><span>${esc(M)}と一緒に、どうぞ。</span></div>
-        ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><i>›</i></button></div>` : ''}
+        ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><em class="s-rate">マッチ率<b>${matchPct(second.d)}%</b></em><i>›</i></button></div>` : ''}
         <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">${FROM_TOP ? '🏠 TOPに戻る（速達ガチャ便もどうぞ）' : 'トップへ'}</button></div>
         <p class="note">${esc(D['お店']['写真の注意'] || '')}　${esc(D['お店']['注意書き'])}</p>
     </div>`;
@@ -920,7 +933,7 @@ function showResult(d, pct) {
         if (b.dataset.act === 'top') { if (FROM_TOP) backTop(); else show('top'); return; }
         if (b.dataset.meat) ans.meat = D['お肉'].find(m => m['名前'] === b.dataset.meat) || ans.meat;
         const nd = D['お酒'].find(x => x['名前'] === b.dataset.name);
-        if (nd) { 記録('詳しく見た', nd['名前']); const s = scores(ans.meat['名前'], ans.picks).find(x => x.d === nd); showResult(nd, Math.min(99, 88 + (s ? s.base : 3) * 2)); }
+        if (nd) { 記録('詳しく見た', nd['名前']); showResult(nd, matchPct(nd)); }
     };
     show('result');
 }
