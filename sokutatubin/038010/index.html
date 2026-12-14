@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rye&family=Yomogi&family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<script>/* TOPから来たとき（?from=top）は、このページのはじめの画面を一瞬も出さない（読みこみ中のちらつき防止） */
+if (/[?&]from=top(&|$)/.test(location.search)) document.documentElement.classList.add('from-top');</script>
 <style>
 /* ==================================================================
    ▼ 色（INDIAN'S STEAK HOUSE の世界観：こげ茶のレンガ・マスタード色のロゴ・赤・ルート66の青緑） ▼
@@ -26,6 +28,7 @@
 html, body { margin: 0; height: 100%; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body { position: fixed; inset: 0; }
 #s-drive { touch-action: none; }
+html.from-top #s-opening { visibility: hidden; }   /* TOPから来たときは、はじめの画面を出さない */
 img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 body { background: var(--night); color: #fff; font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; overflow: hidden; height: 100dvh; }
 button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
@@ -1105,9 +1108,9 @@ function checkSurvey() {   // Q1・Q2 に答えると、ガチャ（大人向け
     $('surveyNote').textContent = ok ? 'ありがとう！ 引くガチャをえらんでね' : 'Q1・Q2 に答えると、ガチャをえらべます';
 }
 $('qComment').addEventListener('input', checkSurvey);
-function startRun() {   // 季節えらびはなし：いまの季節で、すぐ出発（アンケートはお店に着いてから）
+function startRun(now) {   // 季節えらびはなし：いまの季節で、すぐ出発（アンケートはお店に着いてから）
     mode = currentSeason();
-    goJourney();
+    goJourney(now);
 }
 function submitSurvey(course) {   // アンケートの最後で 大人／子ども をえらんだら → 送信して、すぐガチャのマシンへ
     if (!(survey.gender && survey.age)) return;
@@ -1146,7 +1149,8 @@ function heroVideo() {   // トップの背景：今の季節の名古屋テレ�
 heroVideo();
 
 // ---------------- お店へ向かう旅（出発の動画はなし。まぶしく光って、すぐ走り出す） ----------------
-function goJourney() {
+function goJourney(now) {
+    if (now) { show('drive'); return; }   // TOPから来たとき：光らずに、すぐ走り出す
     const f = $('flash');
     f.classList.add('on');
     setTimeout(() => { show('drive'); setTimeout(() => f.classList.remove('on'), 80); }, 250);
@@ -1292,7 +1296,7 @@ const Fresh = (() => {
 // ==================================================================
 const OVERLAP = 0.24;     // 画像どうしを重ねる幅（画像の横はばに対する割合）。広いほどなめらかにつながる
 const HOLD_S = 2.5;        // 名所で立ち止まる時間（秒）。いまは止まる所なし（shop.js の stop を外した）
-const LEG_S = 3;          // 出発→お店まで走る時間（秒）。途中で止まらず最短で到着（前は 5秒＋途中で2.5秒停止）
+const LEG_S = 4;          // 出発→お店まで走る時間（秒）。途中で止まらず到着（前は 5秒＋途中で2.5秒停止）
 const EASE_A = 0.06, EASE_B = 0.14;   // 走り出し・止まる前の、ゆっくりの長さ（区間の割合）
 function legEase(u) {   // 区間の進み具合（0〜1）→ 道のりの割合。走り出しと止まる前だけゆっくり、あとは一定の速さ
     const A = 1 - EASE_A / 2 - EASE_B / 2;
@@ -2297,7 +2301,7 @@ const MyCard = (() => {
     記録.画面 = 画面名.opening;
     if (FROM_TOP) {
         document.querySelectorAll('[data-go="opening"]').forEach(b => { b.textContent = '🏠 TOPに戻る（肉×酒マッチングもどうぞ）'; });
-        記録('はじめた'); startRun();
+        記録('はじめた'); startRun(true);
     }
 })();
 })();
