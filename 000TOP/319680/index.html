@@ -31,7 +31,7 @@ const SUN  = SAKE + "photo/mark.svg";
 
 const CONTENTS = [
   { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
-    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約25秒", url: BEER, id: "beer" },
+    btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約20秒", url: BEER, id: "beer" },
   { tab: "日本酒診断",   en: "SAKE", img: "photo/top_sake.webp",
     btn: "診断をはじめる",   note: "質問は5つだけ・約40秒", url: SAKE, id: "sake" },
 ];
@@ -220,7 +220,7 @@ $('start').onclick=()=>{
   記録('選んだ', c.tab);
   burst(); navigator.vibrate&&navigator.vibrate([10,40,20]);
   $('visual').classList.add('zoom'); $('curtain').classList.add('go');
-  setTimeout(()=>{ 記録.移動(go(c)); },550);
+  setTimeout(()=>{ 記録.移動(go(c)); },300);
 };
 addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
 
@@ -233,6 +233,12 @@ $('visual').addEventListener('touchend',e=>{
 });
 
 addEventListener('resize',layout); layout();
+/* ===== 先読み：TOPを見ている間に、各コンテンツのページと最初の画像を読みこんでおく（押したらすぐ始まる） ===== */
+addEventListener('load',()=>setTimeout(()=>{
+  const m=new Date().getMonth()+1, se=m>=3&&m<=5?'haru':m>=6&&m<=8?'natsu':m>=9&&m<=11?'aki':'fuyu';
+  const list=[...CONTENTS.map(c=>c.url), BEER+'photo/gaikan.webp', '../../sokutatubin/image/truck.webp', '../../sokutatubin/image/nagoya_'+se+'.webp'];
+  list.forEach(u=>{ const l=document.createElement('link'); l.rel='prefetch'; l.href=u; document.head.appendChild(l); });
+},300));
 /* ===== 記録と、はじめに選ぶタブ ===== */
 const from = CONTENTS.findIndex(c => c.id === BACK);           // どのコンテンツから戻ってきたか
 記録.はじめる({ コンテンツ:'top', 版, 来た道: BACK ? 'コンテンツから' : 'QR',
