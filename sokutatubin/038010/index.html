@@ -1102,6 +1102,12 @@ document.querySelectorAll('.q-opts').forEach(g => g.addEventListener('click', (e
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     checkSurvey();
 }));
+function prefillAge() {   // 肉×酒マッチングで年齢に答えていたら、Q2 を最初から選んでおく
+    let a = ''; try { a = localStorage.getItem('shared_age') || ''; } catch (e) {}
+    const v = a === '35歳未満' ? '34歳以下' : a === '35歳以上' ? '35歳以上' : '';
+    if (!v || survey.age) return;
+    survey.age = v; document.querySelectorAll('[data-q="age"] button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); checkSurvey();
+}
 function checkSurvey() {   // Q1・Q2 に答えると、ガチャ（大人向け／お子様向け）をえらべる
     const ok = survey.gender && survey.age;
     document.querySelectorAll('#surveyCourse button').forEach(b => { b.disabled = !ok; });
@@ -1116,6 +1122,7 @@ function submitSurvey(course) {   // アンケートの最後で 大人／子ど
     if (!(survey.gender && survey.age)) return;
     survey.comment = $('qComment').value.trim().slice(0, 100);
     記録('アンケート', '', { 性別: survey.gender, 年齢: survey.age, ひとこと: survey.comment });
+    try { localStorage.setItem('shared_age', survey.age === '34歳以下' ? '35歳未満' : '35歳以上'); } catch (e) {}   // 肉×酒マッチングで年齢を聞かないように
     sendSurvey();   // スプレッドシートへ（お店に到着 → アンケート のタイミングで送る）
     Gacha.start(course);
 }
@@ -1186,7 +1193,7 @@ const Gacha = (() => {
     function open() {   // 「ガチャを引く」→ 今日まだならアンケートへ（アンケートの最後で 大人／子ども をえらぶ）
         preload();
         const r = load();
-        if (!r) { show('survey'); return; }
+        if (!r) { prefillAge(); show('survey'); return; }
         show('gacha'); pane('gAgain');   // 今日もう引いた人は「また明日ひいてね！」（アンケートは出さない）
         記録('ガチャ（今日はもう引いた）', r.win ? 'あたり' : 'はずれ', { コース: GACHA[r.course] ? GACHA[r.course].label : '' });
     }
