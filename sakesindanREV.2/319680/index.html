@@ -370,6 +370,11 @@ b{color:inherit}
 .floor{height:4px;margin:0 2px;border-radius:2px;background:linear-gradient(90deg,rgba(240,140,60,.2),rgba(240,140,60,.7),rgba(240,140,60,.2))}
 .tap-hint{text-align:center;font-size:14px;color:var(--muted);margin-top:10px;opacity:0;transition:opacity .5s}
 .tap-hint.show{opacity:1}
+.nomi{margin:14px auto 0;max-width:340px;padding:12px 14px;border-radius:14px;text-align:center;font-size:14.5px;font-weight:700;line-height:1.7;color:#f4ede1;
+  background:rgba(232,135,58,.14);border:1.5px dashed rgba(232,135,58,.75);opacity:0;transform:translateY(10px);transition:all .6s}
+.nomi.show{opacity:1;transform:none}
+.nomi .k{display:block;font-size:12px;letter-spacing:.2em;color:#e8873a}
+.nomi b{color:#ffd08a}
 
 /* 次のページへのボタン */
 .nexts{display:flex;flex-direction:column;gap:10px;margin-top:22px;position:relative;z-index:1;opacity:0;transform:translateY(14px);transition:all .6s}
@@ -1135,7 +1140,7 @@ button{min-height:44px}
     <p class="intro-sub"></p>
     <div class="intro-cta" style="margin-top:16px">
       <button class="btn-main shine" id="startBtn">診断をはじめる</button>
-      <div class="intro-note">質問は3つだけ・約30秒</div>
+      <div class="intro-note">質問は3つだけ・約20秒</div>
     </div>
   </section>
 
@@ -1183,11 +1188,12 @@ button{min-height:44px}
       <div class="floor"></div>
     </div>
     <div class="tap-hint" id="tapHint">お酒をタッチすると、スタッフに見せる画面になります</div>
+    <div class="nomi" id="nomi"></div>
 
     <div class="nexts" id="nexts">
       <button class="nx main" data-go="items"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4M10.5 2.5v3.2c0 1-3.5 2.6-3.5 6.3v8.2c0 .9.7 1.3 1.5 1.3h7c.8 0 1.5-.4 1.5-1.3V12c0-3.7-3.5-5.3-3.5-6.3V2.5"/><path d="M7 14h10"/></svg></span><span><b>お酒をくわしく見て選ぶ</b><small>一覧から、気になるお酒を選べます</small></span></button>
     </div>
-    <a class="btn-top" data-top href="#">🏠 TOPに戻る<small>速達生ビールのヒミツもどうぞ（約25秒）</small></a>
+    <a class="btn-top" data-top href="#">🏠 TOPに戻る<small>速達生ビールのヒミツもどうぞ（約20秒）</small></a>
     <button class="retry" data-retry>↺ もう一度診断する</button>
   </section>
 
@@ -1195,7 +1201,7 @@ button{min-height:44px}
   <section class="screen" id="items">
     <div class="page-head"><img class="mlogo" id="mlogo" alt=""><h2>あなたにおすすめの日本酒</h2><p>気になるお酒をタッチしてください</p></div>
     <div class="ilist" id="ilist"></div>
-    <a class="btn-top" data-top href="#">🏠 TOPに戻る<small>速達生ビールのヒミツもどうぞ（約25秒）</small></a>
+    <a class="btn-top" data-top href="#">🏠 TOPに戻る<small>速達生ビールのヒミツもどうぞ（約20秒）</small></a>
     <button class="retry" data-retry>↺ もう一度診断する</button>
   </section>
 
@@ -1232,7 +1238,7 @@ button{min-height:44px}
 <script src="../../kiroku.js"></script>
 <script>
 /* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
-const 版 = '2026-12-08';
+const 版 = '2026-12-14';
 /* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
 window.記録 = window.記録 || (function(){ const f = () => {}; f.はじめる = f; f.店舗 = '';
   f.リンク = (u, a) => u + '?' + new URLSearchParams(a) + location.hash; f.移動 = u => location.href = u; return f; })();
@@ -1393,15 +1399,15 @@ async function pick(i, tileEl, e){
   記録('回答', allQ()[step].step + '：' + o.label);
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
   if (o.react) toast(o.react);
-  await sleep(1050);
+  await sleep(750);
   step++; busy = false;
   if (step < allQ().length){ renderQuestion(); 記録.画面 = '質問' + (step + 1); } else runAnalyze();
 }
 
 let toastT;
-function toast(msg){
+function toast(msg, ms){
   const r = $('react'); r.textContent = msg; r.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => r.classList.remove('show'), 1300);
+  clearTimeout(toastT); toastT = setTimeout(() => r.classList.remove('show'), ms || 1000);
 }
 
 /* ---------- 分析中：選んだ3枚がくるくる回って1つに ---------- */
@@ -1419,8 +1425,8 @@ async function runAnalyze(){
   // 3つの丸のイラストが、ころころ入れ替わってから、選んだ答えで止まる（香り→味→料理の順）
   const roll = async (o, qi) => {
     const opts = QUESTIONS[qi].options, img = o.querySelector('img'), inner = o.querySelector('div');
-    let wait = 55, k = answers[qi] + 1;
-    const stopAt = 170 + qi * 55;
+    let wait = 45, k = answers[qi] + 1;
+    const stopAt = 130 + qi * 40;
     while (wait < stopAt){
       img.src = opts[k++ % opts.length].img;
       img.classList.remove('tick'); void img.offsetWidth; img.classList.add('tick');
@@ -1431,9 +1437,9 @@ async function runAnalyze(){
     mi = Math.min(qi + 1, msgs.length - 1); setMsg();
   };
   await Promise.all(os.map((o, i) => roll(o, i)));
-  await sleep(300);
+  await sleep(200);
   mix.classList.add('merge');
-  await sleep(450);
+  await sleep(350);
   showResult();
 }
 /* 大波がざぶんと画面を覆い、引いていくと結果が現れる */
@@ -1488,6 +1494,9 @@ async function showResult(){
   $('nexts').classList.remove('show');
   buildItems(TOP);
   const 順位 = {}; TOP.slice(0, 3).forEach((d, k) => 順位[(k + 1) + '位'] = d.name);
+  // 次に飲む日本酒の提案（1位、そのあとは2位で飲みくらべ）
+  $('nomi').classList.remove('show');
+  $('nomi').innerHTML = TOP[1] ? `<span class="k">おすすめの飲み方</span>次に飲む日本酒は<b>${TOP[0].name}</b>！<br>そのあとは<b>${TOP[1].name}</b>で飲みくらべも。` : '';
   記録('結果', T.name, Object.assign({}, profile(), 順位));
 
   show('result');
@@ -1499,9 +1508,9 @@ async function showResult(){
 
   // タイプ発表のあと、ランキングまで自動でスクロールして発表
   $('skip').classList.add('on');
-  await sleep(2200); if (my !== runId) return;
+  await sleep(1600); if (my !== runId) return;
   $('result').scrollTo({ top: $('rankTitle').offsetTop - 10, behavior: reduce ? 'auto' : 'smooth' });
-  await sleep(450); if (my !== runId) return;
+  await sleep(350); if (my !== runId) return;
   await revealPodium(TOP, my); if (my !== runId) return;
   finishReveal();
 }
@@ -1521,6 +1530,7 @@ function finishReveal(){
   $('spot').classList.add('on');
   $('drum').textContent = 'いちばん合う1杯！';
   $('tapHint').classList.add('show');
+  $('nomi').classList.add('show');
   $('nexts').classList.add('show');
   $('tabs').classList.add('on');
 }
@@ -1567,7 +1577,7 @@ async function revealPodium(top, my){
     const c = $('podium').querySelector('.p' + (i + 1));
     say(i === 0 ? '第1位は……' : `第${i + 1}位は…`);
     c.classList.add('go');                       // 空が明けて、太陽が昇っていく
-    await sleep(i === 0 ? 1200 : 1000); if (my !== runId) return;
+    await sleep(i === 0 ? 950 : 700); if (my !== runId) return;
     c.classList.add('done'); splash(c);          // きらっ
     if (navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
     await sleep(200); if (my !== runId) return;
@@ -1583,7 +1593,7 @@ async function revealPodium(top, my){
       confetti('#e8873a', .5);
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch(_){}
     }
-    await sleep(i === 0 ? 500 : 350); if (my !== runId) return;
+    await sleep(i === 0 ? 400 : 250); if (my !== runId) return;
   }
   $('tapHint').classList.add('show');
 }
@@ -1699,7 +1709,7 @@ function goPage(id){
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) goPage(g.dataset.go);
   if (e.target.closest('#skip')){ finishReveal(); return; }
-  if (e.target.closest('[data-retry]')){ 記録('もう一度診断した'); runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
+  if (e.target.closest('[data-retry]')){ $('nomi').classList.remove('show'); 記録('もう一度診断した'); runId++; $('skip').classList.remove('on'); closeDetail(); $('staff').classList.remove('open'); $('tabs').classList.remove('on'); step = 0; answers = []; renderQuestion(); show('question'); }
 });
 
 function countUp(node, to){
@@ -1753,15 +1763,16 @@ $('backBtn').onclick = () => {
 
 $('startBtn').disabled = true;
 const FROM_TOP = new URLSearchParams(location.search).get('from') === 'top';
+const VIA_BEER = new URLSearchParams(location.search).get('via') === 'beer';   // 速達便（ビール）の最後から来た
 if (FROM_TOP) document.body.classList.add('fromtop');
-記録.はじめる({ コンテンツ:'sake', 版 });
+記録.はじめる({ コンテンツ:'sake', 版, 来た道: VIA_BEER ? 'ビールから' : undefined });
 記録.画面 = 'はじめの画面';
 loadData().then(() => {
   splitTitle(); applyPhrase();
   allQ().forEach(q => q.options.forEach(o => { if (o.img){ const i = new Image(); i.src = o.img; } }));
-  if (EXTRA.length) document.querySelector('.intro-note').textContent = `質問は${allQ().length}つだけ・約40秒`;
+  if (EXTRA.length) document.querySelector('.intro-note').textContent = `質問は${allQ().length}つだけ・約30秒`;
   $('startBtn').disabled = false;
-  if (FROM_TOP){ 記録('はじめた'); step = 0; answers = []; renderQuestion(); show('question'); }
+  if (FROM_TOP){ 記録('はじめた'); step = 0; answers = []; renderQuestion(); show('question'); if (VIA_BEER) toast('次に飲む日本酒を探しましょう！', 2200); }
   document.body.classList.remove('fromtop');
 }).catch(err => {
   document.body.classList.remove('fromtop');
