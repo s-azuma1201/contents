@@ -197,13 +197,29 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .end-list { display: grid; gap: 6px; margin: 14px 0 16px; text-align: left; }
 .end-list p { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 900; background: rgba(255,255,255,.07); border: 1px solid rgba(255,197,61,.35); }
 .end-list b { font-family: 'Oswald', sans-serif; color: var(--gold); margin-right: 8px; }
-.end-body { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+.end-body { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
 .totop-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(7,8,15,.92) 30%, var(--night)); }
 #s-end:not(.active) .totop-bar { display: none; }
 .btn-top { display: block; width: 100%; padding: 16px 10px; border-radius: 999px; font-size: 19px; font-weight: 900; letter-spacing: .12em; color: #2a1600; text-align: center; text-decoration: none;
     background: linear-gradient(180deg, #ffe08a, #ffc53d 55%, #f0a020); box-shadow: 0 5px 0 #8a5200, 0 10px 30px rgba(255,197,61,.45); animation: pulse 1.6s ease-in-out infinite; }
 .btn-top small { display: block; margin-top: 3px; font-size: 12px; letter-spacing: .08em; opacity: .8; }
 .end-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+/* ▼ 次に飲む日本酒は（日本酒診断へのおさそい） ▼ */
+.sake-card { margin: 4px 0 6px; padding: 14px 12px 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(232,135,58,.22), rgba(255,255,255,.05) 60%); border: 1.5px solid rgba(232,135,58,.7); }
+.sake-card .sk-kick { margin: 0; font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: .3em; color: #ffb36b; }
+.sake-card h3 { margin: 4px 0 2px; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.35; }
+.sake-card h3 span { color: #ffb36b; }
+.sk-note { margin: 6px 0 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: #d6d9e8; }
+.sk-row { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 112px; margin: 8px 0 2px; }
+.sk-row:empty { display: none; }
+.sk-btl { position: relative; width: 28px; height: 106px; flex: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); opacity: 0; animation: skIn .5s cubic-bezier(.3,1.5,.5,1) var(--d, 0s) forwards; }
+.sk-btl img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sk-btl i { position: absolute; left: 9%; width: 82%; top: 56%; height: 36%; display: flex; align-items: center; justify-content: center; background: #fbf6ea; border-top: 1.5px solid #c9a35a; border-bottom: 1.5px solid #c9a35a;
+    writing-mode: vertical-rl; font-style: normal; font-weight: 900; font-size: 9px; line-height: 1; color: #1b1714; white-space: nowrap; overflow: hidden; }
+@keyframes skIn { from { opacity: 0; transform: translateY(18px) scale(.8); } to { opacity: 1; transform: none; } }
+.btn-sake { background: linear-gradient(180deg, #ffc58a, #e8873a 55%, #c4621c) !important; box-shadow: 0 5px 0 #7a3a0c, 0 10px 30px rgba(232,135,58,.5) !important; animation: pulseSake 1.6s ease-in-out infinite !important; }
+@keyframes pulseSake { 50% { box-shadow: 0 5px 0 #7a3a0c, 0 10px 40px rgba(232,135,58,.9); } }
+.btn-sub { display: block; margin: 10px auto 0; font-size: 13px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.75); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
@@ -329,9 +345,17 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
                 <p><b>02</b>綺麗なグラス</p>
                 <p><b>03</b>ハッピーリング</p>
             </div>
+            <!-- ▼ 次に飲む日本酒は（日本酒診断へ。お酒の名前は日本酒診断の data.json から自動で出ます） ▼ -->
+            <div class="sake-card" id="sakeCard">
+                <p class="sk-kick">NEXT DRINK</p>
+                <h3>次に飲む<span>日本酒</span>は、<br>決まりましたか？</h3>
+                <div class="sk-row" id="skRow"></div>
+                <p class="sk-note jp-phrase">数ある日本酒の中から、<wbr>串に合う1杯を<wbr>質問に答えるだけでご提案します（約30秒）</p>
+            </div>
             <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button></div>
         </div>
-        <div class="totop-bar"><a class="btn-top" id="btnTop" href="../../000TOP/319680/">🏠 TOPに戻る<small>日本酒診断もどうぞ（約40秒）</small></a>
+        <div class="totop-bar"><a class="btn-top btn-sake" id="btnSake" href="../../sakesindanREV.2/319680/">🍶 次に飲む日本酒を診断する<small>数ある日本酒の中から、あなたに合う1杯を・約30秒</small></a>
+            <a class="btn-sub" id="btnTop" href="../../000TOP/319680/">🏠 TOPに戻る</a>
         </div>
     </section>
 </div>
@@ -822,6 +846,25 @@ const Story = (() => {
         記録.移動($('btnTop').href);
     });
     if (q.get('from') === 'top') { 記録('はじめた'); show('drive'); }
+})();
+
+// ▼ 次に飲む日本酒は：日本酒診断へ（TOPを通らず、すぐ質問から始まる）
+(function toSake() {
+    const SAKE_DIR = '../../sakesindanREV.2/' + ID + '/';
+    $('btnSake').href = 記録.リンク(SAKE_DIR, { from: 'top', via: 'beer' });
+    $('btnSake').addEventListener('click', (e) => {
+        e.preventDefault();
+        Log.send('to_sake', '日本酒診断へ'); 記録('日本酒診断へ');
+        記録.移動($('btnSake').href);
+    });
+    // お店の日本酒を、一升瓶の絵で並べる（読めなければ、瓶の列は出さない）
+    fetch(SAKE_DIR + 'data.json').then(r => r.json()).then(D => {
+        const list = (D['日本酒'] || []).slice().sort(() => Math.random() - .5).slice(0, 7);
+        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        $('skRow').innerHTML = list.map((s, k) => `<span class="sk-btl" style="--d:${(.15 + k * .08).toFixed(2)}s"><img src="../../sakesindanREV.2/image/bottle_${/茶/.test(s['瓶の色'] || '') ? 'brown' : 'green'}.png" alt=""><i>${esc((s['ラベル（大きい文字）'] || s['銘柄'] || '').slice(0, 4))}</i></span>`).join('');
+    }).catch(() => {});
+    // 最後の画面に来るころには読みこみ済みに（先読み）
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = SAKE_DIR; document.head.appendChild(l);
 })();
 })();
 </script>
