@@ -415,7 +415,8 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .hg-head { position: relative; margin: 0 0 6px; font-size: 11.5px; font-weight: 900; line-height: 1.3; color: #fff; }
 .hg-head b { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 22px; color: var(--gold); letter-spacing: .04em; }
 .hg-head small { display: inline-block; margin-left: 5px; vertical-align: 1px; padding: 2px 7px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; }
-.hg-p { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; font-size: 11.5px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+.hg-p { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; font-size: 11px; font-weight: 900; line-height: 1.3; }
+.hg-p span { min-width: 0; }   /* 景品の文字は、はばが足りなければ折り返す */
 .hg-p i { flex: none; font-style: normal; padding: 1px 6px; border-radius: 5px; background: var(--gold); color: #2a1600; font-size: 10px; }
 .hg-p.kid i { background: #9be0ff; color: #0f3d5c; }
 .hero-days .row .lab { line-height: 1.2; }
@@ -477,7 +478,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .g-ticket { position: relative; width: 100%; max-width: 330px; margin: 6px auto 0; padding: 16px 14px 14px; border-radius: 12px; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 0 0 4px var(--gold), 0 14px 30px rgba(0,0,0,.6); }
 .g-ticket::before, .g-ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #1a0f09; border: 3px solid var(--ink); }
 .g-ticket::before { left: -14px; } .g-ticket::after { right: -14px; }
-.g-ticket .l1 { margin: 0; font-size: 14px; font-weight: 900; color: #8a3a12; }
+.g-ticket .l1 { margin: 0; font-size: 18px; font-weight: 900; color: #8a3a12; }
 .g-ticket .l2 { margin: 2px 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 27px; line-height: 1.3; color: var(--red); }
 .g-ticket .l3 { margin: 0; font-size: 12px; font-weight: 700; color: #6a4a34; }
 .g-lose-msg { margin: 6px 0 0; font-size: 16px; font-weight: 900; line-height: 1.7; color: #e8eaf6; }
@@ -496,6 +497,9 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .g-again-img { width: 150px; border-radius: 16px; border: 3px solid var(--gold); box-shadow: 0 10px 24px rgba(0,0,0,.6); transform: rotate(-4deg); filter: grayscale(.35) brightness(.85); }
 .g-again-t { margin: 18px 0 14px; font-family: 'Dela Gothic One', sans-serif; font-size: 36px; line-height: 1.3; text-align: center; color: var(--gold); text-shadow: 0 3px 0 #7a3a00, 0 0 20px rgba(0,0,0,.8); }
 #gAgain .mi-say { width: 100%; max-width: 340px; }
+.g-mi { width: 100%; max-width: 340px; margin: 14px auto 0; text-align: left; }   /* 結果の Mr.インディアン */
+.g-mi img { width: 78px; animation: hgBob 2.6s ease-in-out infinite; }
+.g-mi p { font-size: 14px; }
 .g-conf { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .g-conf i { position: absolute; top: -20px; width: 8px; height: 14px; opacity: .9; animation: gFall linear infinite; }
 @keyframes gFall { to { transform: translateY(110vh) rotate(720deg); } }
@@ -525,8 +529,8 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
                 <img class="hg-img" src="image/gacha_top.webp" alt="速達生ビールガチャ">
                 <div class="hg-tx">
                     <p class="hg-head">お店に着いたら<small>1日1回</small><br><b>ガチャ！</b></p>
-                    <p class="hg-p"><i>大人</i>生ビール1杯無料券</p>
-                    <p class="hg-p kid"><i>子ども</i>お菓子引換券</p>
+                    <p class="hg-p"><i>大人</i><span>次回使える<br>生ビール・ジムビーム<br>1杯無料券</span></p>
+                    <p class="hg-p kid"><i>子ども</i>お菓子無料！</p>
                 </div>
             </div>
         </div>
@@ -541,7 +545,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         <div class="qa">
             <p class="qa-kicker">Questionnaire</p>
             <h2 class="qa-title">ガチャの前に、<br>ちょっとだけ教えてね</h2>
-            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">インディアン、きみのこと知りたい。</span><wbr><span class="nb">答えたら、すぐガチャ。</span></p></div>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">ちょっと待った！</span><wbr><span class="nb">ガチャの前に、3秒だけ質問タイム。</span><wbr><span class="nb">答えた人に、運が向く…気がする！</span></p></div>
             <div class="q">
                 <p class="q-lab"><span>Q1</span>性別</p>
                 <div class="q-opts" data-q="gender"><button data-v="男性">男性</button><button data-v="女性">女性</button></div>
@@ -556,11 +560,11 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             </div>
             <p class="q-lab" style="margin:18px 0 8px"><span>GO</span>引くガチャをえらぶ</p>
             <div class="g-course" id="surveyCourse">
-                <button data-course="adult" disabled><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール1杯無料券</span></span></button>
-                <button data-course="kid" class="kid" disabled><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子引換券</span></span></button>
+                <button data-course="adult" disabled><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール・ジムビーム1杯無料券</span></span></button>
+                <button data-course="kid" class="kid" disabled><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子無料！</span></span></button>
             </div>
             <p class="op-note" id="surveyNote">Q1・Q2 に答えると、ガチャをえらべます</p>
-            <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたりの画面をスクリーンショットして、本日お会計のときにレジでお見せください</p>
+            <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたったら、お会計のときにレジでその画面を見せてね</p>
         </div>
     </section>
 
@@ -711,7 +715,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         <div class="g-pane" id="gAgain" hidden>
             <img class="g-again-img" src="image/gacha_top.webp" alt="">
             <p class="g-again-t">また明日<br>ひいてね！</p>
-            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">ガチャは 1日1回。</span><wbr><span class="nb">今日はもう引いた。</span><wbr><span class="nb">明日も来てほしい！</span></p></div>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">今日の運、もう使い切った！</span><wbr><span class="nb">続きは明日。</span><wbr><span class="nb">インディアン、待ってる！</span></p></div>
             <div class="g-foot"><button class="btn-ghost" data-go="opening">トップへ</button></div>
         </div>
         <!-- 6-3. 結果（あたり／はずれ）。日付と時刻はいまの時刻を1秒ごとに表示 -->
@@ -837,11 +841,11 @@ const FALLBACK_SHOP = {
     name: 'インディアンズ 名駅南店',
     start: { place: '出発', title: '新鮮な生ビール、配達中！', text: '新鮮な生ビールを積んで出発！ 運転するのは、おなじみ Mr.インディアン。', say: 'インディアン、運転する！' },
     stops: [
-        { spot: 'nagoya', name: '名古屋テレビ塔', title: '名駅南店は、もうすぐ！', say: 'もうすぐ到着。ガチャ、楽しみにしてて！',
+        { spot: 'nagoya', name: '名古屋テレビ塔', title: '名駅南店は、もうすぐ！', say: 'テレビ塔見えた！ ビール、まだキンキン。ガチャ、もうすぐ！',
           text: 'テレビ塔が見えてきた。新鮮な生ビールを届けたら、お店でガチャが引けるよ！' }
     ],
     goal: { bg: 'front', sign: true, title: 'インディアンズ 名駅南店に到着！', text: '工場出荷後2日〜3日以内の、新鮮な生ビールをお届け！ さあ、ガチャを引こう。',
-        say: 'インディアン、うそつかない。ビール、新鮮なまま届いた！' },
+        say: '到着ーー！！ インディアン、うそつかない。ビール、鮮度そのまま！' },
     counter: false,
     videos: []
 };
@@ -1102,11 +1106,13 @@ document.querySelectorAll('.q-opts').forEach(g => g.addEventListener('click', (e
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     checkSurvey();
 }));
-function prefillAge() {   // 肉×酒マッチングで年齢に答えていたら、Q2 を最初から選んでおく
-    let a = ''; try { a = localStorage.getItem('shared_age') || ''; } catch (e) {}
+function prefillAge() {   // 肉×酒マッチングで性別・年齢に答えていたら、Q1・Q2 を最初から選んでおく
+    let a = '', g = ''; try { a = localStorage.getItem('shared_age') || ''; g = localStorage.getItem('shared_gender') || ''; } catch (e) {}
     const v = a === '35歳未満' ? '34歳以下' : a === '35歳以上' ? '35歳以上' : '';
-    if (!v || survey.age) return;
-    survey.age = v; document.querySelectorAll('[data-q="age"] button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); checkSurvey();
+    const set = (q, val) => { survey[q] = val; document.querySelectorAll(`[data-q="${q}"] button`).forEach(x => x.setAttribute('aria-pressed', x.dataset.v === val)); };
+    if (v && !survey.age) set('age', v);
+    if ((g === '男性' || g === '女性') && !survey.gender) set('gender', g);
+    checkSurvey();
 }
 function checkSurvey() {   // Q1・Q2 に答えると、ガチャ（大人向け／お子様向け）をえらべる
     const ok = survey.gender && survey.age;
@@ -1122,7 +1128,7 @@ function submitSurvey(course) {   // アンケートの最後で 大人／子ど
     if (!(survey.gender && survey.age)) return;
     survey.comment = $('qComment').value.trim().slice(0, 100);
     記録('アンケート', '', { 性別: survey.gender, 年齢: survey.age, ひとこと: survey.comment });
-    try { localStorage.setItem('shared_age', survey.age === '34歳以下' ? '35歳未満' : '35歳以上'); } catch (e) {}   // 肉×酒マッチングで年齢を聞かないように
+    try { localStorage.setItem('shared_age', survey.age === '34歳以下' ? '35歳未満' : '35歳以上'); localStorage.setItem('shared_gender', survey.gender); } catch (e) {}
     sendSurvey();   // スプレッドシートへ（お店に到着 → アンケート のタイミングで送る）
     Gacha.start(course);
 }
@@ -1173,10 +1179,13 @@ $('btnStart').addEventListener('click', () => { 記録('はじめた'); startRun
 // ==================================================================
 const GACHA = {
     adult: { label: '大人向け', win: 10,   // あたりの確率（%）
-        prize: ['次回使える', '生ビール1杯 無料券', 'つぎのご来店で使えます'] },
+        prize: ['次回使える', '生ビール・ジムビーム<br>1杯無料券', '会計時にレジでこちらの画面を見せて<br>引換券をもらってね♪'],
+        say: '<span class="nb">次の1杯は、</span><wbr><span class="nb">インディアンのおごり！</span><br><span class="nb">また会いに来てネ♪</span><wbr><span class="nb">いっしょにカンパイしよう！</span>' },
     kid:   { label: 'お子様向け', win: 50,
-        prize: ['お菓子と交換できる', 'お菓子引換券', 'レジでお菓子と交換します'] }
+        prize: ['', 'おいしーい<br>お菓子無料！', '会計時にレジでこちらの画面を見せて<br>お菓子をもらってね♪'],
+        say: '<span class="nb">レジで交換したあと、</span><br><span class="nb">インディアンのこと</span><wbr><span class="nb">考えながら</span><wbr><span class="nb">食べてネ♪</span>' }
 };
+const GACHA_LOSE_SAY = '<span class="nb">インディアン、うそつかない。</span><br><span class="nb">今日は運がなかっただけ！</span><wbr><span class="nb">お肉食べて、</span><wbr><span class="nb">明日リベンジだ！</span>';   // はずれのときの Mr.インディアン
 const Gacha = (() => {
     const KEY = 'sokutatubin_gacha_' + SHOP_ID;   // この端末に保存する名前（お店ごと）
     const v = $('gVideo');
@@ -1238,10 +1247,11 @@ const Gacha = (() => {
         $('gRes').innerHTML = `<p class="shop">${esc(SHOP.name)}</p>
             <span class="course${kid ? ' kid' : ''}">${kid ? '🍭' : '🍺'} ${c.label}ガチャ</span>` + (r.win
             ? `<p class="emo"><span>🎉</span><span class="big">あたり！</span><span>🎉</span></p>
-               <div class="g-ticket"><p class="l1">${c.prize[0]}</p><p class="l2">${c.prize[1]}</p><p class="l3">${c.prize[2]}</p></div>
-               <div class="g-how"><p class="g-how-t"><span class="cam">📸</span>今すぐ<br>スクショしてね！</p><p class="g-how-s">この画面を、本日お会計のときに<br>レジでお見せください</p><small>※ 下の日付・時刻が入った画面が必要です<br>※ 画面を閉じると、もう表示できません</small></div>`
+               <div class="g-ticket">${c.prize[0] ? `<p class="l1">${c.prize[0]}</p>` : ''}<p class="l2">${c.prize[1]}</p></div>
+               <div class="g-how"><p class="g-how-t"><span class="cam">📸</span>今すぐ<br>スクショしてね！</p><p class="g-how-s">${c.prize[2]}</p><small>※ 下の日付・時刻が入った画面が必要です<br>※ 画面を閉じると、もう表示できません</small></div>`
             : `<p class="big">はずれ…</p>
-               <p class="g-lose-msg">ざんねん！<br>また明日、チャレンジしてね</p>`);
+               <p class="g-lose-msg">ざんねん！ でも今日の肉は、あたり確定！<br>また明日、チャレンジしてね</p>`)
+            + `<div class="mi-say g-mi"><img src="image/mr_indian_half.webp" alt="Mr.インディアン"><p><span class="mi-name">Mr.Indian</span>${r.win ? c.say : GACHA_LOSE_SAY}</p></div>`;   // どの結果にも Mr.インディアン
         $('gAt').innerHTML = `引いた日時：${fmt(new Date(r.at), false)}　｜　ガチャは1日1回`;
         $('gConf').innerHTML = r.win ? Array.from({ length: 36 }, () => `<i style="left:${rand(0, 100)}%;background:${pick(['#ffc53d', '#fff', '#e5322d', '#4fd0d6', '#ffe08a'])};animation-duration:${rand(2.6, 5.5)}s;animation-delay:${-rand(0, 5)}s"></i>`).join('') : '';
         pane('gResult');
@@ -1556,7 +1566,7 @@ const Drive = (() => {
         popTimer = setTimeout(one, 500);
     }
     // ときどき出る吹き出し
-    const LINES = ['インディアン、うそつかない！', 'ビール、新鮮なまま届く！', '鮮度バツグンのビール、飲んでほしい！', 'サントリー工場出荷後2日〜3日以内！', '肉に合う生、運んでる！', '名駅南まで、まっしぐら！', '着いたら、ガチャ引ける！'];   // 運転席の Mr.インディアンのセリフ
+    const LINES = ['ビールの泡より速く届ける！', '工場出荷2〜3日！ 鮮度は裏切らない！', 'インディアン、うそつかない！', '荷台の生ビール、キンキン！', '名駅南まで、まっしぐら！', '着いたらガチャ！ 運命、回す！', '肉に合う生、ただいま爆走中！'];   // 運転席の Mr.インディアンのセリフ
     let bubbleT = 3, bubbleOn = 0, lineN = 0;
     function bubble(dt) {
         const h = $('honk');
