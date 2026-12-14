@@ -25,7 +25,7 @@
 [hidden] { display: none !important; }   /* hidden をつけたボタンは、display の指定より優先して消す */
 html, body { margin: 0; height: 100%; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body { position: fixed; inset: 0; }
-#s-drive, #s-movie { touch-action: none; }
+#s-drive { touch-action: none; }
 img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 body { background: var(--night); color: #fff; font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; overflow: hidden; height: 100dvh; }
 button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
@@ -189,7 +189,6 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .op-note { margin: 8px 0 0; font-size: 11px; color: #9aa0b8; letter-spacing: .1em; text-align: center; }
 
 /* ▼ 1. 動画 ▼ */
-#s-movie { padding: 0; background: #000; }
 #movie { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .movie-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 20px max(84px, calc(env(safe-area-inset-bottom) + 70px)); text-align: center; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); opacity: 0; transform: translateY(12px); transition: opacity .8s, transform .8s; pointer-events: none; }
 .movie-cap.show { opacity: 1; transform: none; }
@@ -428,6 +427,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .g-course button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 14px; border-radius: 18px; text-align: left; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--red); transition: transform .1s; }
 .g-course button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--red); }
 .g-course button.kid { box-shadow: 4px 4px 0 #2a8fd8; }
+.g-course button:disabled { opacity: .4; filter: grayscale(.6); }   /* アンケートに答えるまで押せない */
 .g-course .ic { flex: none; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--gold); border: 2.5px solid var(--ink); }
 .g-course .kid .ic { background: #9be0ff; }
 .g-course .tx { flex: 1; min-width: 0; }
@@ -448,11 +448,13 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .to-top { position: fixed; z-index: 25; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px; border-radius: 999px;
     background: rgba(26,15,9,.82); border: 1.5px solid #f5b82e; color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .to-top:active { transform: scale(.95); }
-.to-top.low { top: calc(max(10px, env(safe-area-inset-top)) + 46px); }   /* 配達中は、上の「ゴール」表示の下に
+.to-top.low { top: calc(max(10px, env(safe-area-inset-top)) + 46px); }   /* 配達中は、上の「ゴール」表示の下に */
 #gVideoWrap { position: fixed; inset: 0; z-index: 30; background: #000; }
 #gVideoWrap[hidden] { display: none !important; }
 #gVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
-#gVideoWrap .movie-btn.skip { position: absolute; }
+#gVideoWrap .movie-btn.skip { position: absolute; left: 50%; right: auto; bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px)); transform: translateX(-50%);
+    min-width: 220px; white-space: nowrap; padding: 18px 34px; font-size: 22px; font-weight: 900; letter-spacing: .2em; color: #2a1600; background: var(--gold); border: 3px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,.55); }   /* 大きいスキップ */
+#gVideoWrap .movie-btn.skip:active { transform: translateX(-50%) scale(.96); }
 /* 結果 */
 #gResult { justify-content: space-between; overflow: hidden; background: #000; }
 #gResult::before { content: ''; position: absolute; left: 50%; top: 42%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; z-index: 0; pointer-events: none;
@@ -531,26 +533,31 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         </div>
     </section>
 
-    <!-- ▼ 0-2. アンケート ▼ -->
+    <!-- ▼ 0-2. アンケート（お店に着いて「ガチャを引く」を押したあと。最後に 大人向け／お子様向け をえらぶと、すぐガチャ） ▼ -->
     <section class="screen" id="s-survey">
         <div class="qa">
             <p class="qa-kicker">Questionnaire</p>
-            <h2 class="qa-title">出発の前に、<br>ちょっとだけ教えてね</h2>
-            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">インディアン、きみのこと知りたい。</span><wbr><span class="nb">答えたら、すぐ出発する。</span></p></div>
+            <h2 class="qa-title">ガチャの前に、<br>ちょっとだけ教えてね</h2>
+            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">インディアン、きみのこと知りたい。</span><wbr><span class="nb">答えたら、すぐガチャ。</span></p></div>
             <div class="q">
                 <p class="q-lab"><span>Q1</span>性別</p>
                 <div class="q-opts" data-q="gender"><button data-v="男性">男性</button><button data-v="女性">女性</button></div>
             </div>
             <div class="q">
                 <p class="q-lab"><span>Q2</span>年代</p>
-                <div class="q-opts" data-q="age"><button data-v="35歳以下">35歳以下</button><button data-v="35歳以上">35歳以上</button></div>
+                <div class="q-opts" data-q="age"><button data-v="34歳以下">34歳以下</button><button data-v="35歳以上">35歳以上</button></div>
             </div>
             <div class="q">
                 <p class="q-lab"><span>Q3</span>お店へのひとこと・ビールの感想<small class="q-opt">（任意）</small></p>
                 <textarea id="qComment" maxlength="100" rows="2" placeholder="例：ビールがキンキンで最高！"></textarea>
             </div>
-            <button class="btn-vino" id="btnSurvey" disabled>出発進行！ ›</button>
-            <p class="op-note" id="surveyNote">Q1・Q2 に答えると進めます</p>
+            <p class="q-lab" style="margin:18px 0 8px"><span>GO</span>引くガチャをえらぶ</p>
+            <div class="g-course" id="surveyCourse">
+                <button data-course="adult" disabled><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール1杯無料券</span></span></button>
+                <button data-course="kid" class="kid" disabled><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子引換券</span></span></button>
+            </div>
+            <p class="op-note" id="surveyNote">Q1・Q2 に答えると、ガチャをえらべます</p>
+            <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたりの画面をスクリーンショットして、本日お会計のときにレジでお見せください</p>
         </div>
     </section>
 
@@ -565,16 +572,6 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         </div>
     </section>
 
-    <!-- ▼ 1. 動画（工場出荷 → 速達便が出発） ▼ -->
-    <section class="screen" id="s-movie" aria-label="出発の動画">
-        <video id="movie" playsinline preload="none"></video>
-        <div class="movie-cap" id="movieCap">
-            <p>サントリー工場を出荷後<br><b>2日〜3日以内</b>に届く</p>
-            <h2>新鮮な生ビール、<br>お店へ出発！</h2>
-        </div>
-        <button class="movie-btn sound" id="btnSound" hidden>🔈 音を出す</button>
-        <button class="movie-btn skip" id="btnSkip">スキップ ›</button>
-    </section>
 
     <img src="image/truck_indians.webp" alt="" id="shipTruck" hidden>
     <!-- ▼ 2. お店へ向かう旅 ▼ -->
@@ -599,7 +596,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
         <div class="intro" id="intro">
             <img src="image/mr_indian_half.webp" alt="">
             <p class="t">出発進行！</p>
-            <p class="s jp-phrase">運転は Mr.インディアン<br>お店に着いたら ガチャが引ける！<br>右をタップで進む／左で戻る<br>トラックをタップすると加速＆ジャンプ！</p>
+            <p class="s jp-phrase">運転は Mr.インディアン<br>お店に着いたら ガチャが引ける！</p>
         </div>
     </section>
 
@@ -700,18 +697,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 
     <!-- ▼ 6. 速達生ビールガチャ（お店に着いたら。1人1日1回。結果はどこにも送信しない） ▼ -->
     <section class="screen" id="s-gacha" aria-label="速達生ビールガチャ">
-        <!-- 6-1. 大人向け／お子様向けをえらぶ -->
-        <div class="g-pane" id="gChoose">
-            <p class="qa-kicker">Fresh Beer Gacha</p>
-            <h2 class="qa-title" style="margin-bottom:12px">新鮮な生、届いた！<br>ガチャを引こう</h2>
-            <div class="mi-say"><img src="image/mr_indian_half.webp" alt=""><p><span class="mi-name">Mr.Indian</span><span class="nb">ガチャは 1日1回だけ。</span><wbr><span class="nb">どっちを引くか、えらべ。</span></p></div>
-            <div class="g-course">
-                <button data-course="adult"><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール1杯無料券</span></span></button>
-                <button data-course="kid" class="kid"><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子引換券</span></span></button>
-            </div>
-            <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたりの画面をスクリーンショットして、本日お会計のときにレジでお見せください</p>
-            <div class="g-foot"><button class="btn-ghost" data-go="opening">トップへ</button></div>
-        </div>
+        <!-- 6-1. 大人向け／お子様向けは、アンケートの最後でえらぶ（s-survey） -->
         <!-- 6-2. マシン（タップでスタート） -->
         <div class="g-pane" id="gMachine" hidden>
             <button class="g-machine" id="gPlay" aria-label="タップしてガチャをスタート"></button>
@@ -738,7 +724,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
     </section>
     <div id="gVideoWrap" hidden>
         <video id="gVideo" playsinline preload="none"></video>
-        <button class="movie-btn skip" id="gSkip">スキップ ›</button>
+        <button class="movie-btn skip" id="gSkip">スキップ ▶▶</button>
     </div>
 
     <div class="flash" id="flash" aria-hidden="true"></div>
@@ -747,7 +733,7 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 <script src="../../kiroku.js"></script>
 <script>
 /* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
-const 版 = '2026-12-11';
+const 版 = '2026-12-14';
 /* 店舗ID：このフォルダの名前（6桁）を自動で使います */
 const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || '038010';
 /* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
@@ -848,7 +834,7 @@ const FALLBACK_SHOP = {
     name: 'インディアンズ 名駅南店',
     start: { place: '出発', title: '新鮮な生ビール、配達中！', text: '新鮮な生ビールを積んで出発！ 運転するのは、おなじみ Mr.インディアン。', say: 'インディアン、運転する！' },
     stops: [
-        { spot: 'nagoya', name: '名古屋テレビ塔', title: '名駅南店は、もうすぐ！', stop: true, say: 'もうすぐ到着。ガチャ、楽しみにしてて！',
+        { spot: 'nagoya', name: '名古屋テレビ塔', title: '名駅南店は、もうすぐ！', say: 'もうすぐ到着。ガチャ、楽しみにしてて！',
           text: 'テレビ塔が見えてきた。新鮮な生ビールを届けたら、お店でガチャが引けるよ！' }
     ],
     goal: { bg: 'front', sign: true, title: 'インディアンズ 名駅南店に到着！', text: '工場出荷後2日〜3日以内の、新鮮な生ビールをお届け！ さあ、ガチャを引こう。',
@@ -1000,13 +986,6 @@ function enterShop() {   // お店に着いたら → 速達生ビールガチ�
     記録('お店に到着');
     Gacha.open();
 }
-// ▼ 出発の動画（sokunamatabi.mp4）：共通 → 専用 の順にさがし、見つかったときだけ流す（なければ、すぐ出発）
-let MOVIE_SRC = '';
-(function findMovie() {
-    const pv = document.createElement('video'); pv.preload = 'metadata'; pv.muted = true;
-    pv.addEventListener('loadedmetadata', () => { MOVIE_SRC = pv.currentSrc || pv.src; const n = $('routeNote'); if (n) n.textContent = '※ えらぶと出発の動画が流れます（音が出ます）'; });
-    loadFrom(pv, 'sokunamatabi.mp4');
-})();
 const STOP_MS = 8000;        // 1つの景色を走る時間（すぎると自動で次へ）
 // ▼ アンケートの送り先（Google Apps Script のURL）。空のままだと送信しません ▼
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbywUquCksD91EOG9taXWzUZ5ncoD0IhjIF4etILA__iK8Du0fMR5SpbyLtvPlSBIvddRg/exec';
@@ -1052,14 +1031,13 @@ function applyShop() {
 })();
 
 // ---------------- 画面の切り替え ----------------
-const 画面名 = { opening: 'はじめの画面', survey: 'アンケート', movie: '出発の動画', drive: '配達', gacha: 'ガチャ' };
+const 画面名 = { opening: 'はじめの画面', drive: '配達', survey: 'アンケート', gacha: 'ガチャ' };
 function show(name) {
     if (画面名[name]) 記録.画面 = 画面名[name];
-    $('toTop').hidden = name === 'opening' || name === 'movie'; $('toTop').classList.toggle('low', name === 'drive');   // はじめの画面・出発の動画では出さない
+    $('toTop').hidden = name === 'opening'; $('toTop').classList.toggle('low', name === 'drive');   // はじめの画面・出発の動画では出さない
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
     if (name !== 'drive') Drive.stop();
     if (name !== 'pour') Pour.stop();
-    if (name !== 'movie' && typeof Movie !== 'undefined') Movie.stop();
     if (name !== 'fresh' && typeof Fresh !== 'undefined') Fresh.stop();
     if (name === 'route') renderSeasons();
     if (name !== 'cheers') Cheers.stop();
@@ -1111,8 +1089,7 @@ $('seasonList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     mode = b.dataset.mode;
-    sendSurvey();
-    if (MOVIE_SRC) Movie.start(); else Movie.goJourney();   // 動画がなければ：まぶしく光って、そのまま旅へ
+    goJourney();
 });
 
 // ---------------- アンケート ----------------
@@ -1122,17 +1099,24 @@ document.querySelectorAll('.q-opts').forEach(g => g.addEventListener('click', (e
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     checkSurvey();
 }));
-function checkSurvey() {   // Q1〜Q3 すべてに答えると「次へ」
+function checkSurvey() {   // Q1・Q2 に答えると、ガチャ（大人向け／お子様向け）をえらべる
     const ok = survey.gender && survey.age;
-    $('btnSurvey').disabled = !ok; $('surveyNote').textContent = ok ? 'ありがとう！ さあ、出発しよう' : 'Q1・Q2 に答えると進めます';
+    document.querySelectorAll('#surveyCourse button').forEach(b => { b.disabled = !ok; });
+    $('surveyNote').textContent = ok ? 'ありがとう！ 引くガチャをえらんでね' : 'Q1・Q2 に答えると、ガチャをえらべます';
 }
 $('qComment').addEventListener('input', checkSurvey);
-function startRun() {   // 季節えらびはなし：いまの季節で、すぐ出発
-    mode = currentSeason(); sendSurvey();
-    if (MOVIE_SRC) Movie.start(); else Movie.goJourney();
+function startRun() {   // 季節えらびはなし：いまの季節で、すぐ出発（アンケートはお店に着いてから）
+    mode = currentSeason();
+    goJourney();
 }
-$('btnSurvey').addEventListener('click', () => { survey.comment = $('qComment').value.trim().slice(0, 100);
-    記録('アンケート', '', { 性別: survey.gender, 年齢: survey.age, ひとこと: survey.comment }); startRun(); });
+function submitSurvey(course) {   // アンケートの最後で 大人／子ども をえらんだら → 送信して、すぐガチャのマシンへ
+    if (!(survey.gender && survey.age)) return;
+    survey.comment = $('qComment').value.trim().slice(0, 100);
+    記録('アンケート', '', { 性別: survey.gender, 年齢: survey.age, ひとこと: survey.comment });
+    sendSurvey();   // スプレッドシートへ（お店に到着 → アンケート のタイミングで送る）
+    Gacha.start(course);
+}
+document.querySelectorAll('#surveyCourse [data-course]').forEach(b => b.addEventListener('click', () => submitSurvey(b.dataset.course)));
 function sendSurvey() {   // GAS_URL を入れると、スプレッドシートに送ります
     if (!GAS_URL) return;
     const ua = navigator.userAgent, device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'その他';
@@ -1161,41 +1145,13 @@ function heroVideo() {   // トップの背景：今の季節の名古屋テレ�
 }
 heroVideo();
 
-// ---------------- 動画 → お店へ向かう旅 ----------------
-const Movie = (() => {
-    const v = $('movie');
-    let going = false, guard = 0;
-    function start() {
-        going = false;
-        show('movie');
-        $('movieCap').classList.remove('show'); $('btnSound').hidden = true;
-        if (v.getAttribute('src') !== MOVIE_SRC) v.src = MOVIE_SRC;
-        try { v.currentTime = 0; } catch (e) {}
-        v.muted = false;
-        const p = v.play();
-        if (p && p.catch) p.catch(() => {   // 音つきで再生できないときは、音なしで再生
-            v.muted = true; $('btnSound').hidden = false;
-            v.play().catch(() => goJourney());
-        });
-        setTimeout(() => $('movieCap').classList.add('show'), 700);
-        clearTimeout(guard);
-        guard = setTimeout(() => { if (v.paused && !going) goJourney(); }, 4000);   // 動画が読めないときは旅へ
-    }
-    function goJourney() {
-        if (going) return; going = true;
-        clearTimeout(guard);
-        const f = $('flash');
-        f.classList.add('on');   // 動画の最後の光にあわせて、まぶしく光ってから旅へ
-        setTimeout(() => { v.pause(); show('drive'); setTimeout(() => f.classList.remove('on'), 80); }, 420);
-    }
-    v.addEventListener('ended', goJourney);
-    v.addEventListener('error', () => { if ($('s-movie').classList.contains('active')) goJourney(); });
-    v.addEventListener('timeupdate', () => { if (v.duration && v.duration - v.currentTime < 1.6) $('movieCap').classList.remove('show'); });
-    $('btnSkip').addEventListener('click', goJourney);
-    $('btnSound').addEventListener('click', () => { v.muted = false; $('btnSound').hidden = true; });
-    return { start, goJourney, stop() { v.pause(); } };
-})();
-$('btnStart').addEventListener('click', () => { 記録('はじめた'); show('survey'); });
+// ---------------- お店へ向かう旅（出発の動画はなし。まぶしく光って、すぐ走り出す） ----------------
+function goJourney() {
+    const f = $('flash');
+    f.classList.add('on');
+    setTimeout(() => { show('drive'); setTimeout(() => f.classList.remove('on'), 80); }, 250);
+}
+$('btnStart').addEventListener('click', () => { 記録('はじめた'); startRun(); });   // アンケートはお店に着いてから
 
 // ==================================================================
 // ▼ 速達生ビールガチャ（お店に着いたら引ける） ▼
@@ -1221,14 +1177,16 @@ const Gacha = (() => {
         try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); return r && r.day === dayKey(new Date()) ? r : null; } catch (e) { return null; }
     }
     function save(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
-    function pane(id) { ['gChoose', 'gMachine', 'gResult', 'gAgain'].forEach(k => { $(k).hidden = k !== id; }); $('s-gacha').scrollTop = 0; }
-    function open() {
-        show('gacha');
-        if (v.preload !== 'auto') { v.preload = 'auto'; v.src = LOCAL_DIR + 'gacha.mp4'; v.load(); }   // 動画は、ガチャ画面に来てから読みこむ
+    function pane(id) { ['gMachine', 'gResult', 'gAgain'].forEach(k => { $(k).hidden = k !== id; }); $('s-gacha').scrollTop = 0; }
+    function preload() { if (v.preload !== 'auto') { v.preload = 'auto'; v.src = LOCAL_DIR + 'gacha.mp4'; v.load(); } }   // 動画は、お店に着いてから読みこむ
+    function open() {   // 「ガチャを引く」→ 今日まだならアンケートへ（アンケートの最後で 大人／子ども をえらぶ）
+        preload();
         const r = load();
-        pane(r ? 'gAgain' : 'gChoose');   // 今日もう引いた人は「また明日ひいてね！」
-        if (r) 記録('ガチャ（今日はもう引いた）', r.win ? 'あたり' : 'はずれ', { コース: GACHA[r.course] ? GACHA[r.course].label : '' });
+        if (!r) { show('survey'); return; }
+        show('gacha'); pane('gAgain');   // 今日もう引いた人は「また明日ひいてね！」（アンケートは出さない）
+        記録('ガチャ（今日はもう引いた）', r.win ? 'あたり' : 'はずれ', { コース: GACHA[r.course] ? GACHA[r.course].label : '' });
     }
+    function start(c) { show('gacha'); preload(); if (load()) { pane('gAgain'); return; } choose(c); }
     function choose(c) { course = c; $('gMachineTag').textContent = (c === 'kid' ? '🍭 ' : '🍺 ') + GACHA[c].label + 'ガチャ'; pane('gMachine'); }
     function play() {
         if (playing) return;
@@ -1280,10 +1238,9 @@ const Gacha = (() => {
         tick(); clearInterval(clockT); clockT = setInterval(tick, 1000);
     }
     function tick() { $('gNow').innerHTML = fmt(new Date()); }
-    document.querySelectorAll('[data-course]').forEach(b => b.addEventListener('click', () => choose(b.dataset.course)));
     $('gPlay').addEventListener('click', play);
-    $('gBack').addEventListener('click', () => pane('gChoose'));
-    return { open, stop() { clearInterval(clockT); v.pause(); $('gVideoWrap').hidden = true; playing = false; } };
+    $('gBack').addEventListener('click', () => show('survey'));   // えらびなおす → アンケート（答えはそのまま）
+    return { open, start, stop() { clearInterval(clockT); v.pause(); $('gVideoWrap').hidden = true; playing = false; } };
 })();
 
 // ---------------- 店内：ビールの新鮮さが伝わるショート動画（1本ずつ順番に → 記念撮影へ） ----------------
@@ -1334,8 +1291,8 @@ const Fresh = (() => {
 //   右タップで次の景色へ（早送り）、左タップで前の景色へ。
 // ==================================================================
 const OVERLAP = 0.24;     // 画像どうしを重ねる幅（画像の横はばに対する割合）。広いほどなめらかにつながる
-const HOLD_S = 2.5;
-const LEG_S = 5;          // 出発→1か所目→2か所目→お店、どの区間も同じ時間（秒）で走る。景色の並びとは関係なし
+const HOLD_S = 2.5;        // 名所で立ち止まる時間（秒）。いまは止まる所なし（shop.js の stop を外した）
+const LEG_S = 3;          // 出発→お店まで走る時間（秒）。途中で止まらず最短で到着（前は 5秒＋途中で2.5秒停止）
 const EASE_A = 0.06, EASE_B = 0.14;   // 走り出し・止まる前の、ゆっくりの長さ（区間の割合）
 function legEase(u) {   // 区間の進み具合（0〜1）→ 道のりの割合。走り出しと止まる前だけゆっくり、あとは一定の速さ
     const A = 1 - EASE_A / 2 - EASE_B / 2;
@@ -1417,7 +1374,7 @@ class StripScene {   // トラックは左から右へ走り、景色は左へ�
         const s0 = this.segs[0].start + this.W / 2, D = this.goalPan - s0;
         this.holds = ps.map((i, k) => ({ i, pan: this.segs[i].st.hold ? Math.max(s0 + 40, this.segs[i].start + this.segs[i].w * 0.5) : s0 + D * (k + 1) / (ps.length + 1), done: false }));   // stop:true の所は、その景色のまん中（テレビ塔）で止まる
         const p = this.stopPans(), dist = p.map((x, k) => Math.abs(x - (k ? p[k - 1] : s0))), mx = Math.max(...dist, 1);
-        this.legDur = dist.map(d => clamp(LEG_S * d / mx, 3, LEG_S));   // 区間の長さに合わせた時間（短い区間はゆっくりすぎないように）
+        this.legDur = dist.map(d => clamp(LEG_S * d / mx, 1.5, LEG_S));   // 区間の長さに合わせた時間（短い区間はゆっくりすぎないように）
         this.holdT = 0; this.leg = 0; this.legT = 0; this.isHold = false; this.after = null;
     }
     startPan() { return this.segs[0].start + this.W / 2; }
@@ -1640,8 +1597,8 @@ const Drive = (() => {
                 size(); scene.setRoute(stops);
                 $('segs').innerHTML = scene.stopPans().map((_, k) => `<div><i id="seg${k}"></i></div>`).join('');   // 上のバーは、止まる所だけ
                 const intro = $('intro'); intro.classList.remove('hide');
-                introUntil = performance.now() + 1000;
-                setTimeout(() => intro.classList.add('hide'), 1000);
+                introUntil = performance.now() + 500;   // 「出発進行！」の案内（前は1秒）
+                setTimeout(() => intro.classList.add('hide'), 500);
                 running = true; last = performance.now(); raf = requestAnimationFrame(frame);
             });
         },
@@ -2333,14 +2290,14 @@ const MyCard = (() => {
 })();
 
 // ▼ TOP（あそびの入口：000TOP/店舗ID/）とのつなぎ ＋ 記録のはじまり
-//   TOPから来たとき（?from=top）は、このページの「出発進行！」を飛ばして、すぐアンケートへ。
+//   TOPから来たとき（?from=top）は、このページの「出発進行！」を飛ばして、すぐ配達（トラック）へ。
 //   ガチャ画面の「トップへ」は、端末ID・訪問ID・店舗IDを引きついで TOP に戻る（?back=beer）。
 (function topLink() {
     記録.はじめる({ コンテンツ: 'beer', 版 });
     記録.画面 = 画面名.opening;
     if (FROM_TOP) {
         document.querySelectorAll('[data-go="opening"]').forEach(b => { b.textContent = '🏠 TOPに戻る（肉×酒マッチングもどうぞ）'; });
-        記録('はじめた'); show('survey');
+        記録('はじめた'); startRun();
     }
 })();
 })();
