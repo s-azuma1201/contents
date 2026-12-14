@@ -529,8 +529,8 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
                 <img class="hg-img" src="image/gacha_top.webp" alt="速達生ビールガチャ">
                 <div class="hg-tx">
                     <p class="hg-head">お店に着いたら<small>1日1回</small><br><b>ガチャ！</b></p>
-                    <p class="hg-p"><i>大人</i><span>次回使える<br>生ビール・ジムビーム<br>1杯無料券</span></p>
-                    <p class="hg-p kid"><i>子ども</i>お菓子無料！</p>
+                    <p class="hg-p"><i>大人</i><span>次回使える<br>ジムビーム or 生ビール<br>1杯無料券</span></p>
+                    <p class="hg-p kid"><i>子ども</i>お菓子引き換え証</p>
                 </div>
             </div>
         </div>
@@ -560,8 +560,8 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
             </div>
             <p class="q-lab" style="margin:18px 0 8px"><span>GO</span>引くガチャをえらぶ</p>
             <div class="g-course" id="surveyCourse">
-                <button data-course="adult" disabled><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える 生ビール・ジムビーム1杯無料券</span></span></button>
-                <button data-course="kid" class="kid" disabled><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子無料！</span></span></button>
+                <button data-course="adult" disabled><span class="ic">🍺</span><span class="tx"><b>大人向け</b><small>20歳以上の方</small><span>あたり：次回使える ジムビーム1杯無料券／生ビール1杯無料券</span></span></button>
+                <button data-course="kid" class="kid" disabled><span class="ic">🍭</span><span class="tx"><b>お子様向け</b><small>お子さまはこちら</small><span>あたり：お菓子引き換え証</span></span></button>
             </div>
             <p class="op-note" id="surveyNote">Q1・Q2 に答えると、ガチャをえらべます</p>
             <p class="g-rule">※ ガチャは 1人1日1回です<br>※ あたったら、お会計のときにレジでその画面を見せてね</p>
@@ -1178,13 +1178,27 @@ $('btnStart').addEventListener('click', () => { 記録('はじめた'); startRun
 //   ・結果の画面には、いまの日付と時刻を1秒ごとに表示 → スクショしてレジで交換
 // ==================================================================
 const GACHA = {
-    adult: { label: '大人向け', win: 10,   // あたりの確率（%）
-        prize: ['次回使える', '生ビール・ジムビーム<br>1杯無料券', '会計時にレジでこちらの画面を見せて<br>引換券をもらってね♪'],
-        say: '<span class="nb">次の1杯は、</span><wbr><span class="nb">インディアンのおごり！</span><br><span class="nb">また会いに来てネ♪</span><wbr><span class="nb">いっしょにカンパイしよう！</span>' },
-    kid:   { label: 'お子様向け', win: 50,
-        prize: ['', 'おいしーい<br>お菓子無料！', '会計時にレジでこちらの画面を見せて<br>お菓子をもらってね♪'],
-        say: '<span class="nb">レジで交換したあと、</span><br><span class="nb">インディアンのこと</span><wbr><span class="nb">考えながら</span><wbr><span class="nb">食べてネ♪</span>' }
+    // 景品は別々に設定できます。rate＝その景品が当たる確率（%）。どれにも当たらなければ「はずれ」
+    adult: { label: '大人向け', prizes: [
+        { name: 'ジムビーム', rate: 20,
+          prize: ['次回使える', 'ジムビーム<br>1杯無料券！！', '会計時にレジでこちらの画面を見せて<br>引換券をもらってね♪'],
+          say: '<span class="nb">世界No.1バーボン、</span><wbr><span class="nb">インディアンのおごり！</span><br><span class="nb">次は肉とハイボールで</span><wbr><span class="nb">カンパイだ♪</span>' },
+        { name: '生ビール', rate: 10,
+          prize: ['次回使える', '生ビール<br>1杯無料券！！', '会計時にレジでこちらの画面を見せて<br>引換券をもらってね♪'],
+          say: '<span class="nb">次の1杯は、</span><wbr><span class="nb">インディアンのおごり！</span><br><span class="nb">また会いに来てネ♪</span><wbr><span class="nb">いっしょにカンパイしよう！</span>' }
+    ] },
+    kid: { label: 'お子様向け', prizes: [
+        { name: 'お菓子', rate: 50,
+          prize: ['', 'お菓子<br>引き換え証！！', 'レジで選んで受け取ってね♪'],
+          say: '<span class="nb">好きなお菓子を</span><wbr><span class="nb">えらんでネ！</span><br><span class="nb">インディアンのこと</span><wbr><span class="nb">考えながら</span><wbr><span class="nb">食べてネ♪</span>' }
+    ] }
 };
+function drawPrize(course) {   // 景品ごとの確率で抽選 → 当たった景品の番号（はずれは -1）
+    let x = Math.random() * 100;
+    const L = GACHA[course].prizes;
+    for (let i = 0; i < L.length; i++) { if (x < L[i].rate) return i; x -= L[i].rate; }
+    return -1;
+}
 const GACHA_LOSE_SAY = '<span class="nb">インディアン、うそつかない。</span><br><span class="nb">今日は運がなかっただけ！</span><wbr><span class="nb">お肉食べて、</span><wbr><span class="nb">明日リベンジだ！</span>';   // はずれのときの Mr.インディアン
 const Gacha = (() => {
     const KEY = 'sokutatubin_gacha_' + SHOP_ID;   // この端末に保存する名前（お店ごと）
@@ -1216,8 +1230,9 @@ const Gacha = (() => {
         try { if (!audio && AC) audio = new AC(); if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {}
         if (navigator.vibrate) try { navigator.vibrate([100, 50, 100]); } catch (e) {}
         const now = new Date();
-        const r = { day: dayKey(now), at: now.getTime(), course, win: Math.random() * 100 < GACHA[course].win };
-        記録('ガチャ', r.win ? 'あたり' : 'はずれ', { コース: GACHA[course].label });
+        const k = drawPrize(course);
+        const r = { day: dayKey(now), at: now.getTime(), course, win: k >= 0, prize: k };
+        記録('ガチャ', r.win ? 'あたり' : 'はずれ', { コース: GACHA[course].label, 景品: r.win ? GACHA[course].prizes[k].name : '' });
         save(r);   // 引いた時点で保存（動画のとちゅうで閉じても、引き直しはできない）
         $('gVideoWrap').hidden = false;
         let done = false;
@@ -1242,7 +1257,8 @@ const Gacha = (() => {
         } catch (e) {}
     }
     function result(r, fresh) {
-        const c = GACHA[r.course] || GACHA.adult, kid = r.course === 'kid';
+        const C = GACHA[r.course] || GACHA.adult, kid = r.course === 'kid';
+        const c = { label: C.label, ...(C.prizes[r.prize] || C.prizes[0]) };   // 当たった景品（前の形で保存された結果は1つ目）
         $('gResult').classList.toggle('lose', !r.win);
         $('gRes').innerHTML = `<p class="shop">${esc(SHOP.name)}</p>
             <span class="course${kid ? ' kid' : ''}">${kid ? '🍭' : '🍺'} ${c.label}ガチャ</span>` + (r.win
