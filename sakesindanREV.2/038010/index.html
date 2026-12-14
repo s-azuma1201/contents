@@ -941,7 +941,6 @@ function showResult(d, pct) {
             <p class="p-desc">${esc(d['説明'])}</p>
             ${d['英語の説明'] ? `<p class="p-eng">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
-        <div class="order"><small>この画面をスタッフに見せてね</small><b>「${esc(d['名前'])}」<br>ください！</b><span>${esc(M)}と一緒に、どうぞ。</span></div>
         ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><em class="s-rate">マッチ率<b>${matchPct(second.d)}%</b></em><i>›</i></button></div>` : ''}
         <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">${FROM_TOP ? '🏠 TOPに戻る（速達ガチャ便もどうぞ）' : 'トップへ'}</button></div>
         <p class="note">${esc(D['お店']['写真の注意'] || '')}　${esc(D['お店']['注意書き'])}</p>
