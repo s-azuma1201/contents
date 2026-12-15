@@ -1266,8 +1266,7 @@ const Gacha = (() => {
                <div class="g-ticket">${c.prize[0] ? `<p class="l1">${c.prize[0]}</p>` : ''}<p class="l2">${c.prize[1]}</p></div>
                <div class="g-how"><p class="g-how-t"><span class="cam">📸</span>今すぐ<br>スクショしてね！</p><p class="g-how-s">${c.prize[2]}</p><small>※ 下の日付・時刻が入った画面が必要です<br>※ 画面を閉じると、もう表示できません</small></div>`
             : `<p class="big">はずれ…</p>
-               <p class="g-lose-msg">ざんねん！ でも今日の肉は、あたり確定！<br>また明日、チャレンジしてね</p>`)
-            + `<div class="mi-say g-mi"><img src="image/mr_indian_half.webp" alt="Mr.インディアン"><p><span class="mi-name">Mr.Indian</span>${r.win ? c.say : GACHA_LOSE_SAY}</p></div>`;   // どの結果にも Mr.インディアン
+               <p class="g-lose-msg">ざんねん！ でも今日の肉は、あたり確定！<br>また明日、チャレンジしてね</p>`);   // 結果画面には Mr.インディアンのコメントは出さない
         $('gAt').innerHTML = `引いた日時：${fmt(new Date(r.at), false)}　｜　ガチャは1日1回`;
         $('gConf').innerHTML = r.win ? Array.from({ length: 36 }, () => `<i style="left:${rand(0, 100)}%;background:${pick(['#ffc53d', '#fff', '#e5322d', '#4fd0d6', '#ffe08a'])};animation-duration:${rand(2.6, 5.5)}s;animation-delay:${-rand(0, 5)}s"></i>`).join('') : '';
         pane('gResult');
