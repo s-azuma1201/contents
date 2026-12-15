@@ -452,6 +452,10 @@ h1, h2, .cap h2, .qa-title, .pour-title { text-wrap: balance; word-break: auto-p
 .to-top { position: fixed; z-index: 25; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; align-items: center; gap: 4px; padding: 7px 13px 7px 10px; border-radius: 999px;
     background: rgba(26,15,9,.82); border: 1.5px solid #f5b82e; color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .to-top:active { transform: scale(.95); }
+.to-top { transition: opacity .25s, translate .25s; }
+.to-top.tuck { opacity: 0; translate: 0 -150%; pointer-events: none; }   /* 下にスクロールしている間は、文字にかぶらないよう隠す */
+#s-survey { justify-content: flex-start; padding-bottom: max(16px, env(safe-area-inset-bottom)); }   /* アンケート：上から順にスクロールできるように（中央寄せだと上が切れる） */
+#s-survey .qa { margin: auto 0; }   /* 画面に収まるときだけ、まん中に */
 .to-top.low { top: calc(max(10px, env(safe-area-inset-top)) + 46px); }   /* 配達中は、上の「ゴール」表示の下に */
 #gVideoWrap { position: fixed; inset: 0; z-index: 30; background: #000; }
 #gVideoWrap[hidden] { display: none !important; }
@@ -1053,6 +1057,7 @@ function show(name) {
     if (name === 'cheers') renderCheers();
     if (name === 'card') MyCard.start(); else if (typeof MyCard !== 'undefined') MyCard.stop();
     if (name === 'kao') Kao.start();
+    const sc = document.getElementById('s-' + name); if (sc && name !== 'gacha') sc.scrollTop = 0;   // 画面を開いたら、いつも一番上から
     if (name !== 'gacha' && typeof Gacha !== 'undefined') Gacha.stop();
 }
 document.addEventListener('click', (e) => {
@@ -1120,6 +1125,9 @@ function checkSurvey() {   // Q1・Q2 に答えると、ガチャ（大人向け
     $('surveyNote').textContent = ok ? 'ありがとう！ 引くガチャをえらんでね' : 'Q1・Q2 に答えると、ガチャをえらべます';
 }
 $('qComment').addEventListener('input', checkSurvey);
+// ▼ ひとことを入力するとき：キーボードが出ても入力欄が見えるように。閉じたら画面のずれを元に戻す
+$('qComment').addEventListener('focus', () => { setTimeout(() => $('qComment').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350); });
+$('qComment').addEventListener('blur', () => { setTimeout(() => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }, 50); });
 function startRun(now) {   // 季節えらびはなし：いまの季節で、すぐ出発（アンケートはお店に着いてから）
     mode = currentSeason();
     goJourney(now);
@@ -2332,9 +2340,23 @@ const MyCard = (() => {
     記録.はじめる({ コンテンツ: 'beer', 版 });
     記録.画面 = 画面名.opening;
     if (FROM_TOP) {
-        document.querySelectorAll('[data-go="opening"]').forEach(b => { b.textContent = '🏠 TOPに戻る（肉×酒マッチングもどうぞ）'; });
+        document.querySelectorAll('[data-go="opening"]').forEach(b => { b.innerHTML = '🏠 TOPに戻る<wbr><span class="nb">（肉×酒マッチングもどうぞ）</span>'; });
         記録('はじめた'); startRun(true);
     }
+})();
+
+// ▼ 右上の「TOP」ボタン：下にスクロールしている間は隠して、上に戻すとまた出す（文字にかぶらないように）
+(function tuckTop() {
+    const t = document.getElementById('toTop'); if (!t) return;
+    const last = new WeakMap();
+    document.addEventListener('scroll', (e) => {
+        const s = e.target; if (!(s instanceof Element)) return;
+        const y = s.scrollTop, p = last.has(s) ? last.get(s) : y; last.set(s, y);
+        if (y < 40 || y < p - 4) t.classList.remove('tuck'); else if (y > p + 4) t.classList.add('tuck');
+    }, true);
+    new MutationObserver((list) => {   // 画面が切りかわったら、TOPボタンをまた出す
+        if (t.classList.contains('tuck') && list.some(m => m.target.classList && m.target.classList.contains('screen'))) t.classList.remove('tuck');
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
 })();
 </script>
