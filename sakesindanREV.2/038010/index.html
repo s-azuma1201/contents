@@ -550,6 +550,9 @@ body, .app, #result { background: #111 !important; color: #fff; }
 .award + .award { border-top-color: rgba(255,255,255,.15) !important; }
 .second b { color: #fff; }
 .second span { color: rgba(255,255,255,.7) !important; }
+.rec small { color: rgba(255,255,255,.6) !important; }   /* おすすめの飲み方のスペックが黒地で消えないように */
+.second .g:has(.dimg.bottle) { background: radial-gradient(circle at 50% 40%, #fff 0 35%, #e9e2d6 80%); }
+.second .dimg.bottle { padding: 4px 0; }
 .second i { color: var(--Y) !important; }
 .order { background: var(--Y) !important; color: #111 !important; border: 0 !important; box-shadow: 0 6px 0 #8a7300 !important; }
 .order small { color: #8a1a1a !important; }
@@ -775,6 +778,9 @@ function drinkThumb(d, id) {   // 写真があれば写真、なければイラ�
     const src = d['サムネ'] || d['写真'];
     return src ? `<img class="dimg ${d['サムネ'] ? 'cover' : ''}" src="${src}" alt="">` : glassSVG(d['見た目'], id);
 }
+function secondThumb(d, id) {   // 2杯目の候補：「2杯目画像」（ボトル写真）があればそれを、なければいつもの写真
+    return d['2杯目画像'] ? `<img class="dimg bottle" src="${d['2杯目画像']}" alt="">` : drinkThumb(d, id);
+}
 const HARISEN = `<svg class="harisen" viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg"><path d="M70 150L8 40a70 70 0 0 1 124 0z" fill="#fff" stroke="#111" stroke-width="4"/>${Array.from({ length: 9 }, (_, i) => `<line x1="70" y1="150" x2="${14 + i * 14}" y2="${i === 0 || i === 8 ? 40 : 14 + Math.abs(4 - i) * 5}" stroke="#111" stroke-width="2.5"/>`).join('')}<rect x="58" y="128" width="24" height="30" rx="4" fill="#d8342a" stroke="#111" stroke-width="3"/></svg>`;
 const HARISEN_IC = HARISEN.replace('class="harisen"', 'class="ic"');
 
@@ -951,7 +957,7 @@ function showResult(d, pct) {
             <p class="p-desc">${esc(d['説明'])}</p>
             ${d['英語の説明'] ? `<p class="p-eng">${esc(d['英語の説明'])}</p>` : ''}</div>
         ${extras(d)}
-        ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${drinkThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><em class="s-rate">マッチ率<b>${matchPct(second.d)}%</b></em><i>›</i></button></div>` : ''}
+        ${second ? `<div class="card"><h4>🍻 2杯目のお相手候補</h4><button class="second" data-name="${esc(second.d['名前'])}"><span class="g">${secondThumb(second.d, 'sc')}</span><span><b>${esc(second.d['名前'])}</b><span>${esc(String(second.d['キャッチ'] || '').replace(/<br>/g, ''))}</span></span><em class="s-rate">マッチ率<b>${matchPct(second.d)}%</b></em><i>›</i></button></div>` : ''}
         <div class="res-btns"><button class="btn" data-act="again">もう一回マッチングする</button><button class="btn-ghost" data-act="top">${FROM_TOP ? '🏠 TOPに戻る（速達ガチャ便もどうぞ）' : 'トップへ'}</button></div>
         <p class="note">${esc(D['お店']['写真の注意'] || '')}　${esc(D['お店']['注意書き'])}</p>
     </div>`;
