@@ -660,6 +660,10 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .second .s-rate b { display: block; font-family: 'Oswald', sans-serif; font-size: 20px; }
 .award-img { display: block; width: 120px; margin: 4px auto 10px; }
 .to-top[hidden] { display: none; }
+.to-top { transition: opacity .25s, translate .25s; }
+.to-top.tuck { opacity: 0; translate: 0 -150%; pointer-events: none; }   /* 下にスクロールしている間は、文字にかぶらないよう隠す */
+.th-enasan .res-name .sub { display: block; font-size: .6em; letter-spacing: .25em; }   /* 「恵那山 純米」は2段にして、ハンコ・帯と重ならないように */
+
 .q-head { padding-right: 78px; }   /* 右上の TOP ボタンと重ならないように */
 </style>
 </head>
@@ -940,7 +944,7 @@ function showResult(d, pct) {
         ${d['動画'] ? `<video class="hero-vid" src="${d['動画']}" poster="${d['ポスター'] || ''}" autoplay muted loop playsinline></video>` : ''}${d['リボン'] ? `<span class="ribbon">${esc(d['リボン'])}</span>` : ''}
         <p class="res-kicker">${L === '恵那山' ? 'CLASSIFIED' : '運命のお相手は…'}</p>
         <p class="res-type">${esc(d['種類'])}</p>
-        <h2 class="res-name">${esc(d['名前']).replace(/^(ド[SM]な|夜の)/, '<span class="pre">$1</span>')}</h2>
+        <h2 class="res-name">${esc(d['名前']).replace(/^(ド[SM]な|夜の)/, '<span class="pre">$1</span>').replace(/^(恵那山)\s+(.+)$/, '$1<span class="sub">$2</span>')}</h2>
         <p class="res-catch">${d['キャッチ'] || ''}</p>
         ${heroDeco(d, M)}
         ${d['話題'] ? `<p class="buzz"><span>📺 NOW TRENDING</span>${esc(d['話題'])}</p>` : ''}
@@ -984,6 +988,20 @@ function showResult(d, pct) {
     記録.はじめる({ コンテンツ: 'sake', 版 });
     記録.画面 = 画面名.top;
     if (FROM_TOP) { 記録('はじめた'); show('qMeat'); }
+})();
+
+// ▼ 右上の「TOP」ボタン：下にスクロールしている間は隠して、上に戻すとまた出す（文字にかぶらないように）
+(function tuckTop() {
+    const t = document.getElementById('toTop'); if (!t) return;
+    const last = new WeakMap();
+    document.addEventListener('scroll', (e) => {
+        const s = e.target; if (!(s instanceof Element)) return;
+        const y = s.scrollTop, p = last.has(s) ? last.get(s) : y; last.set(s, y);
+        if (y < 40 || y < p - 4) t.classList.remove('tuck'); else if (y > p + 4) t.classList.add('tuck');
+    }, true);
+    new MutationObserver((list) => {   // 画面が切りかわったら、TOPボタンをまた出す
+        if (t.classList.contains('tuck') && list.some(m => m.target.classList && m.target.classList.contains('screen'))) t.classList.remove('tuck');
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
