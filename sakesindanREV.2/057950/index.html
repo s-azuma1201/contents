@@ -118,7 +118,12 @@ h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict;
 .q-label { font-family: 'Oswald', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .3em; }
 .q-title { margin-top: 2px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(25px, 6.6vw); line-height: 1.4; color: var(--red); }
 .q-note { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--green); }
-.q-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; align-content: center; }
+.q-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; align-content: start; }
+.q-grid.two { margin-top: 24px; }
+.q-grid.two .tile .im { aspect-ratio: 3 / 4; }
+.q-grid.two .tile .em { aspect-ratio: 3 / 3.4; }
+.q-grid.two .tile .tx { font-size: 26px; }
+.q-grid.two .tile .nm { padding: 12px 6px 12px; font-size: 18px; }
 .tile { position: relative; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 10px 22px -10px rgba(0,0,0,.6);
     opacity: 0; animation: tileIn .5s cubic-bezier(.3,1.4,.5,1) var(--d, 0s) forwards; transition: transform .15s; }
 @keyframes tileIn { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
@@ -224,7 +229,6 @@ h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict;
 .res-pair img { width: 54px; height: 54px; flex: none; border-radius: 10px; object-fit: cover; }
 .res-pair p { font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #4b5a54; }
 .res-pair b { display: block; font-family: 'Zen Maru Gothic', sans-serif; font-size: 16px; color: var(--red); }
-.res-staff { margin-top: 16px; }
 .mates { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 10px; }
 .mate { display: flex; flex-direction: column; align-items: center; padding: 10px 6px 12px; border-radius: 14px; background: rgba(244,239,228,.08); border: 1px solid rgba(244,239,228,.25); }
 .mate img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--paper); }
@@ -260,16 +264,6 @@ h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict;
 .tabs .on { color: var(--bulb); background: rgba(242,189,107,.14); }
 .tabs .beer { color: var(--paper); background: var(--green); }
 
-/* ▼ お店の人に見せる画面 ▼ */
-.staff { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(15,22,19,.86); }
-.staff.open { display: flex; animation: fadeIn .3s ease both; }
-.staff-card { width: 100%; max-width: 360px; padding: 20px 18px 18px; }
-.staff-card .k { font-family: 'Yusei Magic', sans-serif; font-size: 15px; color: var(--green); }
-.staff-card .im { width: 56%; aspect-ratio: 1; margin: 12px auto 0; display: block; border-radius: 50%; object-fit: cover; }
-.staff-card .n { margin-top: 12px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 26px; line-height: 1.3; color: var(--red); }
-.staff-card .t { margin-top: 4px; font-size: 13px; font-weight: 700; color: #4b5a54; }
-.staff-card .msg { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed var(--paper2); font-size: 15px; font-weight: 900; color: var(--ink); }
-.staff-card .btn-ghost { margin-top: 14px; color: var(--ink); border-color: var(--paper2); background: none; }
 
 .toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); z-index: 70; transform: translate(-50%, -20px); padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; white-space: nowrap; color: var(--ink); background: var(--paper); box-shadow: 0 8px 20px rgba(0,0,0,.4); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -356,7 +350,6 @@ h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict;
                 <div class="res-tags" id="resTags"></div>
                 <p class="res-copy" id="resCopy"></p>
                 <div class="res-pair" id="resPair"><img id="pairImg" src="" alt=""><p><b id="pairName"></b><span id="pairText"></span></p></div>
-                <button class="btn-main res-staff" id="staffBtn">この1杯をお店の人に見せる</button>
             </div>
             <div id="matesWrap">
                 <p class="sec-h" id="matesH">同じタイプのドリンク</p>
@@ -385,16 +378,6 @@ h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict;
     <a id="btnTop" href="../../000TOP/057950/"><i>🏠</i>TOPへ</a>
 </nav>
 
-<div class="staff" id="staff" role="dialog" aria-modal="true">
-    <div class="plate staff-card">
-        <p class="k">この1杯をお願いします</p>
-        <img class="im" id="stImg" src="" alt="">
-        <p class="n" id="stName"></p>
-        <p class="t" id="stType"></p>
-        <p class="msg" id="stMsg"></p>
-        <button class="btn-ghost" id="stClose">とじる</button>
-    </div>
-</div>
 <div class="toast" id="toast"></div>
 
 <script src="../../kiroku.js"></script>
@@ -476,6 +459,7 @@ function renderQ() {
     $('qTitle').innerHTML = q['質問文'];
     $('qNote').textContent = q['補足'] || '';
     $('qBack').style.visibility = step === 0 && FROM_TOP ? 'hidden' : 'visible';
+    $('qGrid').classList.toggle('two', q['選択肢'].length === 2);
     $('qGrid').innerHTML = q['選択肢'].map((o, k) => {
         const top = o['漢字'] ? `<div class="kj"><b class="${o['漢字'].length > 1 ? 'long' : ''}">${esc(o['漢字'])}</b></div>`
             : o['画像'] ? `<div class="im"><img src="${esc(o['画像'])}" alt=""></div>`
@@ -618,16 +602,6 @@ function renderMenu() {
     </div>`).join('');
 }
 
-// お店の人に見せる
-$('staffBtn').addEventListener('click', () => {
-    const d = cur, m = answers[0];
-    $('stImg').src = d['写真']; $('stName').textContent = d['名前']; $('stType').textContent = d['種類'] || '';
-    $('stMsg').textContent = m && m['餃子'] ? 'いっしょに「' + m['餃子'] + '」もどうぞ！' : 'ごゆっくりお楽しみください';
-    $('staff').classList.add('open');
-    記録('スタッフに見せた', d['名前']);
-});
-$('stClose').addEventListener('click', () => $('staff').classList.remove('open'));
-$('staff').addEventListener('click', e => { if (e.target.id === 'staff') $('staff').classList.remove('open'); });
 
 // ---------------- TOP・速生便とのつなぎ ----------------
 function links() {
