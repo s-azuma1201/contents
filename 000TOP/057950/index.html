@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 h1, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 
 /* ===== Canvaの絵 ===== */
-.visual { position: fixed; left: 50%; top: 0; width: var(--w, 100vw); aspect-ratio: 1080 / 1920; transform: translateX(-50%); overflow: hidden; }
+.visual { position: fixed; left: 50%; top: var(--top, 0); width: var(--w, 100vw); aspect-ratio: 1080 / 1920; transform: translateX(-50%); overflow: hidden; }
 .visual::after { /* 左右と下を、紙の色になじませる */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, var(--bg) 0, transparent var(--edge, 0%), transparent calc(100% - var(--edge, 0%)), var(--bg) 100%),
@@ -146,10 +146,11 @@ CONTENTS.forEach((c,i)=>{
 /* 画面の高さに合わせて、絵が下の文字に隠れないよう幅を決める */
 function layout(){
   const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
-  const picBottom=0.83;                     // 絵の中身は、およそ上から83%まで
-  const maxW=(vh-ctrl+24)/(1920/1080*picBottom);
-  const w=Math.min(vw,520,maxW);
+  const picTop=0.065, picBottom=0.83;       // 絵の中身は、およそ上から6.5%〜83%（上の空きは画面の外へ）
+  const maxW=(vh-ctrl+24)/(1920/1080*(picBottom-picTop));
+  const w=Math.min(vw*1.1,560,maxW);         // 左右の空きは少しはみ出してもよい（最大1.1倍）
   document.documentElement.style.setProperty('--w',w+'px');
+  document.documentElement.style.setProperty('--top',(-picTop*w*1920/1080)+'px');
   document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
 }
 
