@@ -1,1 +1,197 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#eee7d5">
+<title>餃子ニュー柳橋｜あそびの入口</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Yusei+Magic&family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="../../kiroku.js"></script>
+<script>
+/* =========================================================
+   ★ ここだけ編集すればOK ★（QRコードはこのページのまま）
+   場所は、このファイルから見た書き方です（../../ = contents の一番上）
+   店舗IDは、このフォルダの名前（6桁）を自動で使います。
+
+   CONTENTS に並べた数だけタブが出ます。
+     ・1つだけ … タブを出さずに、すぐそのコンテンツへ飛びます（記録は残ります）
+   id は記録用の名前です（beer＝速生便、sake＝酒診断）
+   ========================================================= */
+const 版 = "2026-12-17";   // このページを直した日（記録に付きます）
+const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || "057950";
+const SAKE = "../../sakesindanREV.2/" + ID + "/";
+const BEER = "../../sokutatubin/" + ID + "/";
+const LOGO = SAKE + "photo/logo.webp";
+
+/* img … 画面いっぱいの絵（Canvaで作成 → photo フォルダ）
+   tag … 小さな見出し ／ title … 何ができるか（1行）／ desc … ひとことの説明（<br>で改行） */
+const CONTENTS = [
+  { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
+    tag: "🍺 動画のようにご紹介・約20秒", title: "新鮮ビールと餃子の<br><b>ヒミツ</b>を見る",
+    desc: "工場から2〜3日で届く速達生ビールと、<br>本格餃子のこだわりをご紹介します",
+    btn: "ヒミツを見にいく", url: BEER, id: "beer" },
+  { tab: "次の1杯診断", en: "DRINK", img: "photo/top_sake.webp",
+    tag: "🏮 質問に答えるだけ・約30秒", title: "あなたに合う<br><b>次の1杯</b>を診断",
+    desc: "気分や好みに答えるだけで、<br>餃子に合うドリンクをご提案します",
+    btn: "診断をはじめる", url: SAKE, id: "sake" },
+];
+
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function(){ const f=()=>{}; f.はじめる=f; f.店舗=ID;
+  f.リンク=(u,a)=>u+'?'+new URLSearchParams(a)+location.hash; f.移動=u=>location.href=u; f.置きかえ=u=>location.replace(u); return f; })();
+/* コンテンツが1つで、QRから来たときは、画面を出さずにすぐ飛ぶ */
+const BACK = new URLSearchParams(location.search).get('back') || '';
+if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump');
+</script>
+<style>
+/* 色は、TOPの絵の文字色（深い緑・朱色）と紙の色から */
+:root { --bg:#eee7d5; --green:#1f4a36; --orange:#e2502b; --orange2:#b23a1c; --ink:#22302b; }
+html.jump body { visibility: hidden; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); }
+body { color: var(--ink); font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif; font-weight: 500; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+h1, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+
+/* ===== Canvaの絵 ===== */
+.visual { position: fixed; left: 50%; top: 0; width: var(--w, 100vw); aspect-ratio: 1080 / 1920; transform: translateX(-50%); overflow: hidden; }
+.visual::after { /* 左右と下を、紙の色になじませる */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 0, transparent var(--edge, 0%), transparent calc(100% - var(--edge, 0%)), var(--bg) 100%),
+              linear-gradient(180deg, transparent 82%, var(--bg) 100%); }
+.shot { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.shot img { width: 100%; height: 100%; display: block; transform-origin: 50% 35%; }
+.shot.on { opacity: 1; }
+.shot.on img { animation: enter 1s cubic-bezier(.2,.8,.2,1) both, breathe 8s 1s ease-in-out infinite alternate; }
+@keyframes enter { from { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes breathe { to { transform: scale(1.035); } }
+
+/* ===== 下：タイトル・ボタン・タブ ===== */
+.ctrl { position: fixed; left: 0; right: 0; bottom: 0; padding: 26px 18px calc(env(safe-area-inset-bottom) + 14px); text-align: center;
+  background: linear-gradient(180deg, transparent, var(--bg) 22px); }
+.ctrl > * { max-width: 400px; margin-left: auto; margin-right: auto; }
+.tag { display: inline-block; padding: 3px 12px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; letter-spacing: .06em; color: var(--green); background: rgba(31,74,54,.1); }
+.ttl { margin-top: 8px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(29px, 7.6vw); line-height: 1.32; letter-spacing: .04em; color: var(--green); }
+.ttl b { color: var(--orange); }
+.desc { margin-top: 6px; font-size: 14px; font-weight: 700; line-height: 1.65; color: #55625b; }
+.swap { animation: swap .45s cubic-bezier(.2,.8,.3,1); }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+.start { position: relative; display: block; width: min(100%, 380px); height: 60px; margin: 14px auto 12px; border-radius: 999px; overflow: hidden;
+  font-family: 'Zen Maru Gothic', sans-serif; font-size: 19px; font-weight: 900; letter-spacing: .12em; color: #fff;
+  background: var(--orange); box-shadow: 0 5px 0 var(--orange2), 0 0 0 4px rgba(226,80,43,.14), 0 12px 24px rgba(226,80,43,.3);
+  animation: pulse 2.4s ease-in-out infinite; transition: transform .1s, box-shadow .1s; }
+.start::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); animation: shine 3s infinite; }
+@keyframes pulse { 50% { transform: scale(1.025); } }
+@keyframes shine { 0%,55% { left: -60%; } 100% { left: 130%; } }
+.start:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--orange2); animation: none; }
+.start span { display: inline-block; }
+.start .ico { margin-right: 10px; font-size: 14px; vertical-align: 2px; animation: nudge 1s infinite; }
+@keyframes nudge { 50% { transform: translateX(4px); } }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(var(--n,2), 1fr); padding: 4px; border-radius: 16px; max-width: 380px; background: #fffaf0; border: 1.5px solid #ddd3bd; }
+.pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n,2)); border-radius: 12px; background: var(--green); box-shadow: 0 4px 12px rgba(31,74,54,.3); transition: transform .5s cubic-bezier(.5,1.5,.4,1); }
+.tab { position: relative; padding: 9px 4px 8px; color: #6a756f; font-family: 'Zen Maru Gothic', sans-serif; font-size: 15px; font-weight: 900; line-height: 1.1; letter-spacing: .06em; transition: color .3s; }
+.tab small { display: block; margin-top: 3px; font: 500 9.5px Oswald; letter-spacing: .3em; opacity: .8; }
+.tab.on { color: #fff; }
+
+/* ===== スタート演出 ===== */
+.curtain { position: fixed; inset: 0; z-index: 50; background: var(--bg); opacity: 0; pointer-events: none; }
+.curtain.go { animation: cur .35s .15s both; }
+@keyframes cur { to { opacity: 1; } }
+.visual.zoom .shot.on img { animation: zoom .8s cubic-bezier(.6,0,.4,1) forwards; }
+@keyframes zoom { to { transform: scale(1.4); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="visual" id="visual">
+  <div id="shots"></div>
+</div>
+
+<div class="ctrl" id="ctrl">
+  <div id="info"><p class="tag" id="tag"></p><h1 class="ttl" id="ttl"></h1><p class="desc" id="desc"></p></div>
+  <button class="start" id="start"><span class="ico">▶</span><span class="lbl" id="lbl"></span></button>
+  <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
+</div>
+<div class="curtain" id="curtain"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+CONTENTS.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='shot';
+  d.innerHTML=`<img src="${c.img}" alt="${c.tab}">`; $('shots').appendChild(d);
+  const b=document.createElement('button'); b.className='tab';
+  b.innerHTML=`${c.tab}<small>${c.en}</small>`; b.onclick=()=>select(i,true); $('tabs').appendChild(b);
+});
+
+/* 画面の高さに合わせて、絵が下の文字に隠れないよう幅を決める */
+function layout(){
+  const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
+  const picBottom=0.83;                     // 絵の中身は、およそ上から83%まで
+  const maxW=(vh-ctrl+24)/(1920/1080*picBottom);
+  const w=Math.min(vw,520,maxW);
+  document.documentElement.style.setProperty('--w',w+'px');
+  document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
+}
+
+let cur=-1, busy=false;
+const N=CONTENTS.length;
+document.documentElement.style.setProperty('--n',N);
+if(N<2){ $('tabs').style.display='none'; }
+function select(i,fx){
+  if(i===cur) return; cur=i; const c=CONTENTS[i];
+  document.querySelectorAll('.shot').forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',k===i));
+  $('pill').style.transform=`translateX(${i*100}%)`;
+  $('tag').textContent=c.tag; $('ttl').innerHTML=c.title; $('desc').innerHTML=c.desc; $('lbl').textContent=c.btn;
+  ['info','lbl'].forEach(id=>{ const e=$(id); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); });
+  layout();
+  if(fx){ 記録('タブを見た', c.tab); navigator.vibrate&&navigator.vibrate(10); }
+}
+/* ===== スタート ===== */
+/* 行き先に「TOPから来た（from=top）」と、端末ID・訪問ID・店舗IDを付けて渡す
+   → 行き先では、同じ「はじめる」ボタンをもう一度押さずに、すぐ始まります */
+const go = c => 記録.リンク(c.url, { from:'top' });
+$('start').onclick=()=>{
+  if(busy) return; busy=true; const c=CONTENTS[cur];
+  記録('選んだ', c.tab);
+  navigator.vibrate&&navigator.vibrate([10,40,20]);
+  $('visual').classList.add('zoom'); $('curtain').classList.add('go');
+  setTimeout(()=>{ 記録.移動(go(c)); },300);
+};
+addEventListener('pageshow',()=>{ busy=false; $('visual').classList.remove('zoom'); $('curtain').classList.remove('go'); });
+
+/* ===== スワイプ ===== */
+let sx=null;
+$('visual').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+$('visual').addEventListener('touchend',e=>{
+  if(sx===null)return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+  if(Math.abs(dx)>45) select((cur+(dx<0?1:-1)+N)%N,true);
+});
+
+/* ===== 先読み：TOPを見ている間に、各コンテンツのページと最初の画像を読みこんでおく ===== */
+addEventListener('load',()=>setTimeout(()=>{
+  const m=new Date().getMonth()+1, se=m>=3&&m<=5?'haru':m>=6&&m<=8?'natsu':m>=9&&m<=11?'aki':'fuyu';
+  const list=[...CONTENTS.map(c=>c.url), SAKE+'data.json', BEER+'photo/gaikan.webp', SAKE+'photo/tennai2.webp', SAKE+'photo/hand.webp', '../../sokutatubin/image/truck.webp', '../../sokutatubin/image/nagoya_'+se+'.webp'];
+  list.forEach(u=>{ const l=document.createElement('link'); l.rel='prefetch'; l.href=u; document.head.appendChild(l); });
+},300));
+
+addEventListener('resize',layout);
+/* ===== 記録と、はじめに選ぶタブ ===== */
+const from = CONTENTS.findIndex(c => c.id === BACK);           // どのコンテンツから戻ってきたか
+記録.はじめる({ コンテンツ:'top', 版, 来た道: BACK ? 'コンテンツから' : 'QR',
+  開いたの名前: from >= 0 ? '戻ってきた' : '開いた', 内容: from >= 0 ? CONTENTS[from].tab : '' });
+記録.画面 = 'TOP';
+if (N === 1 && !BACK) {                                         // 1つだけ：すぐ飛ぶ
+  記録('選んだ', CONTENTS[0].tab, { 自動: 'はい' });
+  記録.置きかえ(go(CONTENTS[0]));
+}
+const q=parseInt(new URLSearchParams(location.search).get('c'),10);
+select(from >= 0 ? (from + 1) % N : q>0&&q<=N ? q-1 : 0, false);   // 戻ってきたら、次のコンテンツを見せる
+layout(); document.fonts && document.fonts.ready.then(layout);
+</script>
+</body>
+</html>
