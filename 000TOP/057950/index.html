@@ -34,6 +34,7 @@ const CONTENTS = [
     btn: "ヒミツを見にいく", url: BEER, id: "beer" },
   { tab: "次の1杯診断", en: "DRINK", img: "top_sake.webp",
     tag: "🏮 質問に答えるだけ・約30秒", title: "あなたに合う<br><b>次の1杯</b>を診断",
+    lanterns: [["爽","#2a86b8"],["甘","#e3892a"],["香","#3a9470"],["醇","#9e2f45"]],   // 絵と見出しの間に出る提灯（4つのタイプ）
     desc: "気分や好みに答えるだけで、<br>餃子に合うドリンクをご提案します",
     btn: "診断をはじめる", url: SAKE, id: "sake" },
 ];
@@ -75,6 +76,21 @@ h1, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 .tag { display: inline-block; padding: 3px 12px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; letter-spacing: .06em; color: var(--green); background: rgba(31,74,54,.1); }
 .ttl { margin-top: 8px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(29px, 7.6vw); line-height: 1.32; letter-spacing: .04em; color: var(--green); }
 .ttl b { color: var(--orange); }
+/* 絵と見出しの間の提灯：ひとつずつ灯る（文字の高さは変えない） */
+.lts { position: absolute; left: 0; right: 0; bottom: calc(100% - 12px); display: flex; justify-content: center; gap: 18px; max-width: none; pointer-events: none; }
+.lts:empty { display: none; }
+.lt { position: relative; width: 40px; height: 52px; }
+.lt-b { position: absolute; inset: 0; border-radius: 46% / 50%; display: grid; place-items: center;
+  background: repeating-linear-gradient(transparent 0 6px, rgba(0,0,0,.16) 6px 7.5px), radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--lc) 65%, #fff), var(--lc) 62%, color-mix(in srgb, var(--lc) 55%, #000));
+  filter: brightness(.6) saturate(.7); transition: filter .3s, box-shadow .3s, transform .3s; }
+.lt-b::before, .lt-b::after { content: ''; position: absolute; left: 22%; right: 22%; height: 10%; background: #2a211a; border-radius: 2px; }
+.lt-b::before { top: -3%; } .lt-b::after { bottom: -3%; }
+.lt-b b { font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 20px; line-height: 1; color: #fff3d6; }
+.lt-t { position: absolute; left: 50%; bottom: -9px; width: 4px; height: 9px; margin-left: -2px; border-radius: 0 0 2px 2px; background: linear-gradient(#e8b65c, #b97812); }
+.lt { animation: sway 2.4s ease-in-out infinite; transform-origin: 50% -4px; }
+.lt:nth-child(2n) { animation-delay: -1.2s; }
+@keyframes sway { 0%,100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+.lt.lit .lt-b { filter: none; transform: scale(1.12); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--lc) 55%, transparent), 0 0 30px 8px rgba(242,189,107,.3); }
 .desc { margin-top: 6px; font-size: 14px; font-weight: 700; line-height: 1.65; color: #55625b; }
 .swap { animation: swap .45s cubic-bezier(.2,.8,.3,1); }
 @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
@@ -111,6 +127,7 @@ h1, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 </div>
 
 <div class="ctrl" id="ctrl">
+  <div class="lts" id="lts"></div>
   <div id="info"><p class="tag" id="tag"></p><h1 class="ttl" id="ttl"></h1><p class="desc" id="desc"></p></div>
   <button class="start" id="start"><span class="ico">▶</span><span class="lbl" id="lbl"></span></button>
   <nav class="tabs" id="tabs"><div class="pill" id="pill"></div></nav>
@@ -145,7 +162,8 @@ function select(i,fx){
   document.querySelectorAll('.shot').forEach((s,k)=>s.classList.toggle('on',k===i));
   document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',k===i));
   $('pill').style.transform=`translateX(${i*100}%)`;
-  $('tag').textContent=c.tag; $('ttl').innerHTML=c.title; $('desc').innerHTML=c.desc; $('lbl').textContent=c.btn;
+  $('tag').textContent=c.tag; $('ttl').innerHTML=c.title; $('desc').innerHTML=c.desc;
+  $('lts').innerHTML=(c.lanterns||[]).map(([k,col])=>`<div class="lt" style="--lc:${col}"><div class="lt-b"><b>${k}</b></div><span class="lt-t"></span></div>`).join(''); $('lbl').textContent=c.btn;
   ['info','lbl'].forEach(id=>{ const e=$(id); e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); });
   layout();
   if(fx){ 記録('タブを見た', c.tab); navigator.vibrate&&navigator.vibrate(10); }
@@ -179,6 +197,8 @@ addEventListener('load',()=>setTimeout(()=>{
 },300));
 
 addEventListener('resize',layout);
+/* 提灯は、ルーレットのように順番に灯る */
+let li=0; setInterval(()=>{ const L=document.querySelectorAll('#lts .lt'); L.forEach((l,k)=>l.classList.toggle('lit',k===li%L.length)); li++; },500);
 /* ===== 記録と、はじめに選ぶタブ ===== */
 const from = CONTENTS.findIndex(c => c.id === BACK);           // どのコンテンツから戻ってきたか
 記録.はじめる({ コンテンツ:'top', 版, 来た道: BACK ? 'コンテンツから' : 'QR',
