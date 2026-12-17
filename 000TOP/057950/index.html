@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -26,14 +25,14 @@ const SAKE = "../../sakesindanREV.2/" + ID + "/";
 const BEER = "../../sokutatubin/" + ID + "/";
 const LOGO = SAKE + "photo/logo.webp";
 
-/* img … 画面いっぱいの絵（Canvaで作成 → photo フォルダ）
+/* img … 画面いっぱいの絵（Canvaで作成 → このフォルダに入れる）
    tag … 小さな見出し ／ title … 何ができるか（1行）／ desc … ひとことの説明（<br>で改行） */
 const CONTENTS = [
-  { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
+  { tab: "速達生ビール", en: "BEER", img: "top_beer.webp",
     tag: "🍺 動画のようにご紹介・約20秒", title: "新鮮ビールと餃子の<br><b>ヒミツ</b>を見る",
     desc: "工場から2〜3日で届く速達生ビールと、<br>本格餃子のこだわりをご紹介します",
     btn: "ヒミツを見にいく", url: BEER, id: "beer" },
-  { tab: "次の1杯診断", en: "DRINK", img: "photo/top_sake.webp",
+  { tab: "次の1杯診断", en: "DRINK", img: "top_sake.webp",
     tag: "🏮 質問に答えるだけ・約30秒", title: "あなたに合う<br><b>次の1杯</b>を診断",
     desc: "気分や好みに答えるだけで、<br>餃子に合うドリンクをご提案します",
     btn: "診断をはじめる", url: SAKE, id: "sake" },
