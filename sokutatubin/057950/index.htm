@@ -1,1 +1,861 @@
 
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>餃子ニュー柳橋 ビールと餃子のヒミツ</title>
+<!-- Google Fonts（見出し：Zen Maru Gothic ／ 本文：Zen Kaku Gothic New ／ 数字：Oswald ／ 手書き：Yusei Magic） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Yusei+Magic&family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==================================================================
+   ▼ 色（お店の看板と店内サインから）
+     生成りの紙・深い緑の墨・れんがの赤・電球のあかり・ビールの金
+   ================================================================== */
+:root {
+    --night: #1b2723;   /* 夜の店先（深い緑がかった墨色） */
+    --paper: #f4efe4;   --paper2: #e9e1cf;
+    --ink: #22302b;     /* 文字の墨色 */
+    --green: #2e5e52;   --green2: #5f9888;   /* 店内サインの緑 */
+    --red: #b3382f;     --red2: #8c2a23;     /* 看板の赤 */
+    --bulb: #f2bd6b;    /* 看板まわりの電球 */
+    --beer: #e3a136;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+body { position: fixed; inset: 0; background: var(--night); color: #fff; font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; overflow: hidden; height: 100dvh; }
+#s-drive, #s-story { touch-action: none; }
+img, canvas { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.jp-phrase { word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+[hidden] { display: none !important; }
+.nw { white-space: nowrap; }
+.maru { font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; }
+.hand { font-family: 'Yusei Magic', sans-serif; font-weight: 400; }
+
+/* ▼ 背景：夜の店先に、電球のあかりがぽつぽつ ▼ */
+.ambience { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+    background: radial-gradient(70% 40% at 50% 105%, rgba(242,189,107,.18), transparent 70%), linear-gradient(#22322d, #1b2723); }
+.ambience i { position: absolute; bottom: -20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.8), rgba(242,189,107,.35) 45%, transparent 70%); animation: rise linear infinite; opacity: .45; }
+@keyframes rise { from { transform: translateY(0); } 50% { transform: translateY(-55vh) translateX(10px); } to { transform: translateY(-110vh) translateX(-6px); opacity: 0; } }
+
+/* ▼ 画面の切り替え ▼ */
+#app { position: relative; z-index: 1; width: 100%; max-width: 440px; height: 100%; margin: 0 auto; overflow: hidden; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; animation: fadeIn .55s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ▼ ボタン（看板の赤／店内サインの緑） ▼ */
+.btn-gold { display: block; width: 100%; padding: 15px 10px; border-radius: 999px; font-family: 'Zen Maru Gothic', sans-serif; font-size: 18px; font-weight: 900; letter-spacing: .08em; color: var(--paper);
+    background: var(--red); box-shadow: 0 4px 0 var(--red2), 0 10px 22px rgba(0,0,0,.25); transition: transform .1s, box-shadow .1s; }
+.btn-gold:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red2); }
+.btn-ghost { padding: 10px 18px; border-radius: 999px; border: 1.5px solid rgba(244,239,228,.45); font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--paper); background: rgba(0,0,0,.2); }
+.pulse { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 4px 0 var(--red2), 0 0 0 6px rgba(179,56,47,.18), 0 10px 26px rgba(0,0,0,.25); } }
+.stamp-red { display: inline-flex; align-items: center; justify-content: center; border: 2.5px solid var(--red); color: var(--red); border-radius: 50%; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; }
+.h-in { opacity: 0; animation: hIn .9s cubic-bezier(.2,.8,.3,1) var(--d, 0s) forwards; }
+@keyframes hIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+/* 看板の餃子マーク（線画） */
+.gz { display: inline-block; width: 1.6em; height: 1em; vertical-align: -.12em; }
+.gz { overflow: visible; }
+
+/* ==================================================================
+   ▼ ① トップ（看板のような生成りの紙に、電球のふち） ▼
+   ================================================================== */
+#s-top { justify-content: flex-start; color: var(--ink); background: var(--paper); }
+#s-top::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(46,94,82,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(46,94,82,.08) 1px, transparent 1px); background-size: 28px 28px; }
+.sign { position: relative; z-index: 2; flex: none; margin: max(14px, env(safe-area-inset-top)) 14px 0; padding: 14px 12px 12px; text-align: center; border-radius: 12px; background: #fffdf8; border: 1.5px solid var(--paper2); box-shadow: 0 8px 20px -10px rgba(0,0,0,.3); }
+.bulbs { position: absolute; left: 10px; right: 10px; display: flex; justify-content: space-between; }
+.bulbs.t { top: -5px; } .bulbs.b { bottom: -5px; }
+.bulbs i { width: 9px; height: 9px; border-radius: 50%; background: var(--bulb); box-shadow: 0 0 8px rgba(242,189,107,.9); animation: bulb 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * .12s); }
+@keyframes bulb { 50% { opacity: .45; box-shadow: none; } }
+.sign .name { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 26px; letter-spacing: .12em; color: var(--red); }
+.sign .name .gz { width: 46px; height: 28px; color: var(--red); }
+.sign .en { margin: 2px 0 0; font-family: 'Oswald', sans-serif; font-size: 10.5px; letter-spacing: .4em; color: var(--green); }
+.hero { position: relative; z-index: 1; flex: 1 1 auto; min-height: 110px; margin: 14px 14px 12px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); }
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; animation: kenTop 16s ease-in-out infinite alternate; }
+@keyframes kenTop { from { transform: scale(1.03); } to { transform: scale(1.12) translate(-2%, 1%); } }
+.top-body { position: relative; z-index: 2; flex: none; padding: 0 20px max(16px, env(safe-area-inset-bottom)); }
+.top-kicker .gz, .top-chips .gz { color: var(--red); }
+.top-kicker { margin: 0; font-family: 'Yusei Magic', sans-serif; font-size: 15px; letter-spacing: .1em; color: var(--green); }
+.top-title { margin: 2px 0 0; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(27px, 7vw); line-height: 1.4; letter-spacing: .02em; color: var(--ink); }
+.top-title .b { color: #b97812; }
+.top-title .r { color: var(--red); }
+.top-lead { margin: 6px 0 0; font-size: 14px; font-weight: 700; line-height: 1.75; color: #4b5a54; }
+.top-lead b { color: var(--red); white-space: nowrap; }
+.top-chips { display: flex; gap: 8px; margin: 12px 0 14px; }
+.top-chips span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; font-size: 14px; font-weight: 900; background: #fffdf8; border: 1.5px solid var(--green2); color: var(--green); }
+.top-chips b { font-family: 'Oswald', sans-serif; font-size: 13px; color: var(--paper); background: var(--green); border-radius: 6px; padding: 1px 6px; }
+
+/* ==================================================================
+   ▼ ② お店へ向かう（トラックが名古屋を通って、餃子ニュー柳橋へ） ▼
+   ================================================================== */
+#s-drive { justify-content: flex-start; }
+#sceneCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: max(10px, env(safe-area-inset-top)) 14px 26px; background: linear-gradient(rgba(27,39,35,.65), transparent); pointer-events: none; }
+.bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--bulb); }
+.hud-title { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.hud-title p { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; font-size: 15px; font-weight: 900; letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.hud-title p span { font-size: 12px; color: var(--bulb); margin-left: 3px; }
+.chip { font-size: 11px; font-weight: 900; letter-spacing: .08em; padding: 4px 10px; border-radius: 999px; background: rgba(244,239,228,.92); color: var(--green); }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 60px 16px max(16px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(27,39,35,.96), rgba(27,39,35,.65) 60%, transparent); }
+.cap .place { margin: 0 0 4px; font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: .2em; color: var(--bulb); }
+.cap h2 { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.4; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.cap p.txt { margin: 5px 0 0; font-size: 15px; line-height: 1.75; color: #eef0ec; }
+#capBody { min-height: 120px; }
+.cap-in { animation: capIn .55s ease both; }
+@keyframes capIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fresh-msg { position: relative; margin: 10px 0 2px; padding: 12px 14px 12px 76px; border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 15.5px; font-weight: 900; line-height: 1.6; box-shadow: 0 12px 24px -8px rgba(0,0,0,.7); animation: freshIn .7s cubic-bezier(.3,1.5,.5,1) .2s both; }
+.fresh-msg .stamp-red { position: absolute; left: 10px; top: 50%; width: 56px; height: 56px; margin-top: -28px; font-size: 11px; line-height: 1.15; text-align: center; transform: rotate(-12deg); }
+.fresh-msg em { white-space: nowrap; font-style: normal; color: var(--red); font-size: 18px; }
+@keyframes freshIn { from { opacity: 0; transform: scale(.85) translateY(10px); } to { opacity: 1; transform: none; } }
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.controls .hint { font-size: 11px; letter-spacing: .1em; color: rgba(255,255,255,.65); }
+#btnEnter { margin-top: 6px; font-size: min(16px, 4.2vw); letter-spacing: .02em; white-space: nowrap; }
+.honk { position: absolute; z-index: 4; padding: 7px 13px; border-radius: 16px; background: var(--paper); color: var(--ink); font-weight: 900; font-size: 14px; line-height: 1.4; pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.8); transition: opacity .25s, transform .3s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 6px 14px rgba(0,0,0,.35); white-space: nowrap; border: 2px solid var(--red); }
+.honk::after { content: ''; position: absolute; left: 22%; bottom: -8px; border: 8px solid transparent; border-top-color: var(--paper); border-bottom: 0; }
+.honk.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.intro { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(27,39,35,.45); transition: opacity .6s; pointer-events: none; }
+.intro.hide { opacity: 0; }
+.intro .t { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 34px; letter-spacing: .1em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.intro .s { font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--bulb); margin-top: 10px; line-height: 1.8; }
+
+/* ==================================================================
+   ▼ ④ ショート動画風：ビールと餃子のヒミツ ▼
+   ================================================================== */
+#s-story { background: #000; }
+.st-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.st-slide.on { opacity: 1; visibility: visible; transition: opacity .5s; }
+.st-media { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+.st-media > img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+.st-slide.on .st-media > img { animation: kenStory var(--dur, 9s) linear forwards; }
+#s-story.paused .st-media img, #s-story.paused .bars i, #s-story.paused .cl img { animation-play-state: paused !important; }
+@keyframes kenStory { from { transform: scale(1.14) translateY(2%); } to { transform: scale(1.0) translateY(0); } }
+.st-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(27,39,35,.55), rgba(27,39,35,0) 15%, rgba(27,39,35,0) 40%, rgba(27,39,35,.75) 58%, rgba(27,39,35,.97) 75%); }
+.st-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top)) 10px 0; pointer-events: none; }
+.bars { display: flex; gap: 4px; }
+.bars div { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden; }
+.bars i { display: block; height: 100%; width: 0; background: var(--paper); }
+.bars .done i { width: 100%; }
+.bars .run i { animation: barRun var(--dur, 9s) linear forwards; }
+@keyframes barRun { to { width: 100%; } }
+.st-user { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 900; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.st-user img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--paper); }
+.st-user small { font-weight: 700; color: rgba(255,255,255,.8); }
+.st-text { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 18px max(22px, env(safe-area-inset-bottom)); }
+.st-slide.on .st-text > * { animation: hIn .8s cubic-bezier(.2,.8,.3,1) both; }
+.st-slide.on .st-text > :nth-child(2) { animation-delay: .15s; } .st-slide.on .st-text > :nth-child(3) { animation-delay: .35s; } .st-slide.on .st-text > :nth-child(4) { animation-delay: .7s; } .st-slide.on .st-text > :nth-child(5) { animation-delay: .9s; }
+.st-text { text-align: left; } .st-slide.st-center .st-text { text-align: center; }
+.st-no { margin: 0; font-family: 'Yusei Magic', sans-serif; font-size: 15px; letter-spacing: .12em; color: var(--bulb); }
+.st-no b { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .05em; margin-left: 6px; }
+.st-title.one { white-space: nowrap; font-size: min(24px, 6.2vw); }
+.st-title { margin: 2px 0 0; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 28px; line-height: 1.4; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+/* ひと目で伝わる一言：店内サインのような生成りの札に、赤い文字 */
+.st-big { display: inline-block; margin: 10px 0 0; padding: 6px 14px 7px; border-radius: 6px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(22px, 5.8vw); line-height: 1.3; color: var(--red);
+    background: var(--paper); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--red), 0 6px 16px rgba(0,0,0,.35); transform-origin: left center; }
+.st-big.sm { font-size: min(19px, 4.9vw); }
+.st-big .n { font-family: 'Oswald', sans-serif; font-size: 1.25em; margin: 0 2px; }
+.st-slide.on .st-text > .st-big { animation: bigPop .6s cubic-bezier(.3,1.6,.5,1) .4s both !important; }
+@keyframes bigPop { 0% { opacity: 0; transform: scale(.4) rotate(-4deg); } 100% { opacity: 1; transform: none; } }
+.st-body { margin: 10px 0 0; font-size: 15px; font-weight: 700; line-height: 1.8; color: #f1f3ef; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.tip { margin: 12px 0 0; display: flex; gap: 8px; }
+.tip span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; border-radius: 10px; font-size: 13px; font-weight: 900; color: var(--paper); background: rgba(244,239,228,.1); border: 1px solid rgba(244,239,228,.4); }
+.st-nav { position: absolute; z-index: 5; right: 10px; top: 50%; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.85); background: rgba(0,0,0,.35); pointer-events: none; transition: opacity .6s; }
+.st-nav.hide { opacity: 0; }
+.st-pause { position: absolute; z-index: 5; left: 50%; top: 42%; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#s-story.paused .st-pause { opacity: 1; }
+/* 1. ビール：きめ細かい泡がふわっと */
+.fx-foam { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fx-foam i { position: absolute; bottom: 40%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, rgba(255,250,235,.4) 60%, transparent 70%); opacity: 0; }
+.st-slide.on .fx-foam i { animation: foamUp var(--t, 4s) ease-out var(--d, 0s) infinite; }
+@keyframes foamUp { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-38vh) scale(1.1); } }
+/* 2. 本格餃子：「皮を打つ」→「包む」の2枚を、ななめにつないで1枚に */
+.collage { position: absolute; inset: 0; }
+.cl { position: absolute; left: 0; right: 0; overflow: hidden; }
+.cl img { width: 100%; height: 100%; object-fit: cover; }
+.cl.a { top: 0; height: 46%; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.cl.b { top: 26%; height: 40%; -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 62%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 62%, transparent); }
+.cl.a img { object-position: 50% 45%; } .cl.b img { object-position: 45% 55%; }
+.st-slide.on .cl.a { animation: clIn 1.2s ease both; }
+.st-slide.on .cl.b { animation: clIn 1.2s ease .5s both; }
+.st-slide.on .cl img { animation: clZoom var(--dur, 9s) linear both; }
+@keyframes clIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes clZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+.st-title .gz { width: 1.3em; color: var(--bulb); vertical-align: -.05em; }
+.st-lead { margin: 8px 0 0; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #f1f3ef; }
+.five-head { margin: 14px 0 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Yusei Magic', sans-serif; font-size: 17px; color: var(--bulb); }
+.five-head .gz { width: 1.5em; }
+.five { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.five li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 9px; border-radius: 8px; background: var(--paper); color: var(--ink); text-align: center; }
+.five li .gz { width: 26px; height: 15px; color: var(--red); }
+.five li span { font-size: 11px; font-weight: 900; white-space: nowrap; }
+.five li em { font-style: normal; font-family: 'Yusei Magic', sans-serif; font-weight: 400; color: var(--red); font-size: 14px; white-space: nowrap; }
+.st-slide.on .five li { animation: bigPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.st-slide.on .five li:nth-child(1) { animation-delay: 1.0s; } .st-slide.on .five li:nth-child(2) { animation-delay: 1.25s; } .st-slide.on .five li:nth-child(3) { animation-delay: 1.5s; }
+.st-slide.on .five li:nth-child(4) { animation-delay: 1.75s; } .st-slide.on .five li:nth-child(5) { animation-delay: 2.0s; }
+
+/* ==================================================================
+   ▼ ⑤ おわり（店内の写真に、乾杯の写真カードを重ねる） ▼
+   ================================================================== */
+#s-end { justify-content: flex-start; overflow-y: auto; }
+.end-photo { position: absolute; inset: 0 0 auto 0; height: 48vh; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.end-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; filter: brightness(.75) saturate(.9); animation: kenTop 16s ease-in-out infinite alternate; }
+.end-spacer { flex: none; height: 12vh; }
+.end-text { margin-bottom: 18px !important; }
+.end-body { position: relative; z-index: 2; padding: 0 20px calc(150px + env(safe-area-inset-bottom)); text-align: center; }
+.end-card { width: 94%; margin: 0 auto; }
+.end-card img { display: block; width: 100%; aspect-ratio: 688 / 497; object-fit: cover;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%); }
+#s-end.active .end-card { animation: cardIn 1.4s ease .2s both; }
+@keyframes cardIn { from { opacity: 0; transform: scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.end-kick .gz { width: 2em; color: var(--bulb); }
+.end-kick { margin: 18px 0 0; font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: .3em; color: var(--bulb); }
+.end-title { margin: 4px 0 0; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: min(27px, 7vw); line-height: 1.4; }
+.end-title .b { color: var(--bulb); }
+.end-text { margin: 8px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.85; color: #e6ebe7; }
+.end-list { display: flex; gap: 8px; margin: 14px 0 16px; }
+.end-list p { flex: 1; margin: 0; padding: 8px 6px; border-radius: 10px; font-size: 13px; font-weight: 900; background: rgba(244,239,228,.08); border: 1px solid rgba(244,239,228,.3); }
+.end-list b { font-family: 'Oswald', sans-serif; color: var(--bulb); margin-right: 6px; }
+.totop-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(27,39,35,.94) 30%, var(--night)); }
+#s-end:not(.active) .totop-bar { display: none; }
+.btn-top { display: block; width: 100%; padding: 14px 10px; border-radius: 999px; font-family: 'Zen Maru Gothic', sans-serif; font-size: 18px; font-weight: 900; letter-spacing: .08em; color: var(--paper); text-align: center; text-decoration: none; }
+.btn-top small { display: block; margin-top: 3px; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+.end-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+/* ▼ 次の1杯は（酒診断へのおさそい） ▼ */
+.sake-card { margin: 4px 0 6px; padding: 14px 12px 12px; border-radius: 14px; background: rgba(244,239,228,.06); border: 1.5px solid var(--green2); }
+.sake-card .sk-kick { margin: 0; font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: .3em; color: var(--green2); }
+.sake-card h3 { margin: 4px 0 2px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 21px; line-height: 1.4; }
+.sake-card h3 span { color: #9fd3c3; }
+.sk-note { margin: 6px 0 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: #d3dbd7; }
+.btn-sake { font-size: min(17px, 4.4vw); line-height: 1.45; letter-spacing: .04em; }
+.btn-sake { background: var(--green); box-shadow: 0 4px 0 #1d3f37, 0 10px 26px rgba(0,0,0,.35); animation: pulseSake 1.8s ease-in-out infinite; }
+@keyframes pulseSake { 50% { box-shadow: 0 4px 0 #1d3f37, 0 0 0 6px rgba(95,152,136,.25), 0 10px 26px rgba(0,0,0,.35); } }
+.btn-sub { display: block; margin: 10px auto 0; font-size: 13px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.75); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+}
+</style>
+</head>
+<body>
+<div class="ambience" aria-hidden="true" id="ambience"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- 看板の餃子マーク（線画） -->
+    <symbol id="gz" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 54 Q60 -10 112 54 Q60 66 8 54Z"/><path d="M34 34 q5 7 2 14 M50 24 q6 9 3 20 M66 22 q6 10 2 22 M82 28 q5 8 1 17"/></symbol>
+</svg>
+
+<div id="app">
+
+    <!-- ▼ ① トップ（看板のような生成りの紙に、電球のふち。外観の写真を大きく） ▼ -->
+    <section class="screen active" id="s-top">
+        <header class="sign h-in" style="--d:.1s">
+            <div class="bulbs t" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i><i style="--k:12"></i><i style="--k:13"></i></div>
+            <p class="name"><svg class="gz" aria-hidden="true"><use href="#gz"/></svg>餃子ニュー柳橋</p>
+            <p class="en">GYOZA NEW YANAGIBASHI</p>
+            <div class="bulbs b" aria-hidden="true"><i style="--k:13"></i><i style="--k:12"></i><i style="--k:11"></i><i style="--k:10"></i><i style="--k:9"></i><i style="--k:8"></i><i style="--k:7"></i><i style="--k:6"></i><i style="--k:5"></i><i style="--k:4"></i><i style="--k:3"></i><i style="--k:2"></i><i style="--k:1"></i><i style="--k:0"></i></div>
+        </header>
+        <figure class="hero h-in" style="--d:.3s"><img src="photo/gaikan.webp" alt="餃子ニュー柳橋の外観"></figure>
+        <div class="top-body">
+            <p class="top-kicker h-in" style="--d:.5s"><svg class="gz" aria-hidden="true"><use href="#gz"/></svg> おいしさのヒミツ</p>
+            <h1 class="top-title h-in" style="--d:.6s">新鮮な<span class="b">速達生ビール</span>と<br><span class="r">本格餃子</span>のヒミツ</h1>
+            <p class="top-lead jp-phrase h-in" style="--d:.8s">ビールと餃子のこだわりを、<wbr>動画のようにご紹介！<b>（約20秒）</b></p>
+            <div class="top-chips h-in" style="--d:1s">
+                <span>🍺 速達生ビール</span><span><svg class="gz" aria-hidden="true"><use href="#gz"/></svg> 本格餃子</span>
+            </div>
+            <button class="btn-gold pulse h-in" style="--d:1.2s" id="btnStart">▶ ヒミツを見にいく</button>
+        </div>
+    </section>
+
+    <!-- ▼ ② 出発 → 名古屋 → 餃子ニュー柳橋に到着 ▼ -->
+    <img src="../image/truck.webp" alt="" id="shipTruck" hidden>
+    <section class="screen" id="s-drive" aria-label="トラックが餃子ニュー柳橋へ走る">
+        <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+        <div class="hud">
+            <div class="bar"><i id="barFill"></i></div>
+            <div class="hud-title"><p>速達生ビール<span>配達中</span></p><span class="chip">サッポロ工場 → ニュー柳橋</span></div>
+        </div>
+        <div class="honk" id="honk"></div>
+        <div class="cap">
+            <div id="capBody" aria-live="polite"></div>
+            <div class="controls" id="driveHint"><span class="hint">タップで早送り ▶　トラックをタップで加速！</span></div>
+            <button class="btn-gold pulse" id="btnEnter" hidden>お店に入って、美味しさのヒミツを見る ›</button>
+        </div>
+        <div class="intro" id="intro">
+            <p class="t">出発！</p>
+            <p class="s jp-phrase">新鮮な生ビールを積んで、<br>餃子ニュー柳橋へ向かいます</p>
+        </div>
+    </section>
+
+    <!-- ▼ ④ ショート動画風：ビールと餃子のヒミツ（右タップで次へ／左タップで戻る／長押しで一時停止） ▼ -->
+    <section class="screen" id="s-story" aria-label="ビールと餃子のヒミツ">
+        <div class="st-top">
+            <div class="bars" id="bars"></div>
+            <div class="st-user"><img src="photo/kanban.webp" alt="">餃子ニュー柳橋 <small>のこだわり</small></div>
+        </div>
+
+        <div class="st-slide st-center" data-dur="6">
+            <div class="st-media"><img src="photo/kanpai.webp" alt="新鮮な生ビールで乾杯" style="object-position:78% 50%"><div class="fx-foam" id="fxFoam"></div></div>
+            <div class="st-text">
+                <p class="st-no">こだわり<b>01</b></p>
+                <h3 class="st-title one">新鮮で美味しい速達生ビール</h3>
+                <p class="st-big">工場出荷後<span class="n">2〜3</span>日でお店へ</p>
+                <p class="st-body">サッポロ工場出荷後、<span class="nw">2〜3日</span>で届く新鮮な生ビール。<br>品質管理されたサーバーとグラスで提供します。</p>
+            </div>
+        </div>
+
+        <div class="st-slide st-center" data-dur="8">
+            <div class="st-media">
+                <div class="collage">
+                    <div class="cl a"><img src="photo/kawa.webp" alt="餃子の皮を打つ手"></div>
+                    <div class="cl b"><img src="photo/tsutsumi.webp" alt="餃子を包む手"></div>
+                </div>
+            </div>
+            <div class="st-text">
+                <p class="st-no">こだわり<b>02</b></p>
+                <h3 class="st-title"><svg class="gz" aria-hidden="true"><use href="#gz"/></svg> 本格餃子 <svg class="gz" aria-hidden="true"><use href="#gz"/></svg></h3>
+                <p class="st-lead">〜 中国・北京で惚れ込んだ味を再現 〜</p>
+                <p class="five-head">餃子マニアの「5たて」</p>
+                <ol class="five">
+                    <li><svg class="gz" aria-hidden="true"><use href="#gz"/></svg><span>肉は</span><em>挽きたて</em></li>
+                    <li><svg class="gz" aria-hidden="true"><use href="#gz"/></svg><span>皮は</span><em>打ちたて</em></li>
+                    <li><svg class="gz" aria-hidden="true"><use href="#gz"/></svg><span>餡は</span><em>包みたて</em></li>
+                    <li><svg class="gz" aria-hidden="true"><use href="#gz"/></svg><span>水餃子は</span><em>茹でたて</em></li>
+                    <li><svg class="gz" aria-hidden="true"><use href="#gz"/></svg><span>焼餃子は</span><em>焼きたて</em></li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="st-nav" id="stNav">◀ 戻る ／ 次へ ▶　長押しで一時停止</div>
+        <div class="st-pause" aria-hidden="true">❚❚</div>
+    </section>
+
+    <!-- ▼ ⑤ おわり（店内の写真に、乾杯の写真カードを重ねる） ▼ -->
+    <section class="screen" id="s-end">
+        <div class="end-photo" aria-hidden="true"><img src="photo/tennai2.webp" alt=""></div>
+        <div class="end-spacer"></div>
+        <div class="end-body">
+            <figure class="end-card"><img src="photo/kanpai.webp" alt="ビールと焼き餃子で乾杯"></figure>
+            <p class="end-kick"><svg class="gz" aria-hidden="true"><use href="#gz"/></svg> CHEERS! <svg class="gz" aria-hidden="true"><use href="#gz"/></svg></p>
+            <h2 class="end-title"><span class="b">新鮮ビール</span>と<br>本格餃子で乾杯！</h2>
+            <p class="end-text">皮はモチッと、噛めば肉汁がジュワッ。<br>至極の焼き餃子を、新鮮なビールとどうぞ。</p>
+            <!-- ▼ 次の1杯は（酒診断へのおさそい） ▼ -->
+            <div class="sake-card" id="sakeCard">
+                <p class="sk-kick">NEXT DRINK</p>
+                <h3>次の<span>1杯</span>は、<br>決まりましたか？</h3>
+                <p class="sk-note">質問に答えるだけで、<br>餃子に合う1杯をご提案（約30秒）</p>
+            </div>
+            <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button></div>
+        </div>
+        <div class="totop-bar"><a class="btn-top btn-sake" id="btnSake" href="../../sakesindanREV.2/057950/">🍻 あなたの好みで<br>次の1杯も決めていきましょう</a>
+            <a class="btn-sub" id="btnTop" href="../../000TOP/057950/">🏠 TOPに戻る</a>
+        </div>
+    </section>
+</div>
+
+<script src="../../kiroku.js"></script>
+<script>
+/* ▼ このページを直した日（記録の「版」の列に付きます。直したら日付を変えてください） */
+const 版 = '2026-12-17';
+/* 店舗ID：このフォルダの名前（6桁）を自動で使います。新しい店舗はフォルダをコピーするだけ */
+const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || '057950';
+/* 記録の部品が読めなかったときの代わり（画面はそのまま動かす） */
+window.記録 = window.記録 || (function () { const f = () => {}; f.はじめる = f; f.店舗 = ID;
+    f.リンク = (u, a) => u + '?' + new URLSearchParams(a) + location.hash; f.移動 = u => location.href = u; return f; })();
+</script>
+<script>
+(() => {
+'use strict';
+// ==================================================================
+// ▼ 餃子ニュー柳橋：ビールと餃子のヒミツ ▼
+//   ① トップ → ② 出発・名古屋をとおって餃子ニュー柳橋に到着
+//   → ④ ショート動画風にヒミツ（01 速達生ビール・02 本格餃子と5たて） → ⑤ おわり（乾杯）
+// ==================================================================
+const IMG_DIR = '../image/';  // 名古屋の景色・トラック（1つ上の sokutatubin/image/ を共通で使う）
+const PHOTO_DIR = 'photo/';   // お店の写真（外観・店内・ビール）
+
+const $ = (id) => document.getElementById(id);
+// 画面が拡大・ドラッグで動かないように固定（ピンチ・ダブルタップの拡大を止める）
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouch = 0;
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 320 && !e.target.closest('button')) e.preventDefault(); lastTouch = now; }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const LEAF_COLORS = ['#d9452b', '#e8742a', '#f0b42a', '#b8321f'];
+const PHOTO_H = 0.6;    // 景色の画像を、画面の高さの何割で表示するか
+const PHOTO_TOP = 0.07; // 景色を画面の上から何割の位置に表示するか
+
+function currentSeason() {
+    const m = new Date().getMonth() + 1;
+    return m >= 3 && m <= 5 ? 'haru' : m >= 6 && m <= 8 ? 'natsu' : m >= 9 && m <= 11 ? 'aki' : 'fuyu';
+}
+const SEASON = currentSeason();   // 名古屋の景色は、いまの季節のものを使う
+function sampleBottom(im) {   // 画像のいちばん下の色（画像の下のすき間をこの色でうめる）
+    try {
+        const c = document.createElement('canvas'); c.width = 16; c.height = 4;
+        const x = c.getContext('2d'); x.drawImage(im, 0, im.naturalHeight * .95, im.naturalWidth, im.naturalHeight * .05, 0, 0, 16, 4);
+        const d = x.getImageData(0, 0, 16, 4).data; let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4; return `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`;
+    } catch (e) { return '#3b3d3f'; }
+}
+function loadImg(src) {
+    const im = new Image(); im.ok = false;
+    im.onload = () => { im.ok = true; im.bottomColor = sampleBottom(im); };
+    im.src = src; return im;
+}
+
+// ==================================================================
+// ▼ 走るルート（出発 → 名古屋 → 餃子ニュー柳橋）。早く終わるように、止まらずに1区間で到着 ▼
+//   road  … 画像の中の道路の高さ（上から 0〜1）。トラックがここを走ります
+//   focus … ゴールで止まる位置（お店の写真の横の割合）
+// ==================================================================
+const ROUTE = [
+    { s: SEASON, im: loadImg(IMG_DIR + 'nagoya_' + SEASON + '.webp'), road: 0.85,
+      place: '出発 → 名古屋・柳橋へ', title: '名古屋の街を通って<span class="nw">ニュー柳橋へ</span>', text: '新鮮な生ビールを積んで、餃子ニュー柳橋へ向かいます！！', pops: [] },
+    { s: SEASON, arrive: true, im: loadImg(PHOTO_DIR + 'gaikan.webp'), road: 0.955, focus: 0.5,
+      place: 'GOAL', title: '餃子ニュー柳橋に到着！', text: '', pops: [] }
+];
+// ▼ 到着したときの、鮮度のひとこと（工場出荷後の日数などがわかったら、ここを書きかえてください）
+const FRESH_MSG = 'サッポロ工場出荷後<br><em>2〜3日</em>で届く、新鮮な生ビール！';
+const OVERLAP = 0.24;     // 画像どうしを重ねる幅（画像の横はばに対する割合）。広いほどなめらかにつながる
+const HOLD_S = 3;
+const LEG_S = 3.5;         // 出発 → お店まで走る時間（秒）。早く終わるように短め
+const EASE_A = 0.06, EASE_B = 0.14;   // 走り出し・止まる前の、ゆっくりの長さ（区間の割合）
+function legEase(u) {   // 区間の進み具合（0〜1）→ 道のりの割合。走り出しと止まる前だけゆっくり、あとは一定の速さ
+    const A = 1 - EASE_A / 2 - EASE_B / 2;
+    if (u <= 0) return 0; if (u >= 1) return 1;
+    if (u < EASE_A) return (u * u / (2 * EASE_A)) / A;
+    if (u <= 1 - EASE_B) return (EASE_A / 2 + (u - EASE_A)) / A;
+    return (EASE_A / 2 + (1 - EASE_B - EASE_A) + (EASE_B * EASE_B - (1 - u) * (1 - u)) / (2 * EASE_B)) / A;
+}
+const BOOST = 2;          // トラックを押したときの速さ（ふだんの何倍か）。押しつづけると約半分の時間で着く         // 名所で立ち止まる時間（秒）。右タップですぐ出発
+const CRUISE_RATE = 0.65;  // ふだんの流れる速さ（1秒に、景色の高さの何倍ぶん進むか）。景色の大きさが変わっても、1枚を走る時間は同じ
+function featherLeft(im) {   // 画像の左はしを透明にぼかした版（右どなりから、前の画像に重ねるため）
+    if (im.fe) return im.fe;
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = 'destination-in';
+    const g = x.createLinearGradient(0, 0, c.width, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(OVERLAP, '#000'); g.addColorStop(1, '#000');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);   // 1回で塗る（2回に分けると先に塗った部分が消える）
+    return (im.fe = c);
+}
+function placeholder(st) {   // 画像がまだ無いときの、かわりの景色（空＋地面＋道路）
+    const c = document.createElement('canvas'); c.width = 1600; c.height = 808;
+    const x = c.getContext('2d'), sky = x.createLinearGradient(0, 0, 0, 520);
+    sky.addColorStop(0, '#8fbde8'); sky.addColorStop(1, '#eaf3fa'); x.fillStyle = sky; x.fillRect(0, 0, 1600, 808);
+    x.fillStyle = '#9aa7b4'; x.fillRect(0, 500, 1600, 308);
+    x.fillStyle = '#5b5f66'; x.fillRect(0, 660, 1600, 110);
+    x.fillStyle = '#f4f1e8'; for (let k = 0; k < 1600; k += 120) x.fillRect(k, 712, 70, 6);
+    c.naturalWidth = 1600; c.naturalHeight = 808; c.ok = true; c.bottomColor = '#5b5f66';
+    return c;
+}
+// 右向きのトラック：絵を左右反転し、荷台の広告だけ元の向きで貼りなおす（文字が鏡文字にならないように）
+function truckRight(im) {
+    if (im.rt) return im.rt;
+    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.save(); x.translate(w, 0); x.scale(-1, 1); x.drawImage(im, 0, 0); x.restore();
+    const a = 0.33, b = 0.945, t = 0.06, bt = 0.70;   // 広告の範囲（元の絵での割合）
+    x.drawImage(im, w * a, h * t, w * (b - a), h * (bt - t), w * (1 - b), h * t, w * (b - a), h * (bt - t));
+    return (im.rt = c);
+}
+class StripScene {   // トラックは左から右へ走り、景色は左へ流れる（次の景色は右から来る）
+    constructor(cv) {
+        this.cv = cv; this.ctx = cv.getContext('2d'); this.truck = $('shipTruck');
+        this.parts = []; this.puffs = []; this.t = 0; this.jump = 0; this.speed = 0; this.pan = 0; this.goto = null; this.segs = []; this.puffT = 0; this.arrived = false; this.boost = 0;
+    }
+    resize(w, h) {
+        const d = Math.min(2, window.devicePixelRatio || 1);
+        this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.ctx.setTransform(d, 0, 0, d, 0, 0);
+        this.W = w; this.H = h; this.ih = Math.max(h * PHOTO_H, w / 1.98); this.cruise = this.ih * CRUISE_RATE; this.y0 = Math.round(h * PHOTO_TOP);
+        this.TW = Math.min(w * 0.42, this.ih * 0.52); this.TH = this.TW * 178 / 436;
+        if (this.stops) this.layout();
+    }
+    imgOf(seg) { const im = seg.st.im; return im && im.ok ? im : (seg.ph || (seg.ph = placeholder(seg.st))); }
+    layout() {
+        const keep = this.segs.length;
+        let u = 0;
+        this.segs = this.stops.map(st => {
+            const seg = { st, start: u }; const im = this.imgOf(seg);
+            seg.w = this.ih * im.naturalWidth / im.naturalHeight; u += seg.w * (1 - OVERLAP); return seg;
+        });
+        const g = this.segs[this.segs.length - 1];
+        this.goalPan = g.start + g.w * (g.st.focus || 0.5);   // ゴールのお店の入口が、画面のまん中に来る位置
+        if (!keep) this.pan = this.segs[0].start + this.W / 2;
+    }
+    setRoute(stops) {
+        this.stops = stops; this.segs = []; this.layout(); this.arrived = false; this.goto = null; this.speed = this.cruise; this.parts = []; this.puffs = []; this.boost = 0;
+        // 名所（思い出の写真がある所）では、景色のまん中でトラックが止まる
+        // 止まる所は、道のり全体を等分した位置に（背景はずっと同じ速さで流れ、止まる間かくも同じになる）
+        const ps = this.segs.map((sg, i) => sg.st.arrive || !(sg.st.pops && sg.st.pops.length) ? -1 : i).filter(i => i >= 0);
+        const s0 = this.segs[0].start + this.W / 2, D = this.goalPan - s0;
+        this.holds = ps.map((i, k) => ({ i, pan: s0 + D * (k + 1) / (ps.length + 1), done: false }));
+        this.holdT = 0; this.leg = 0; this.legT = 0; this.isHold = false; this.after = null;
+    }
+    startPan() { return this.segs[0].start + this.W / 2; }
+    stopPans() { return [...(this.holds || []).filter(Boolean).map(h => h.pan), this.goalPan]; }   // 上のバーに出す「止まる所」
+    holding() { return this.isHold && this.goto == null; }
+    release() { if (!this.isHold) return; this.isHold = false; this.holdT = 0; this.leg++; this.legT = 0; }   // 立ち止まりをおわって、また走り出す
+    stopIndex() { return Math.min(this.leg, this.stopPans().length - 1); }
+    stopProgress(k) { return k < this.leg ? 1 : k > this.leg ? 0 : (this.isHold || this.arrived ? 1 : legEase(Math.min(1, this.legT / LEG_S))); }
+    fastForward() { if (!this.isHold && !this.arrived) this.legT = Math.max(this.legT, LEG_S * 0.8); }   // 右タップ：次の止まる所の手前まで早送り
+    backStop() {   // 左タップ：1つ前の止まる所へもどる
+        const p = this.stopPans(), b = this.leg - 1;
+        this.goto = b < 0 ? this.startPan() : p[b];
+        this.after = b < 0 ? { leg: 0, legT: 0, isHold: false } : { leg: b, legT: LEG_S, isHold: true };
+        this.arrived = false;
+    }
+    index() {   // いま画面のまん中にある景色の番号
+        let k = 0;
+        this.segs.forEach((sg, i) => { if (this.pan >= sg.start + sg.w * OVERLAP * 0.5) k = i; });
+        return k;
+    }
+    progress(i) { const sg = this.segs[i], nx = this.segs[i + 1]; if (!nx) return this.arrived ? 1 : clamp((this.pan - sg.start) / (this.goalPan - sg.start), 0, 1); return clamp((this.pan - sg.start) / (nx.start - sg.start), 0, 1); }
+    gotoIndex(i) { const sg = this.segs[clamp(i, 0, this.segs.length - 1)]; this.goto = i <= 0 ? this.segs[0].start + this.W / 2 : Math.min(this.goalPan, sg.start + sg.w * OVERLAP * 0.5 + 40); this.arrived = false; }
+    dash() { this.boost = 2.5; this.jump = 1; if (this.isHold) this.release(); }   // 止まっているときに押すと、すぐ出発   // トラックを押したら、ジャンプして加速
+    update(dt) {
+        this.t += dt; this.boost = Math.max(0, this.boost - dt);
+        if (this.goto != null) {   // 巻きもどし
+            const dist = this.goto - this.pan;
+            this.speed = Math.sign(dist) * clamp(Math.abs(dist) * 3.2, 80, 1600);
+            this.pan += this.speed * dt;
+            if (Math.abs(dist) < 4 || Math.sign(this.goto - this.pan) !== Math.sign(dist)) { this.pan = this.goto; this.goto = null; this.speed = 0; if (this.after) { Object.assign(this, this.after); this.holdT = 0; this.after = null; } }
+        } else if (this.arrived) this.speed = 0;
+        else if (this.isHold) {   // 名所で立ち止まる
+            this.speed = 0; this.holdT += dt;
+            if (this.holdT >= HOLD_S) this.release();
+        } else {   // 区間ごとに同じ時間で走る（押すと速く）
+            const p = this.stopPans(), from = this.leg === 0 ? this.startPan() : p[this.leg - 1], to = p[this.leg];
+            this.legT += dt * (this.boost > 0 ? BOOST : 1);
+            const u = Math.min(1, this.legT / LEG_S), np = from + (to - from) * legEase(u);
+            this.speed = dt > 0 ? (np - this.pan) / dt : 0; this.pan = np;
+            if (u >= 1) { if (this.leg >= p.length - 1) { this.arrived = true; this.speed = 0; } else { this.isHold = true; this.holdT = 0; } }
+        }
+        // 舞うもの（春：花びら／秋：落ち葉／冬：雪）… 景色といっしょに左へ流れる
+        const wt = { haru: 'petal', aki: 'leaf', fuyu: 'snow' }[this.stops[0].s];
+        if (wt && Math.random() < dt * 7) {
+            const p = { type: wt, x: rand(0, this.W + 40), y: rand(-30, this.ih * .3), r: rand(0, 6.28), vr: rand(-3, 3), vy: rand(30, 70), vx: rand(-25, 10), s: wt === 'snow' ? rand(1.3, 3.2) : rand(3, 6), c: wt === 'leaf' ? pick(LEAF_COLORS) : pick(['#f7bfd0', '#fbd6e0', '#f3a6bb']) };
+            this.parts.push(p);
+        }
+        this.parts.forEach(p => { p.x += (p.vx - this.speed * 0.9) * dt; p.y += p.vy * dt; p.r += p.vr * dt; });
+        this.parts = this.parts.filter(p => p.y < this.H && p.x > -40 && p.x < this.W + 60);
+        // 排気のけむり（トラックの後ろ＝左へ）
+        this.puffT -= dt;
+        if (Math.abs(this.speed) > 20 && this.puffT <= 0) { this.puffT = this.boost > 0 ? 0.05 : 0.12; const tr = this.truckRect(); this.puffs.push({ x: tr.x + tr.w * 0.02, y: tr.y + tr.h * 0.86, r: 3, a: .45 }); }
+        this.puffs.forEach(p => { p.x -= (40 + Math.abs(this.speed) * 0.4) * dt; p.y -= 12 * dt; p.r += 14 * dt; p.a -= 0.5 * dt; });
+        this.puffs = this.puffs.filter(p => p.a > 0);
+        this.jump = Math.max(0, this.jump - dt * 1.8);
+    }
+    roadAt(sx) {   // 画面の横位置 sx での道路の高さ（つなぎ目では2枚の画像の間をなめらかに）
+        const u = this.pan + (sx - this.W / 2);
+        for (let i = this.segs.length - 1; i >= 0; i--) {
+            const sg = this.segs[i];
+            if (u >= sg.start || i === 0) {
+                const r = (sg.st.road || 0.88) * this.ih, pv = this.segs[i - 1];
+                if (pv && u < pv.start + pv.w) { const tt = clamp((pv.start + pv.w - u) / (pv.w * OVERLAP), 0, 1); return this.y0 + r * (1 - tt) + (pv.st.road || 0.88) * this.ih * tt; }
+                return this.y0 + r;
+            }
+        }
+        return this.y0 + 0.88 * this.ih;
+    }
+    truckRect() {
+        const bob = Math.abs(this.speed) > 5 ? Math.sin(this.t * 22) * 0.8 : 0, jump = this.jump > 0 ? Math.sin(this.jump * Math.PI) * 34 : 0;
+        const x = this.W * 0.48 - this.TW / 2, base = this.roadAt(x + this.TW / 2);
+        return { x, y: base - this.TH + bob - jump, w: this.TW, h: this.TH, base };
+    }
+    draw() {
+        const c = this.ctx, W = this.W, H = this.H, ih = this.ih;
+        c.fillStyle = '#1b2723'; c.fillRect(0, 0, W, H);
+        let bottom = '#3b3d3f';
+        this.segs.forEach((sg, i) => {   // 左（前の景色）から順に描き、右の画像を上に重ねる
+            const xl = W / 2 + sg.start - this.pan, xr = xl + sg.w;
+            if (xr < 0 || xl > W) return;
+            const im = this.imgOf(sg);
+            const src = i === 0 ? im : featherLeft(im), y0 = this.y0;
+            c.drawImage(src, 0, 0, src.width, src.height * 0.02, xl, 0, sg.w, y0 + 1);   // 上のすき間は、景色の上の端を引きのばして
+            c.drawImage(src, xl, y0, sg.w, ih);
+            if (xl < W / 2 && xr > W / 2) bottom = im.bottomColor || bottom;
+            if (sg.st.sign) {   // お店の看板（仮）。sign に文字を入れると、その文字の看板になる
+                const cx = xl + sg.w * (sg.st.focus || 0.5), sw = Math.min(W * 0.62, 260), sh = sw * 0.36, sy = this.y0 + ih * 0.2;
+                c.fillStyle = 'rgba(31,58,44,.94)'; c.beginPath(); c.roundRect(cx - sw / 2, sy, sw, sh, 10); c.fill();
+                c.strokeStyle = '#c8a45c'; c.lineWidth = 2; c.stroke();
+                c.setLineDash([5, 4]); c.strokeStyle = 'rgba(200,164,92,.6)'; c.beginPath(); c.roundRect(cx - sw / 2 + 6, sy + 6, sw - 12, sh - 12, 6); c.stroke(); c.setLineDash([]);
+                c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f3e3b8';
+                fitText(c, sg.st.sign.main, sw - 30, Math.round(sh * 0.36), "900 {S}px 'Zen Kaku Gothic New', sans-serif");
+                c.fillText(sg.st.sign.main, cx, sy + sh * 0.42);
+                c.fillStyle = 'rgba(243,227,184,.75)'; fitText(c, sg.st.sign.sub, sw - 30, Math.round(sh * 0.17), "700 {S}px 'Zen Kaku Gothic New', sans-serif");
+                c.fillText(sg.st.sign.sub, cx, sy + sh * 0.76);
+                c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+                function fitText(c, t, maxW, size, font) { let z = size; do { c.font = font.replace('{S}', z); z--; } while (c.measureText(t).width > maxW && z > 8); }
+            }
+        });
+        // 景色の下：景色を上下反転してぼかした「映りこみ」で、文字の所までなめらかにつなぐ
+        const top = this.y0 + ih, gap = H - top;
+        if (gap > 0) {
+            const dpr = this.cv.width / W, rh = Math.min(gap, top), sm = this.refl || (this.refl = document.createElement('canvas'));
+            sm.width = Math.max(1, Math.round(W / 7)); sm.height = Math.max(1, Math.round(gap / 7));
+            const x = sm.getContext('2d'); x.save(); x.translate(0, sm.height); x.scale(1, -1);
+            x.drawImage(this.cv, 0, (top - rh) * dpr, W * dpr, rh * dpr, 0, sm.height - sm.height * rh / gap, sm.width, sm.height * rh / gap); x.restore();
+            c.fillStyle = bottom; c.fillRect(0, top - 1, W, gap + 1);
+            c.imageSmoothingEnabled = true; c.drawImage(sm, 0, top - 1, W, gap + 1);   // 小さく描いてから広げる＝ふんわりぼける
+            const fade = c.createLinearGradient(0, top - 14, 0, H);
+            fade.addColorStop(0, 'rgba(27,39,35,0)'); fade.addColorStop(14 / (gap + 14), 'rgba(27,39,35,.18)');
+            fade.addColorStop(.45, 'rgba(27,39,35,.55)'); fade.addColorStop(1, 'rgba(27,39,35,.92)');
+            c.fillStyle = fade; c.fillRect(0, top - 14, W, gap + 14);
+        }
+        const tr = this.truckRect();
+        const sl = this.jump > 0 ? 1 - Math.sin(this.jump * Math.PI) * .4 : 1;   // ジャンプ中は影が小さく
+        c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(tr.x + tr.w / 2, tr.base + 1, tr.w * .48 * sl, 5 * sl, 0, 0, 7); c.fill();
+        if (this.boost > 0) {   // 加速中のスピード線
+            c.strokeStyle = `rgba(255,255,255,${Math.min(1, this.boost) * .8})`; c.lineCap = 'round';
+            for (let k = 0; k < 5; k++) { const y = tr.y + tr.h * (0.2 + k * 0.16), l = 40 + ((this.t * 400 + k * 53) % 60); c.lineWidth = 2.5; c.beginPath(); c.moveTo(tr.x - 8 - l, y); c.lineTo(tr.x - 8, y); c.stroke(); }
+        }
+        this.puffs.forEach(p => { c.fillStyle = `rgba(230,230,230,${p.a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); });
+        if (this.truck.complete && this.truck.naturalWidth) {   // 右向きのトラック（広告の文字はそのまま）
+            c.save(); c.translate(tr.x, tr.y);
+            if (this.jump > 0) { c.translate(tr.w / 2, tr.h); c.rotate(-Math.sin(this.jump * Math.PI) * 0.06); c.translate(-tr.w / 2, -tr.h); }
+            c.drawImage(truckRight(this.truck), 0, 0, tr.w, tr.h); c.restore();
+        }
+        this.parts.forEach(p => {
+            if (p.type === 'snow') { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(p.x, p.y, p.s, 0, 7); c.fill(); }
+            else { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.beginPath(); c.ellipse(0, 0, p.s, p.s * .6, 0, 0, 7); c.fill(); c.restore(); }
+        });
+    }
+}
+
+// ---------------- 画面の切り替え ----------------
+const 画面名 = { top: 'はじめの画面', drive: '配達', end: '最後の画面' };
+function show(name) {
+    if (画面名[name]) 記録.画面 = 画面名[name];
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
+    if (name !== 'drive') Drive.stop();
+    if (name !== 'story') Story.stop();
+    if (name === 'drive') Drive.start();
+    if (name === 'story') Story.start();
+}
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    if (b.dataset.go === 'story' && $('s-end').classList.contains('active')) 記録('もう一度見た');
+    show(b.dataset.go);
+});
+
+// 背景に立ちのぼる金色の泡
+(function ambience() {
+    const amb = $('ambience');
+    for (let k = 0; k < 22; k++) {
+        const b = document.createElement('i'), sz = rand(4, 14);
+        b.style.cssText = `left:${rand(0, 100)}%;width:${sz}px;height:${sz}px;animation-duration:${rand(7, 16)}s;animation-delay:${-rand(0, 16)}s`;
+        amb.appendChild(b);
+    }
+})();
+$('btnStart').addEventListener('click', () => { 記録('はじめた'); show('drive'); });
+
+// ==================================================================
+// ▼ ② 出発 → 名古屋 → 餃子ニュー柳橋に到着 ▼
+//   画面のどこかをタップで早送り。トラックをタップするとジャンプして加速。
+// ==================================================================
+const Drive = (() => {
+    const cv = $('sceneCanvas'), scene = new StripScene(cv);
+    let running = false, raf = 0, last = 0, introUntil = 0, capKey = '', wait = 0;
+    function size() { const r = $('s-drive').getBoundingClientRect(); scene.resize(r.width, r.height); }
+    function caption() {
+        const s = scene.arrived ? ROUTE[ROUTE.length - 1] : ROUTE[0];
+        if (s.title === capKey) return;
+        capKey = s.title;
+        $('capBody').innerHTML = `<div class="cap-in">
+            <p class="place">${s.place}</p>
+            <h2 class="jp-phrase">${s.title}</h2>
+            ${s.text ? `<p class="txt jp-phrase">${s.text}</p>` : ''}
+            ${s.arrive ? `<p class="fresh-msg jp-phrase"><span class="stamp-red">工場<br>出荷<br>2〜3日</span>${FRESH_MSG}</p>` : ''}</div>`;
+    }
+    // ときどき出る吹き出し
+    const LINES = ['新鮮な生ビール運んでます！', '工場出荷2〜3日！', 'ニュー柳橋へ急げ〜！'];
+    let bubbleT = 1.8, bubbleOn = 0, lineN = 0;
+    function bubble(dt) {
+        const h = $('honk');
+        if (scene.arrived) { h.classList.remove('show'); return; }
+        if (bubbleOn > 0) { bubbleOn -= dt; if (bubbleOn <= 0) h.classList.remove('show'); }
+        else if ((bubbleT -= dt) <= 0) { h.textContent = LINES[lineN++ % LINES.length]; h.classList.add('show'); bubbleOn = 2.2; bubbleT = 1.2; }
+        const tr = scene.truckRect(); h.style.left = (tr.x + tr.w * 0.62) + 'px'; h.style.top = (tr.y - 50) + 'px';
+    }
+    function frame(t) {
+        if (!running) return;
+        const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        bubble(dt);
+        if (performance.now() > introUntil) scene.update(dt);
+        caption();
+        $('barFill').style.width = scene.stopProgress(0) * 100 + '%';
+        $('btnEnter').hidden = !scene.arrived; $('driveHint').hidden = scene.arrived;
+        scene.draw();
+        raf = requestAnimationFrame(frame);
+    }
+    $('btnEnter').addEventListener('click', () => { Log.send('shop_enter', 'お店に入った'); 記録('店に入った'); show('story'); });
+    $('s-drive').addEventListener('click', (e) => {
+        if (!running || e.target.closest('button') || scene.arrived) return;
+        const r = $('s-drive').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tr = scene.truckRect();
+        if (x > tr.x - 10 && x < tr.x + tr.w + 10 && y > tr.y - 30 && y < tr.y + tr.h + 10) {
+            scene.dash(); if (navigator.vibrate) try { navigator.vibrate(30); } catch (_) {}
+            return;
+        }
+        introUntil = 0; scene.fastForward();
+    });
+    window.addEventListener('resize', () => { if (running) size(); });
+    function begin() {
+        if (!$('s-drive').classList.contains('active')) return;
+        size(); scene.setRoute(ROUTE);
+        introUntil = performance.now() + 700;
+        setTimeout(() => $('intro').classList.add('hide'), 700);
+        running = true; last = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    return {
+        start() {
+            capKey = ''; bubbleT = 1.8; bubbleOn = 0; lineN = 0; $('honk').classList.remove('show');
+            $('intro').classList.remove('hide'); $('btnEnter').hidden = true; $('driveHint').hidden = false;
+            // 写真の大きさで道のりが決まるので、読みこみを待ってから走り出す（最大1秒）
+            const t0 = performance.now();
+            const ready = () => {
+                if (ROUTE.every(st => st.im.ok || st.im.complete) || performance.now() - t0 > 1000) requestAnimationFrame(begin);
+                else wait = setTimeout(ready, 60);
+            };
+            ready();
+        },
+        stop() { running = false; cancelAnimationFrame(raf); clearTimeout(wait); }
+    };
+})();
+
+// ==================================================================
+// ▼ 古い記録先（前からある GAS の event_data シート）にも送る ▼
+//   新しい記録は「記録(…)」で、受付（kiroku.js に書いたURL）に送っています。
+//   古いほうが要らなくなったら、下の GAS_URL を '' にしてください（それだけで止まります）。
+//   QRのアンケート画面から来ると、URLに ?device_id=… と #店舗ID が付いてくるので、それを引きつぎます。
+//   送るもの（1行ずつ）：
+//     content_view … このページを開いた日時・端末（result に iPhone / Android など）
+//     shop_enter   … 「とびらを開けてお店に入る」を押した
+// ==================================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbywUquCksD91EOG9taXWzUZ5ncoD0IhjIF4etILA__iK8Du0fMR5SpbyLtvPlSBIvddRg/exec';
+const CONTENT_NAME = '餃子ニュー柳橋 ビールと餃子のヒミツ';
+const Log = (() => {
+    const params = new URLSearchParams(location.search), hash = location.hash.replace('#', '').trim();
+    const q = params.get('shop_id') || params.get('cd') || '';
+    const shopId = /^\d{6}$/.test(hash) ? hash : /^\d{6}$/.test(q) ? q : '';
+    let deviceId = params.get('device_id') || '';
+    try {
+        if (deviceId) localStorage.setItem('device_id', deviceId);
+        else deviceId = localStorage.getItem('device_id') || '';
+        if (!deviceId) { deviceId = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2)); localStorage.setItem('device_id', deviceId); }
+    } catch (e) { if (!deviceId) deviceId = 'dev_' + Math.random().toString(36).substring(2); }
+    const ua = navigator.userAgent;
+    const device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'その他';
+    const sent = {};
+    function send(event, result, once = true) {
+        if (!GAS_URL || (once && sent[event])) return;
+        sent[event] = true;
+        try {
+            fetch(GAS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'event', timestamp: new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }),
+                    shop_id: shopId, device_id: deviceId, event, content_name: CONTENT_NAME, result: result || '', device }) }).catch(() => {});
+        } catch (e) {}
+    }
+    return { send, device };
+})();
+Log.send('content_view', Log.device);
+
+
+// ==================================================================
+// ▼ ④ ショート動画風：ビールと餃子のヒミツ ▼
+//   右タップで次へ／左タップで戻る／長押しで一時停止。時間がたつと自動で次へ。
+// ==================================================================
+const Story = (() => {
+    const root = $('s-story'), slides = [...root.querySelectorAll('.st-slide')];
+    $('bars').innerHTML = slides.map(() => '<div><i></i></div>').join('');
+    const bars = [...$('bars').children];
+    let idx = 0, el = 0, dur = 9, running = false, raf = 0, last = 0, paused = false, holdT = 0, held = false;
+    // 1枚目：きめ細かい泡がふわっと立ちのぼる
+    const foam = $('fxFoam');
+    for (let k = 0; k < 18; k++) { const i = document.createElement('i'), s = rand(6, 18); i.style.cssText = `left:${rand(15, 85)}%;width:${s}px;height:${s}px;--t:${rand(3, 5.5)}s;--d:${rand(0, 4)}s`; foam.appendChild(i); }
+
+    const seen = {};   // 同じヒミツを何度も記録しない
+    function restart(node) { node.style.animation = 'none'; void node.offsetWidth; node.style.animation = ''; }
+    function go(i) {
+        if (i >= slides.length) { Log.send('story_end', '最後まで見た'); if (!seen.end) { seen.end = 1; 記録('最後まで'); } show('end'); return; }
+        if (i >= 0) Log.send('secret_' + (i + 1), 'ヒミツ' + (i + 1) + 'を見た');
+        const n = Math.max(0, i) + 1;
+        if (!seen[n]) { seen[n] = 1; 記録('ヒミツ', n); }
+        記録.画面 = 'ヒミツ' + n;
+        idx = Math.max(0, i); el = 0;
+        dur = +slides[idx].dataset.dur || 9; root.style.setProperty('--dur', dur + 's');
+        slides.forEach((s, k) => s.classList.toggle('on', k === idx));
+        bars.forEach((b, k) => { b.className = k < idx ? 'done' : ''; });
+        void bars[idx].offsetWidth; bars[idx].className = 'run';
+        slides[idx].querySelectorAll('.st-media img, .st-text > *, .five li, .cl').forEach(restart);
+    }
+    function setPause(p) { paused = p; root.classList.toggle('paused', p); }
+    function loop(t) {
+        if (!running) return;
+        const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        if (holdT && !held && performance.now() - holdT > 260) { held = true; setPause(true); }
+        if (!paused) { el += dt; if (el >= dur) go(idx + 1); }
+        raf = requestAnimationFrame(loop);
+    }
+    root.addEventListener('pointerdown', (e) => { if (!running) return; holdT = performance.now(); held = false; });
+    root.addEventListener('pointerup', (e) => {
+        if (!running || !holdT) return;
+        holdT = 0;
+        if (held) { held = false; setPause(false); return; }
+        const r = root.getBoundingClientRect();
+        $('stNav').classList.add('hide');
+        if (e.clientX - r.left < r.width * 0.33) go(idx - 1); else go(idx + 1);
+    });
+    root.addEventListener('pointercancel', () => { holdT = 0; if (held) { held = false; setPause(false); } });
+    return {
+        start() {
+            $('stNav').classList.remove('hide'); setTimeout(() => $('stNav').classList.add('hide'), 3500);
+            setPause(false); go(0);
+            running = true; last = performance.now(); raf = requestAnimationFrame(loop);
+        },
+        stop() { running = false; cancelAnimationFrame(raf); holdT = 0; held = false; setPause(false); }
+    };
+})();
+
+
+// ▼ TOP（あそびの入口）とのつなぎ ＋ 記録のはじまり
+//   TOPから来たとき（?from=top）は、このページのトップを飛ばして、すぐトラックが走り出す。
+//   「TOPに戻る」は、端末ID・訪問ID・店舗IDを引きついで、TOPの次のコンテンツを開く（?back=beer）。
+(function topLink() {
+    const q = new URLSearchParams(location.search);
+    記録.はじめる({ コンテンツ: 'beer', 版 });
+    記録.画面 = 画面名.top;
+    $('btnTop').href = 記録.リンク('../../000TOP/' + ID + '/', { back: 'beer' });
+    $('btnTop').addEventListener('click', (e) => {
+        e.preventDefault();
+        Log.send('back_top', 'TOPに戻った'); 記録('TOPに戻った');
+        記録.移動($('btnTop').href);
+    });
+    if (q.get('from') === 'top') { 記録('はじめた'); show('drive'); }
+})();
+
+// ▼ 2杯目の一杯は：酒診断へ（TOPを通らず、すぐ質問から始まる）
+(function toSake() {
+    const SAKE_DIR = '../../sakesindanREV.2/' + ID + '/';
+    $('btnSake').href = 記録.リンク(SAKE_DIR, { from: 'top', via: 'beer' });
+    $('btnSake').addEventListener('click', (e) => {
+        e.preventDefault();
+        Log.send('to_sake', '酒診断へ'); 記録('酒診断へ');
+        記録.移動($('btnSake').href);
+    });
+    // 最後の画面に来るころには読みこみ済みに（先読み）
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = SAKE_DIR; document.head.appendChild(l);
+})();
+})();
+</script>
+</body>
+</html>
