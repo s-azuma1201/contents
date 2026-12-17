@@ -111,6 +111,17 @@ h1, p { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 .tab small { display: block; margin-top: 3px; font: 500 9.5px Oswald; letter-spacing: .3em; opacity: .8; }
 .tab.on { color: #fff; }
 
+/* 縦の短いスマホ（アプリ内ブラウザなど）：文字まわりを詰めて、絵を大きく */
+@media (max-height: 760px) {
+  .ctrl { padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+  .tag { font-size: 12px; padding: 2px 11px 3px; }
+  .ttl { margin-top: 5px; font-size: min(25px, 6.8vw); line-height: 1.28; }
+  .desc { margin-top: 4px; font-size: 12.5px; line-height: 1.55; }
+  .start { height: 50px; margin: 10px auto 9px; font-size: 17px; }
+  .tab { padding: 7px 4px 6px; font-size: 14px; }
+  .tab small { margin-top: 2px; }
+}
+
 /* ===== スタート演出 ===== */
 .curtain { position: fixed; inset: 0; z-index: 50; background: var(--bg); opacity: 0; pointer-events: none; }
 .curtain.go { animation: cur .35s .15s both; }
@@ -146,9 +157,9 @@ CONTENTS.forEach((c,i)=>{
 /* 画面の高さに合わせて、絵が下の文字に隠れないよう幅を決める */
 function layout(){
   const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
-  const picTop=0.065, picBottom=0.83;       // 絵の中身は、およそ上から6.5%〜83%（上の空きは画面の外へ）
+  const picTop=0.075, picBottom=0.83;       // 絵の中身は、およそ上から7.5%〜83%（上の空きは画面の外へ）
   const maxW=(vh-ctrl+24)/(1920/1080*(picBottom-picTop));
-  const w=Math.min(vw*1.1,560,maxW);         // 左右の空きは少しはみ出してもよい（最大1.1倍）
+  const w=Math.min(vw*1.12,560,maxW);        // 左右の空きは少しはみ出してもよい（最大1.12倍・絵は切れない）
   document.documentElement.style.setProperty('--w',w+'px');
   document.documentElement.style.setProperty('--top',(-picTop*w*1920/1080)+'px');
   document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
