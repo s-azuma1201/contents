@@ -1,1 +1,121 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一鶴乃鳥｜ひと皿めぐり・今夜の1杯診断</title>
+<meta name="claude:search" content="焼き鳥店の体験コンテンツのTOPページ（試作）。下のボタンで「ひと皿めぐり」と「今夜の1杯診断」を切り替え、写真・説明・ボタンが入れ替わります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--washi:#f6f0e3;--washi2:#e9dfca;--ink:#2a231d;--shu:#b8452f;--shu2:#86301f;--gold:#c9a45c;--mute:#6b5d4b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1d12}
+body{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:500;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{-webkit-user-drag:none;user-select:none}
+h1,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
+
+.app{position:relative;max-width:460px;height:100%;margin:0 auto;overflow:hidden;background:#a87a4c}
+/* 写真：画面いっぱい（上合わせ）。切り替えでふわっと入れ替わる */
+.hero{position:absolute;left:0;right:0;top:0;height:min(100%,calc(min(100vw,460px)*1.778));overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transform:scale(1.06);transition:opacity .7s ease,transform 7s ease-out}
+.hero img.on{opacity:1;transform:scale(1)}
+.app::after{content:'';position:absolute;left:0;right:0;bottom:0;height:52%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(246,240,227,0),rgba(246,240,227,.5) 28%,rgba(246,240,227,.92) 48%,var(--washi) 66%)}
+
+/* 下の文字とボタン */
+.panel{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 20px max(14px,env(safe-area-inset-bottom));text-align:center}
+.copy{transition:opacity .35s,transform .35s}
+.copy.out{opacity:0;transform:translateY(10px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 14px 5px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);background:rgba(233,223,202,.95);box-shadow:0 0 0 1px rgba(201,164,92,.6)}
+.chip svg{width:15px;height:15px}
+.ttl{margin-top:8px;font-size:min(27px,7.2vw);font-weight:800;line-height:1.45;letter-spacing:.06em;color:var(--ink)}
+.ttl span{color:var(--shu)}
+.desc{margin-top:6px;font-size:13.5px;line-height:1.75;color:var(--mute)}
+.go{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:16px 10px;border-radius:999px;font-weight:800;font-size:18px;letter-spacing:.14em;color:#fff;
+  background:linear-gradient(180deg,#cc5a3f,var(--shu));box-shadow:0 5px 0 var(--shu2),0 14px 26px rgba(90,40,20,.35);animation:pulse 2s ease-in-out infinite;transition:transform .1s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shu2)}
+.go svg{width:16px;height:16px}
+@keyframes pulse{50%{box-shadow:0 5px 0 var(--shu2),0 0 0 7px rgba(184,69,47,.18),0 14px 26px rgba(90,40,20,.35)}}
+/* 切り替えボタン */
+.seg{position:relative;display:flex;margin-top:14px;padding:4px;border-radius:16px;background:#fffaf0;box-shadow:0 0 0 1px rgba(201,164,92,.55),0 6px 16px rgba(60,40,20,.15)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--ink);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.seg[data-i="1"] .thumb{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;flex:1;padding:9px 4px 7px;border-radius:12px;line-height:1.25;color:var(--ink);transition:color .3s}
+.seg button b{display:block;font-size:14.5px;font-weight:800;letter-spacing:.06em}
+.seg button small{display:block;font-family:'Cormorant Garamond',serif;font-size:10.5px;font-weight:600;letter-spacing:.3em;opacity:.65}
+.seg button.on{color:var(--washi)}
+.dots{position:absolute;z-index:2;left:0;right:0;top:max(14px,env(safe-area-inset-top));display:flex;justify-content:center;gap:6px}
+.dots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media (max-height:700px){.desc{font-size:12.5px}.ttl{font-size:23px}.go{padding:13px}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div class="hero" id="hero">
+    <img id="img0" class="on" src="assets/top_hitosara.webp" alt="一鶴乃鳥の器にのった焼き鳥">
+    <img id="img1" src="assets/top_sindan.webp" alt="一鶴乃鳥の器にのったお酒">
+  </div>
+  <div class="dots" aria-hidden="true"><i class="on"></i><i></i></div>
+
+  <div class="panel">
+    <div class="copy" id="copy">
+      <p class="chip" id="chip"></p>
+      <h1 class="ttl" id="ttl"></h1>
+      <p class="desc" id="desc"></p>
+    </div>
+    <a class="go" id="go" href="hitosara.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg><span id="goTx"></span></a>
+    <div class="seg" id="seg" data-i="0" role="tablist">
+      <span class="thumb" aria-hidden="true"></span>
+      <button class="on" data-i="0" role="tab"><b>ひと皿めぐり</b><small>PLATES</small></button>
+      <button data-i="1" role="tab"><b>今夜の1杯診断</b><small>DRINK</small></button>
+    </div>
+  </div>
+</main>
+
+<script src="menu-data.js"></script>
+<script src="sake2-data.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const TAP = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="6" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 9.5v5M5.5 12.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const QS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.3M8 11.6v.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>';
+const MODES = [
+  { chip: TAP + 'お皿にタッチ・約30秒', href: 'hitosara.html',
+    ttl: 'お皿にさわって<br><span>串のこだわり</span>を知る',
+    desc: 'テーブルから飛び出すお皿・串をタッチして<br>こだわりをみよう',
+    go: 'お皿をめぐる' },
+  { chip: QS + '質問に答えるだけ・約30秒', href: 'sindan.html?from=top',
+    ttl: 'あなたの気分に合う<br><span>今夜の1杯</span>は？',
+    desc: 'かんたんな質問に答えて<br>今日のあなたに合う1杯を提案',
+    go: '診断をはじめる' }
+];
+let cur = -1;
+function setMode(i, anim) {
+  if (i === cur) return; cur = i;
+  const M = MODES[i], copy = $('copy');
+  $('seg').dataset.i = i;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  document.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  [0, 1].forEach(k => $('img' + k).classList.toggle('on', k === i));
+  const fill = () => { $('chip').innerHTML = M.chip; $('ttl').innerHTML = M.ttl; $('desc').innerHTML = M.desc; $('goTx').textContent = M.go; $('go').href = M.href; copy.classList.remove('out'); };
+  if (anim) { copy.classList.add('out'); setTimeout(fill, 300); } else fill();
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(+b.dataset.i, true)));
+/* 写真を左右にスワイプしても切り替え */
+let sx = null;
+$('app').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+$('app').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 50) setMode(dx < 0 ? 1 : 0, true); });
+setMode(location.hash === '#drink' ? 1 : 0, false);
+})();
+</script>
+</body>
+</html>
