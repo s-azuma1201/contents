@@ -1,1 +1,416 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひと皿めぐり〜美味しい串のこだわり〜｜一鶴乃鳥</title>
+<meta name="claude:search" content="焼き鳥店の「ひと皿めぐり」の試作です。お皿がずらりと並ぶ写真から、お皿が1枚ずつ飛び出して木のテーブルの上を滑り回り、さらにお皿が増えます。お皿をタップすると串の紹介カードが開き、備長炭やタレ・塩のこだわりと一緒に読めて、見つけた串の数がたまっていきます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sumi:#1c1b1a;--washi:#fcfaf6;--gold:#d4af37;--shu:#c85a32;--ink:#2a2420}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:#141312;color:var(--washi)}
+body{font:16px/1.6 "Shippori Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;display:flex;justify-content:center;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{width:100%;max-width:480px;min-height:100vh;background:var(--sumi);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #ffffff1a}
+header img{height:34px;border-radius:5px;background:#fff;padding:2px 4px}
+header h1{font-size:19px;margin:0;letter-spacing:.12em;flex:1;line-height:1.25}
+header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b8;font-weight:500}
+.count{font-size:13px;color:var(--gold);text-align:right;line-height:1.3}
+.count b{font-size:20px}
+.stage{position:relative;width:100%;aspect-ratio:1/1.12;overflow:hidden;touch-action:none;user-select:none;background:#b98a52 url(assets/wood.webp) center/cover}
+.stage::before{content:"";position:absolute;inset:0;background:#ffe9c81a;pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 45% 30%,#fff3e02e,transparent 60%)}
+/* 写真 → ピントがぼけながら、同じ色味の木のテーブルへ溶けていく */
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.6s ease .25s,filter 1.3s ease;z-index:1}
+.photo.gone{opacity:0;filter:blur(10px)}
+.plate{position:absolute;left:0;top:0;border:0;padding:0;background:none;border-radius:50%;cursor:grab;will-change:transform;z-index:2}
+.plate img{display:block;width:100%;height:100%;border-radius:50%;pointer-events:none;transition:box-shadow .5s}
+.plate.flip img{transform:scaleX(-1)}
+.plate.lift img{box-shadow:0 3px 4px #00000059,0 14px 22px #00000052}
+.plate:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.plate.found::after{content:"済";position:absolute;right:4%;top:4%;width:28%;aspect-ratio:1;border-radius:50%;border:2px solid var(--shu);color:var(--shu);background:#fffffff0;font-weight:800;font-size:12px;display:grid;place-items:center;transform:rotate(-14deg)}
+.hint{position:absolute;left:12px;right:12px;bottom:12px;background:#1c1b1ae0;color:#fff;font-size:13.5px;text-align:center;border-radius:12px;padding:8px 10px;pointer-events:none;transition:opacity .6s;z-index:5}
+.hint.off{opacity:0}
+.bar{display:flex;gap:10px;padding:12px 14px}
+.bar button{flex:1;min-height:44px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ghost{background:none;color:var(--washi);border:1.5px solid #ffffff59}
+.obi{color:inherit;text-decoration:none;position:relative;margin:4px 0 0;min-height:120px;background:url(assets/obi_whisky.jpg) center 62%/cover;display:flex;align-items:center}
+.obi::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000000d0 10%,#00000033 80%)}
+.obi div{position:relative;padding:16px 18px}
+.obi b{display:block;font-size:20px;letter-spacing:.08em}
+.obi span{font-size:13px;color:#e8ddd0}
+.obi:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.drinkbar{background:#1f2a4d;color:#fff;font-size:13.5px;padding:9px 14px;line-height:1.5}
+.drinkbar b{color:var(--gold)}
+.cpair{font-size:14px;font-weight:800;color:#1f2a4d;background:#e8ecf5;border-radius:12px;padding:8px 10px;margin:0 0 12px;text-align:left}
+.kd{padding:18px 16px 6px}
+.kd h2{font-size:20px;margin:0 0 4px;letter-spacing:.08em}
+.kd>p{margin:0 0 12px;font-size:14px;color:#cfc4b8}
+.kd ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.kd li{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6}
+.kd li b{display:block;color:var(--gold);font-size:15px}
+.note{font-size:13px;color:#a99d90;padding:12px 16px 28px;margin:0}
+/* card */
+.veil{position:fixed;inset:0;background:#000000a6;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.veil.on{display:flex}
+.card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--washi);color:var(--ink);border-radius:24px 24px 0 0;padding:0 20px 22px;text-align:center;animation:up .35s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.card .ph{width:min(52vw,210px);aspect-ratio:1;border-radius:50%;margin:16px auto 8px;background:#ddd center 55%/cover;border:5px solid #fff;box-shadow:0 12px 24px #00000055}
+.card h2{font-size:25px;margin:2px 0 0;letter-spacing:.1em;line-height:1.3}
+.price{color:var(--shu);font-weight:800;font-size:17px}
+.tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tags span{font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--ink);color:#fff}
+.tags .g{background:var(--gold);color:var(--ink)}
+.desc{font-size:15.5px;line-height:1.75;margin:8px 0 6px;text-align:left}
+.voice{font-size:13.5px;color:#6b5f55;margin:0 0 10px;text-align:left}
+.voice::before{content:"お店のひとこと：";font-weight:700}
+.kbox{background:#f3ece2;border-radius:14px;padding:10px 12px;margin:0 0 14px;text-align:left;font-size:13.5px;line-height:1.6}
+.kbox div+div{margin-top:6px}
+.kbox b{color:var(--shu);margin-right:4px}
+.cta{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--shu);color:#fff;font:inherit;font-weight:800;font-size:16px;box-shadow:0 5px 0 #8f3a1d;cursor:pointer}
+.soon{font-size:13px;color:#7a6a5c;min-height:20px;margin:8px 0 4px}
+.card .ghost{color:var(--ink);border-color:#2a242055;width:100%;min-height:44px;border-radius:999px;font:inherit;font-weight:700;background:none;cursor:pointer}
+.done{font-size:14px;color:#a8861e;font-weight:800;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.photo{transition:none}.card{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <a href="index.html" aria-label="TOPへ"><img src="assets/logo.jpg" alt="一鶴乃鳥"></a>
+  <h1>ひと皿めぐり<small>〜美味しい串のこだわり〜</small></h1>
+  <div class="count">見つけた串<br><b id="found">0</b> / <span id="total">0</span></div>
+ </header>
+
+ <div class="drinkbar" id="drinkbar" hidden></div>
+ <div class="stage" id="stage">
+  <img class="photo" id="photo" src="assets/plates_overhead.jpg" alt="お皿がずらりと並んだ焼き鳥">
+  <div class="hint" id="hint">お皿が飛び出します…</div>
+ </div>
+
+ <div class="bar">
+  <button class="ghost" id="again" type="button">もう一度ならべる</button>
+ </div>
+
+ <a class="obi" href="sindan.html"><div><b>串に合う1杯、あります。</b><span>気分に合う1杯がわかる酒診断へ ›</span></div></a>
+
+ <section class="kd">
+  <h2>一鶴乃鳥のこだわり</h2>
+  <p>炭・タレ・塩。ひと串ごとに、3つのこだわりを込めています。</p>
+  <ul id="kd"></ul>
+ </section>
+ <p class="note">試作版です。カードの「この串に合うお酒を診断」から、その串を選んだ状態で酒診断に進めます。どのお皿を押しても、メニューの中からランダムに1串が出てきます。全部の串に出会うと、ひと皿めぐり達成です。</p>
+</div>
+
+<div class="veil" id="veil">
+ <div class="card" role="dialog" aria-modal="true" aria-labelledby="cname">
+  <div class="ph" id="cph"></div>
+  <h2 id="cname"></h2>
+  <div class="price" id="cprice"></div>
+  <div class="tags" id="ctags"></div>
+  <p class="desc" id="cdesc"></p>
+  <p class="voice" id="cvoice"></p>
+  <div class="kbox" id="ckd"></div>
+  <p class="cpair" id="cpair" hidden></p>
+  <p class="done" id="cdone" hidden></p>
+  <button class="cta" id="sake" type="button">今夜の1杯を診断する</button>
+  <div class="soon" id="soon"></div>
+  <button class="ghost" id="close" type="button">ほかのお皿も見る</button>
+ </div>
+</div>
+
+<script src="menu-data.js"></script>
+<script src="drinks-data.js"></script>
+<script src="pairing.js"></script>
+<script>
+{
+// 俯瞰写真（480×480）の中のお皿の位置と半径。assets/plates/ の切り抜きと対応
+const PLATES = [
+  {id:"plate_01",x:109,y:47,r:47},{id:"plate_02",x:229,y:55,r:55},{id:"plate_03",x:127,y:151,r:61},
+  {id:"plate_04",x:244,y:192,r:61},{id:"plate_05",x:340,y:118,r:58},{id:"plate_06",x:367,y:237,r:63},
+  {id:"plate_07",x:126,y:277,r:61},{id:"plate_08",x:246,y:319,r:62},{id:"plate_09",x:375,y:366,r:64},
+  {id:"plate_10",x:137,y:406,r:64}
+];
+// 飛び出したあとに増えるお皿（同じお皿を左右反転・回転させて別の向きにする）
+const EXTRA = [
+  {id:"plate_06",r:56},{id:"plate_03",r:52},{id:"plate_08",r:58},{id:"plate_05",r:50},
+  {id:"plate_10",r:55},{id:"plate_04",r:52},{id:"plate_09",r:54},{id:"plate_07",r:50}
+];
+const FILL_FIRST = .50, FILL_ALL = .56;  // お皿が埋める面積の割合（飛び出した直後／増えたあと）
+const MENU = YAKITORI;
+const KEY = "ikkaku-zukan-found";  // 保存済みの記録を引き継ぐため、名前変更後もこのまま
+const $ = id => document.getElementById(id);
+const stage = $("stage"), photo = $("photo"), hint = $("hint");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ページ下のこだわり
+$("kd").innerHTML = ["sumi", "tare", "shio"].map(k => `<li><b>${KODAWARI[k].title}</b>${KODAWARI[k].text}</li>`).join("");
+
+let found = new Set();
+try { found = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) {} };
+const showCount = () => { $("found").textContent = found.size; $("total").textContent = MENU.length; };
+showCount();
+
+// 酒診断から来たとき（?drink=）：そのお酒に合う串が出やすくなる
+const drink = DRINKS.find(d => d.id === new URLSearchParams(location.search).get("drink")) || null;
+const fit = drink ? PAIRING.skewersFor(drink) : [];
+const top = fit.slice(0, 5).map(x => x.item);
+if (drink) {
+  const bar = $("drinkbar"); bar.hidden = false;
+  const b = document.createElement("b"); b.textContent = drink.name;
+  bar.append(b, `に合う串が出やすくなっています（${top.slice(0, 3).map(m => m.name).join("・")} など）`);
+}
+
+// 出てくるメニュー：まだ見ていない串から優先してランダムに
+let deck = [];
+const shuffle = a => a.slice().sort(() => Math.random() - .5);
+const draw = () => {
+  if (!deck.length) {
+    const fresh = MENU.filter(m => !found.has(m.id));
+    const pool = fresh.length ? fresh : MENU;
+    // 合う串を先に（配列の最後から取り出すので、後ろに置く）
+    const good = pool.filter(m => top.includes(m)), rest = pool.filter(m => !top.includes(m));
+    deck = drink ? [...shuffle(rest), ...shuffle(good)] : shuffle(pool);
+  }
+  return deck.pop();
+};
+
+// ---- お皿の要素 ----
+const make = (p, i, extra) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "plate" + (extra ? " flip" : "");
+  el.setAttribute("aria-label", "お皿 " + (i + 1));
+  el.innerHTML = `<img src="assets/plates/${p.id}.webp" alt="">`;
+  el.hidden = true;
+  stage.appendChild(el);
+  return { p, el, extra, x:0, y:0, r:0, rt:0, base:extra ? Math.random()*360 : 0, vx:0, vy:0, a:0, spin:0,
+           ph:Math.random()*6.28, pop:0, free:false, drag:null };
+};
+const firsts = PLATES.map((p, i) => make(p, i, false));
+const extras = EXTRA.map((p, i) => make(p, PLATES.length + i, true));
+const bodies = [...firsts, ...extras];
+
+let W = 0, H = 0, mode = "photo", timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const geom = () => {
+  W = stage.clientWidth; H = stage.clientHeight;
+  const s = Math.max(W, H) / 480;
+  return { s, ox:(W - 480*s)/2, oy:(H - 480*s)/2 };
+};
+const place = b => {
+  b.el.style.width = b.el.style.height = (b.r*2) + "px";
+  b.el.style.transform = `translate(${b.x - b.r}px,${b.y - b.r}px) rotate(${b.base + b.a}deg) scale(${1 + b.pop})`;
+};
+// お皿が面積の fill 割合を埋める大きさの倍率
+const scaleFor = (list, fill) => Math.sqrt(fill * W * H / list.reduce((s, b) => s + Math.PI * b.p.r * b.p.r, 0));
+
+// 写真と同じ位置に、お皿をぴったり重ねる
+const toPhoto = () => {
+  const g = geom();
+  for (const b of firsts) {
+    b.x = g.ox + b.p.x*g.s; b.y = g.oy + b.p.y*g.s; b.r = b.rt = b.p.r*g.s;
+    b.vx = b.vy = 0; b.a = 0; b.spin = 0; b.pop = 0; b.free = false; b.el.hidden = false;
+    b.el.classList.remove("lift", "found");
+    place(b);
+  }
+  for (const b of extras) { b.free = false; b.el.hidden = true; b.el.classList.remove("found"); }
+};
+
+// 写真からお皿が飛び出す
+const popOut = () => {
+  mode = "intro";
+  photo.classList.add("gone");
+  hint.textContent = "気になるお皿をタップ。指ではじくこともできます";
+  const k = scaleFor(firsts, FILL_FIRST);
+  firsts.forEach((b, i) => later(() => {
+    b.el.classList.add("lift");
+    b.pop = .12;  // ふわっと浮き上がる
+    b.rt = b.p.r * k;
+    const ang = Math.random()*6.28, sp = reduce ? 0 : 22 + Math.random()*18;
+    b.vx = Math.cos(ang)*sp; b.vy = Math.sin(ang)*sp;
+    b.spin = reduce ? 0 : (Math.random() - .5) * 16;
+    b.free = true;
+  }, 500 + i*110));
+  later(addMore, 500 + firsts.length*110 + 700);
+};
+
+// あいている場所を探す
+const spot = r => {
+  let best = null;
+  for (let t = 0; t < 60; t++) {
+    const x = r + Math.random()*(W - 2*r), y = r + Math.random()*(H - 2*r);
+    const gap = Math.min(...bodies.filter(b => b.free).map(b => Math.hypot(b.x - x, b.y - y) - b.r - r));
+    if (!best || gap > best.gap) best = { x, y, gap };
+    if (gap > 6) break;
+  }
+  return best;
+};
+
+// 飛び出したあとに、お皿がポンポン増える
+const addMore = () => {
+  const k = scaleFor(bodies, FILL_ALL);
+  for (const b of firsts) b.rt = b.p.r * k;
+  extras.forEach((b, i) => later(() => {
+    const rt = b.p.r * k, s = spot(rt);
+    b.x = s.x; b.y = s.y; b.r = 2; b.rt = rt;
+    const ang = Math.random()*6.28, sp = reduce ? 0 : 14 + Math.random()*16;
+    b.vx = Math.cos(ang)*sp; b.vy = Math.sin(ang)*sp; b.a = 0;
+    b.spin = reduce ? 0 : (Math.random() - .5) * 16;
+    b.el.hidden = false; b.el.classList.add("lift"); b.free = true;
+    place(b);
+    if (i === extras.length - 1) { mode = "play"; later(() => hint.classList.add("off"), 3500); }
+  }, i*170));
+};
+
+const start = () => {
+  timers.forEach(clearTimeout); timers = [];
+  photo.classList.remove("gone");
+  hint.classList.remove("off");
+  hint.textContent = "お皿が飛び出します…";
+  mode = "photo";
+  toPhoto();
+  later(popOut, 1300);
+};
+$("again").addEventListener("click", start);
+
+// ---- 動き（滑る・壁で跳ねる・ぶつかる・ゆらゆら回る） ----
+let last = performance.now();
+const step = now => {
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  const live = bodies.filter(b => b.free);
+  for (const b of live) {
+    // ポンと出てくるときは少し行き過ぎて戻る
+    b.r += (b.rt - b.r) * Math.min(1, dt * (b.extra ? 9 : 5));
+    b.pop *= Math.pow(.25, dt);
+    if (b.drag) continue;
+    b.x += b.vx*dt; b.y += b.vy*dt;
+    const sp = Math.hypot(b.vx, b.vy);
+    const k = sp > 30 ? Math.pow(.25, dt) : sp < 8 ? 1.01 : 1;  // すぐ落ち着き、ゆっくり漂う程度に
+    if (!reduce) { b.vx *= k; b.vy *= k; }
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); b.spin += b.vy*.04; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); b.spin -= b.vy*.04; }
+    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); b.spin -= b.vx*.04; }
+    if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); b.spin += b.vx*.04; }
+    b.spin *= Math.pow(.2, dt);
+    b.a += b.spin*dt;
+    b.a += ((reduce ? 0 : Math.sin(t*.45 + b.ph)*4) - b.a) * .02;
+  }
+  // お皿どうしの衝突
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const A = live[i], B = live[j];
+    const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .01, min = A.r + B.r;
+    if (d >= min) continue;
+    const nx = dx/d, ny = dy/d, over = min - d;
+    const ma = A.r*A.r, mb = B.r*B.r, tot = ma + mb;
+    if (!A.drag) { A.x -= nx*over*(mb/tot); A.y -= ny*over*(mb/tot); }
+    if (!B.drag) { B.x += nx*over*(ma/tot); B.y += ny*over*(ma/tot); }
+    const rv = (B.vx - A.vx)*nx + (B.vy - A.vy)*ny;
+    if (rv < 0) {
+      const imp = -1.4*rv/tot;
+      if (!A.drag) { A.vx -= imp*mb*nx; A.vy -= imp*mb*ny; A.spin += rv*.08; }
+      if (!B.drag) { B.vx += imp*ma*nx; B.vy += imp*ma*ny; B.spin -= rv*.08; }
+    }
+  }
+  for (const b of live) place(b);
+  requestAnimationFrame(step);
+};
+
+// ---- 触る：タップでカード、ドラッグではじく ----
+const bodyOf = el => bodies.find(x => x.el === el);
+stage.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".plate"); if (!el) return;
+  const b = bodyOf(el); if (!b.free) return;
+  el.setPointerCapture(e.pointerId);
+  b.drag = { id:e.pointerId, lx:e.clientX, ly:e.clientY, lt:performance.now(), t:performance.now(), moved:0 };
+  b.vx = b.vy = 0;
+  el.style.cursor = "grabbing";
+});
+stage.addEventListener("pointermove", e => {
+  const b = bodies.find(x => x.drag && x.drag.id === e.pointerId); if (!b) return;
+  const d = b.drag, now = performance.now(), dx = e.clientX - d.lx, dy = e.clientY - d.ly, dtm = Math.max(.008, (now - d.lt)/1000);
+  b.x = Math.max(b.r, Math.min(W - b.r, b.x + dx)); b.y = Math.max(b.r, Math.min(H - b.r, b.y + dy));
+  b.vx = b.vx*.5 + dx/dtm*.5; b.vy = b.vy*.5 + dy/dtm*.5;
+  d.moved += Math.hypot(dx, dy); d.lx = e.clientX; d.ly = e.clientY; d.lt = now;
+});
+const release = e => {
+  const b = bodies.find(x => x.drag && x.drag.id === e.pointerId); if (!b) return;
+  const d = b.drag; b.drag = null; b.el.style.cursor = "";
+  if (d.moved < 8 && performance.now() - d.t < 400) {
+    b.vx = b.vy = 0;
+    open(b);
+  } else {
+    const sp = Math.hypot(b.vx, b.vy), mx = 450;
+    if (sp > mx) { b.vx *= mx/sp; b.vy *= mx/sp; }
+    b.spin += (Math.random() - .5)*40;
+  }
+};
+stage.addEventListener("pointerup", release);
+stage.addEventListener("pointercancel", release);
+stage.addEventListener("keydown", e => {
+  const el = e.target.closest(".plate");
+  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(bodyOf(el)); }
+});
+
+// ---- 串の紹介カード ----
+const veil = $("veil");
+let lastEl = null, cur = null;
+const AJI = { shio:"塩", tare:"タレ", both:"塩・タレ" };
+const open = b => {
+  const m = draw(); if (!m) return;
+  lastEl = b.el; cur = m;
+  const first = !found.has(m.id);
+  found.add(m.id); save(); showCount();
+  b.el.classList.add("found");
+  $("cph").style.backgroundImage = `url("images/${m.id}.webp")`;
+  $("cname").textContent = m.name;
+  $("cprice").textContent = m.price.toLocaleString() + "円（税込）";
+  const tags = [];
+  if (m.rare) tags.push(["希少部位", "g"]);
+  if (m.name.includes("名古屋コーチン")) tags.push(["名古屋コーチン", "g"]);
+  if (m.aji) tags.push([(m.ajiFrom === "store" && m.aji === "shio" ? "塩がおすすめ" : AJI[m.aji]), ""]);
+  tags.push([first ? "はじめて見つけた" : "見つけ済み", ""]);
+  const tg = $("ctags"); tg.textContent = "";
+  for (const [txt, c] of tags) { const s = document.createElement("span"); s.textContent = txt; if (c) s.className = c; tg.appendChild(s); }
+  $("cdesc").textContent = m.desc || "";
+  $("cvoice").textContent = m.note || ""; $("cvoice").hidden = !m.note;
+  // こだわり：備長炭＋この串の味付け
+  const keys = ["sumi"].concat(m.aji === "both" ? ["shio", "tare"] : m.aji ? [m.aji] : []);
+  const kd = $("ckd"); kd.textContent = "";
+  for (const k of keys) {
+    const d = document.createElement("div"), t = document.createElement("b");
+    t.textContent = KODAWARI[k].title; d.append(t, KODAWARI[k].text); kd.appendChild(d);
+  }
+  const fx = fit.find(x => x.item === m);
+  $("cpair").hidden = !fx;
+  if (fx) {
+    const t = document.createElement("b"); t.textContent = `${drink.name}との相性 ${fx.pct}%`;
+    $("cpair").replaceChildren(t, document.createElement("br"), PAIRING.reason(drink, m).replace(`と${drink.name}は`, "とは"));
+  }
+  $("cdone").hidden = !(first && found.size === MENU.length);
+  $("cdone").textContent = "全" + MENU.length + "串めぐり達成！ ひと皿めぐり、制覇です";
+  $("soon").textContent = "";
+  veil.classList.add("on");
+  veil.querySelector(".card").scrollTop = 0;
+  $("close").focus({ preventScroll:true });
+};
+const close = () => { veil.classList.remove("on"); if (lastEl) lastEl.focus({ preventScroll:true }); };
+$("close").addEventListener("click", close);
+veil.addEventListener("click", e => { if (e.target === veil) close(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && veil.classList.contains("on")) close(); });
+$("sake").addEventListener("click", () => { if (cur) location.href = "sindan.html"; });
+
+addEventListener("resize", () => { if (mode === "photo") toPhoto(); else { W = stage.clientWidth; H = stage.clientHeight; } });
+const boot = () => { start(); requestAnimationFrame(t => { last = t; step(t); }); };
+if (photo.complete) boot(); else photo.addEventListener("load", boot, { once:true });
+}
+</script>
+</body>
+</html>
