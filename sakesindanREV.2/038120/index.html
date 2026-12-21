@@ -1,1 +1,528 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>今夜の1杯診断｜一鶴乃鳥</title>
+<meta name="claude:search" content="焼き鳥店の酒診断の試作。気分・香り・飲み方・味わいの4つの質問から、ハイボール・芋焼酎・麦焼酎の31銘柄の中で今夜の1杯を提案します。お皿がまわる演出、4つのタイプ、銘柄の説明・豆知識・おすすめの飲み方つき。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Yuji+Syuku&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#10131b; --gold:#c9a45c; --gold2:#e6cf98; --washi:#f6f0e3; --washi2:#e9dfca;
+  --ink:#2a231d; --shu:#b8452f; --shu2:#86301f; --mute:#b9ad98;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--night);color:var(--washi);font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:500}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{-webkit-user-drag:none;user-select:none}
+h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
+
+/* ===== 背景：墨紺に金の青海波、灯り、金の粉 ===== */
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(60% 38% at 50% 0%,rgba(201,164,92,.16),transparent 70%),
+             radial-gradient(90% 60% at 50% 110%,rgba(120,60,30,.28),transparent 70%),
+             linear-gradient(180deg,#151a26 0%,#10131b 55%,#0c0e14 100%)}
+.bg::before{content:'';position:absolute;inset:-20px;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23e6cf98' stroke-width='1'%3E%3Cpath d='M0 28a28 28 0 0 1 56 0M7 28a21 21 0 0 1 42 0M14 28a14 14 0 0 1 28 0M21 28a7 7 0 0 1 14 0'/%3E%3Cpath d='M-28 14a28 28 0 0 1 56 0M-21 14a21 21 0 0 1 42 0M-14 14a14 14 0 0 1 28 0M28 14a28 28 0 0 1 56 0M35 14a21 21 0 0 1 42 0M42 14a14 14 0 0 1 28 0'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 42%,transparent 68%,#000);mask-image:linear-gradient(180deg,#000 0,transparent 42%,transparent 68%,#000)}
+.bg::after{content:'鳥';position:absolute;right:-8%;top:16%;font-family:'Yuji Syuku',serif;font-size:min(110vw,520px);line-height:1;color:rgba(230,207,152,.035)}
+.bg i{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.9),rgba(230,190,110,.3) 50%,transparent 70%);animation:dust linear infinite}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}100%{transform:translate(-18px,-105vh);opacity:0}}
+.vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(0,0,0,.55)}
+
+#app{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex;animation:fade .55s ease both}
+.scroll{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.h-in{opacity:0;animation:hin .9s cubic-bezier(.2,.8,.3,1) var(--d,0s) forwards}
+@keyframes hin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.rule{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold2);font-size:14px;letter-spacing:.2em}
+.rule::before,.rule::after{content:'';width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{transform:scaleX(-1)}
+
+.btn{display:block;width:100%;padding:15px 10px;border-radius:999px;font-weight:800;font-size:17px;letter-spacing:.14em;text-align:center;color:#fff;text-decoration:none;
+  background:linear-gradient(180deg,#c9543a,var(--shu));box-shadow:0 4px 0 var(--shu2),0 12px 26px rgba(0,0,0,.4);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shu2)}
+.btn.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 var(--shu2),0 0 0 7px rgba(184,69,47,.18),0 12px 26px rgba(0,0,0,.4)}}
+.btn.gold{color:var(--ink);background:linear-gradient(180deg,#f1dca8,var(--gold));box-shadow:0 4px 0 #8e7036,0 12px 26px rgba(0,0,0,.4)}
+.ghost{display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid rgba(230,207,152,.5);font-size:14px;letter-spacing:.08em;color:var(--gold2);text-decoration:none}
+
+/* ===== 実物の瓶＋一鶴乃鳥のラベル ===== */
+.bottle{position:relative;height:var(--h,240px);aspect-ratio:var(--ar);flex:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.bottle>img{width:100%;height:100%;display:block}
+.bottle.amber{--ar:222/753}.bottle.green{--ar:201/768}.bottle.whisky{--ar:279/714}
+.lbl{position:absolute;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:2px;color:var(--ink);
+  background:#f3ead6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.bottle.amber .lbl{left:11%;right:11%;top:47%;bottom:13%}
+.bottle.green .lbl{left:12%;right:12%;top:52%;bottom:12%}
+.bottle.whisky .lbl{left:11%;right:11%;top:44%;bottom:22%}
+.lbl::before{content:'';position:absolute;inset:6%;border:1px solid currentColor;opacity:.55;outline:1px solid currentColor;outline-offset:2px;pointer-events:none;border-radius:1px}
+.lbl::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.05) 22%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 55%,rgba(0,0,0,.08) 78%,rgba(0,0,0,.45))}
+.lbl .lg{width:62%;margin-top:11%;mix-blend-mode:multiply;flex:none}
+.lbl .nm{flex:1;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;white-space:nowrap;font-family:'Yuji Syuku',serif;font-size:calc(var(--h,240px) * var(--fs,.072));line-height:1.05;letter-spacing:.04em;padding:4% 0}
+.lbl .cat{flex:none;font-size:calc(var(--h,240px) * .024);letter-spacing:.2em;margin-bottom:10%;opacity:.8;white-space:nowrap}
+.bottle.whisky .lbl .nm{writing-mode:horizontal-tb;text-align:center;font-family:'Shippori Mincho',serif;font-weight:800;font-size:calc(var(--h,240px) * var(--fs,.05));padding:0 10%;line-height:1.2}
+.bottle.whisky .lbl .lg{width:46%;margin-top:8%}
+.bottle.whisky .lbl .en{font-family:'Cormorant Garamond',serif;font-size:calc(var(--h,240px)*.026);letter-spacing:.25em;margin-bottom:9%;opacity:.8}
+.lbl.k{background-color:#1f1b18;color:var(--gold2)} .lbl.r{background-color:#8a2b22;color:#f6e3c4}
+.lbl.m{background-color:#4a2a4f;color:#eedcc0} .lbl.a{background-color:#efd2b8;color:#7a2e1c}
+.lbl.g{background-color:#efe3c2;color:#6e5320} .lbl.w{color:#2a211a}
+.lbl.k .lg,.lbl.r .lg,.lbl.m .lg{mix-blend-mode:normal;background:#f3ead6;border-radius:3px;padding:3% 4%;width:58%}
+.spot{position:absolute;left:50%;bottom:-8px;width:150%;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(230,190,120,.55),transparent);z-index:-1}
+
+/* ===== ① はじめ ===== */
+#s-start{align-items:center;text-align:center;padding:max(18px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom))}
+.crest .medal{width:118px;padding:10px 12px;border-radius:10px;background:var(--washi);box-shadow:0 0 0 1px var(--gold),0 0 0 5px rgba(201,164,92,.15),0 10px 24px rgba(0,0,0,.5)}
+.crest .medal img{width:100%;display:block;mix-blend-mode:multiply}
+.stage{position:relative;flex:1 1 auto;width:100%;min-height:280px;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding-bottom:46px}
+.stage::before{content:'';position:absolute;left:50%;top:6%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 55%,rgba(201,164,92,.13),transparent 70%)}
+.ped{position:relative;display:flex;flex-direction:column;align-items:center;animation:float 5s ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes float{50%{transform:translateY(-6px)}}
+.ped .tag{position:absolute;bottom:-38px;white-space:nowrap;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.12em;color:var(--gold2);background:linear-gradient(180deg,rgba(60,46,28,.9),rgba(32,25,16,.9));box-shadow:0 0 0 1px rgba(201,164,92,.6)}
+.start-kick{margin-top:2px;font-size:13px;letter-spacing:.3em;color:var(--gold)}
+.start-title{margin-top:6px;font-size:min(32px,8.4vw);font-weight:800;line-height:1.35;letter-spacing:.06em}
+.start-title span{color:var(--gold2)}
+.start-lead{margin:8px 0 16px;font-size:13.5px;line-height:1.8;color:var(--mute)}
+.start-sub{margin-top:12px}
+
+/* ===== ② 質問 ===== */
+#s-q{padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.q-head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.q-back{min-width:60px;text-align:left;font-size:14px;color:var(--mute)}
+.q-logo{min-width:60px;display:flex;justify-content:flex-end}
+.q-logo span{display:block;width:52px;padding:4px 5px;border-radius:5px;background:var(--washi)}
+.q-logo img{width:100%;display:block;mix-blend-mode:multiply}
+.kushi{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:44px;padding:0 10px}
+.kushi::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,190,120,.45),transparent)}
+.kushi .gu{position:relative;height:40px;display:flex;align-items:flex-end;transition:opacity .2s}
+.kushi .gu img{height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.kushi .gu.whisky{height:34px}
+.kushi .gu.gone{animation:eat .7s cubic-bezier(.4,0,.6,1) forwards}
+.kushi .gu.gone.no-anim{animation:none;opacity:0}
+.kushi .gu.back{animation:putBack .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes eat{0%{transform:none}30%{transform:translateY(-8px) rotate(-18deg) scale(1.15);opacity:1}60%{transform:translateY(-10px) rotate(14deg) scale(1.05);opacity:1}100%{transform:translateY(-18px) scale(.2);opacity:0}}
+@keyframes putBack{from{transform:translateY(-14px) scale(0)}to{transform:none}}
+.paku{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-family:'Yuji Syuku';font-size:13px;color:var(--gold2);white-space:nowrap;animation:paku .9s ease-out forwards;pointer-events:none}
+@keyframes paku{0%{opacity:0;transform:translate(-50%,6px)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.q-card{position:relative;margin:14px 4px 0;padding:14px 14px 12px;text-align:center;border-radius:4px;color:var(--ink);background:var(--washi);
+  box-shadow:inset 0 0 0 4px var(--washi),inset 0 0 0 5px var(--gold),0 12px 26px -10px rgba(0,0,0,.7)}
+.q-label{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;letter-spacing:.4em;color:#8e7036}
+.q-title{margin-top:2px;font-size:min(24px,6.4vw);font-weight:800;line-height:1.45;color:var(--ink)}
+.q-note{margin-top:3px;font-size:12.5px;color:#7d6c55}
+.q-grid{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;align-content:start}
+.tile{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;text-align:center;color:var(--ink);background:var(--washi);
+  box-shadow:0 0 0 1px rgba(201,164,92,.5),0 12px 22px -10px rgba(0,0,0,.7);opacity:0;animation:tileIn .5s cubic-bezier(.3,1.4,.5,1) var(--d,0s) forwards;transition:transform .15s}
+@keyframes tileIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.tile:active{transform:scale(.97)}
+.tile .im{aspect-ratio:1.15/1;overflow:hidden;background:#fff}
+.tile .im img{width:100%;height:100%;object-fit:cover}
+.q-grid.two .tile .im{aspect-ratio:3/4}
+.q-grid.two .tile .im img{object-fit:contain;padding:8px 0 0}
+.tile .em{aspect-ratio:1.5/1;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fffdf7,var(--washi2))}
+.tile .em span{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;letter-spacing:.06em;color:#8e7036}
+.tile .nm{padding:8px 6px 1px;font-size:15.5px;font-weight:800;line-height:1.35}
+.tile .ds{padding:0 6px 10px;font-size:11.5px;color:#7d6c55}
+.tile.on{box-shadow:0 0 0 3px var(--gold2),0 12px 22px -10px rgba(0,0,0,.7)}
+.tile.on::after{content:'✓';position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--ink);background:var(--gold2);animation:stamp .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{from{transform:scale(2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.react{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:20;transform:translate(-50%,20px);padding:11px 20px;border-radius:999px;font-weight:800;font-size:14.5px;white-space:nowrap;color:var(--ink);background:var(--gold2);box-shadow:0 10px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.react.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== ③ 皿まわし ===== */
+#s-an{align-items:center;justify-content:center;text-align:center;background:radial-gradient(70% 50% at 50% 50%,rgba(201,164,92,.12),transparent 70%)}
+.an-t{min-height:3em;display:flex;align-items:flex-end;font-size:20px;font-weight:800;line-height:1.5;letter-spacing:.06em}
+.an-t.small{font-family:'Yuji Syuku';font-weight:400;font-size:20px;letter-spacing:.3em;color:var(--gold2)}
+.rl{position:relative;width:330px;height:330px;margin:8px 0}
+.rl-ring{position:absolute;inset:0;animation:spin 10s linear infinite}
+.rl.stop .rl-ring,.rl.stop .pl{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rl-ring::before{content:'';position:absolute;inset:46px;border-radius:50%;border:1px dashed rgba(230,207,152,.35)}
+.slot{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a)) translateY(-118px) rotate(calc(-1*var(--a)))}
+.pl{position:absolute;left:-46px;top:-46px;width:92px;height:92px;animation:spin 10s linear infinite reverse}
+.pl .dish{position:absolute;inset:0;border-radius:50%;background:center/cover;filter:brightness(.45) saturate(.6);transition:filter .12s,transform .25s,box-shadow .12s;box-shadow:0 8px 14px rgba(0,0,0,.6)}
+.pl b{position:absolute;inset:0;display:grid;place-items:center;font-family:'Yuji Syuku';font-size:40px;font-weight:400;color:#fff6e0;text-shadow:0 0 8px #000,0 0 18px rgba(0,0,0,.9);opacity:.55;transition:opacity .12s,transform .25s}
+.pl.lit .dish{filter:none;box-shadow:0 0 0 3px var(--gold2),0 0 26px 6px rgba(230,190,110,.6)}
+.pl.lit b{opacity:1}
+.pl.win .dish{filter:none;transform:scale(1.32);box-shadow:0 0 0 3px var(--gold2),0 0 40px 14px rgba(230,190,110,.7);animation:winGlow 1s ease-in-out infinite alternate}
+.pl.win b{opacity:1;transform:scale(1.32)}
+.pl.dim .dish{filter:brightness(.25) saturate(.3)}
+.pl.dim b{opacity:.2}
+@keyframes winGlow{to{box-shadow:0 0 0 3px var(--gold2),0 0 60px 22px rgba(230,190,110,.85)}}
+.rl-core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 45% 38%,#fffdf7,var(--washi) 60%,var(--washi2));
+  box-shadow:inset 0 0 0 5px var(--washi),inset 0 0 0 6px var(--gold),inset 0 0 0 10px var(--washi),inset 0 0 0 11px rgba(201,164,92,.5),0 0 0 9px rgba(201,164,92,.1),0 18px 34px rgba(0,0,0,.6);animation:beat 1.2s ease-in-out infinite}
+.rl-core img{width:104px;mix-blend-mode:multiply;margin-top:-8px}
+.rl-core span{position:absolute;bottom:24px;font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:.35em;color:#8e7036}
+@keyframes beat{50%{transform:scale(1.035)}}
+.rl.stop .rl-core{animation:none}
+.an-s{min-height:1.6em;font-size:14px;letter-spacing:.1em;color:var(--gold2)}
+.an-type{min-height:80px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.an-type.on{opacity:1;transform:none}
+.an-name{font-size:min(30px,8vw);font-weight:800;letter-spacing:.14em}
+.an-name rt,.type-name rt{font-size:10.5px;letter-spacing:.3em;color:var(--gold)}
+.an-hito{margin-top:4px;font-size:13.5px;color:var(--mute)}
+
+/* ===== ④ 結果 ===== */
+.res-body{position:relative;padding:max(20px,env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom));text-align:center}
+.type-card{display:flex;align-items:center;gap:16px;padding:16px 18px;text-align:left;border-radius:4px;color:var(--ink);background:var(--washi);
+  box-shadow:inset 0 0 0 4px var(--washi),inset 0 0 0 5px var(--tc,var(--gold)),0 12px 26px -10px rgba(0,0,0,.7)}
+.type-dish{position:relative;flex:none;width:76px;height:76px;border-radius:50%;background:center/cover;box-shadow:0 6px 12px rgba(0,0,0,.35);animation:stamp .5s cubic-bezier(.3,1.6,.5,1) .2s both}
+.type-dish b{position:absolute;inset:0;display:grid;place-items:center;font-family:'Yuji Syuku';font-weight:400;font-size:36px;color:#fff6e0;text-shadow:0 0 6px #000,0 0 14px rgba(0,0,0,.8)}
+.type-k{font-size:12px;letter-spacing:.2em;color:#8e7036}
+.type-name{font-size:min(26px,7vw);font-weight:800;line-height:1.3;color:var(--tc,var(--ink))}
+.type-name small{font-size:.58em;margin-left:2px;color:var(--ink)}
+.type-hito{margin-top:2px;font-size:13px;font-weight:700}
+.type-desc{margin-top:10px;padding:0 4px;font-size:12.5px;line-height:1.75;color:var(--mute);text-align:left}
+.res-card{position:relative;margin-top:34px;padding:0 16px 18px;border-radius:18px;color:var(--ink);background:var(--washi);box-shadow:0 0 0 1px rgba(201,164,92,.6),0 20px 36px -12px rgba(0,0,0,.8)}
+.res-card.pop{animation:cardIn .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.ribbon{position:absolute;z-index:3;left:50%;top:-16px;transform:translateX(-50%);padding:6px 22px 7px;white-space:nowrap;border-radius:4px;font-weight:800;font-size:14.5px;letter-spacing:.2em;color:#fff;background:linear-gradient(180deg,#c9543a,var(--shu));box-shadow:0 3px 0 var(--shu2),0 8px 16px rgba(0,0,0,.35)}
+.res-stage{position:relative;display:flex;justify-content:center;align-items:flex-end;height:310px;margin:0 -16px;padding-bottom:22px;border-radius:18px 18px 0 0;overflow:hidden;
+  background:radial-gradient(40% 12% at 50% 93%,rgba(120,90,50,.35),transparent 70%),radial-gradient(60% 65% at 50% 62%,#fff8e8,rgba(246,240,227,0) 72%),linear-gradient(180deg,#e9dcc0,var(--washi))}
+.res-stage .bottle{animation:rise .9s cubic-bezier(.2,.8,.3,1) .15s both;filter:drop-shadow(0 12px 10px rgba(60,40,20,.35))}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+.hanko{position:absolute;right:22px;top:40px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.1;font-family:'Yuji Syuku';font-size:13px;color:#c0392b;border:2.5px solid #c0392b;background:rgba(255,250,240,.6);transform:rotate(-14deg);animation:hanko .45s cubic-bezier(.3,1.6,.5,1) .9s both}
+@keyframes hanko{from{transform:rotate(-14deg) scale(2.4);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.9}}
+.res-cat{display:inline-block;margin-top:14px;padding:2px 12px 3px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.12em;color:#fff;background:var(--cc,#555)}
+.res-name{margin-top:6px;font-size:min(27px,7.2vw);font-weight:800;line-height:1.3}
+.res-price{margin-top:2px;font-size:15px;font-weight:700;color:var(--shu)}
+.res-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.res-tags span{padding:2px 10px 3px;border-radius:999px;font-size:12px;font-weight:700;color:#6e5320;border:1px solid var(--gold)}
+.res-copy{margin-top:12px;padding-top:12px;border-top:1px dashed var(--washi2);font-size:15px;line-height:1.85;text-align:left}
+.res-shop{margin-top:8px;font-size:12.5px;color:#7d6c55;text-align:left}
+.box{margin-top:12px;padding:12px 14px;border-radius:12px;text-align:left}
+.box h4{font-size:13.5px;letter-spacing:.12em}
+.box p{margin-top:4px;font-size:13.5px;line-height:1.75}
+.box.serve{background:#fff;border:1px solid var(--gold)}
+.box.serve h4{color:var(--shu)}
+.box.serve .st{display:inline-block;margin-top:6px;padding:1px 10px 2px;border-radius:4px;font-size:13px;font-weight:800;color:#fff;background:var(--ink)}
+.box.trivia{background:#efe6d2}
+.box.trivia h4{color:#6e5320}
+.box .chk{margin-top:6px;font-size:11.5px;color:#9a6a3a}
+.sec-h{margin:28px 0 12px}
+.mates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mate{display:flex;flex-direction:column;align-items:center;padding:12px 4px 10px;border-radius:14px;background:rgba(246,240,227,.06);border:1px solid rgba(201,164,92,.35)}
+.mate .bottle{filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.mate b{margin-top:8px;font-size:13px;line-height:1.35}
+.mate small{margin-top:2px;font-size:11px;color:var(--mute)}
+.res-again{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+
+.menu-body{padding:max(18px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+.mt{margin-top:16px;padding:12px 12px 4px;border-radius:14px;color:var(--ink);background:var(--washi);border-top:5px solid var(--tc,var(--gold))}
+.mt.mine{box-shadow:0 0 0 3px var(--gold2)}
+.mt-head{display:flex;align-items:center;gap:12px;padding:2px 4px 10px;border-bottom:1px dashed var(--washi2)}
+.mt-head .type-dish{width:48px;height:48px;animation:none}.mt-head .type-dish b{font-size:22px}
+.mt-head h3{font-size:17px;font-weight:800;color:var(--tc)}
+.mt-head p{font-size:12px;color:#7d6c55}
+.mt-head .you{margin-left:auto;flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;color:var(--ink);background:var(--gold2)}
+.mr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 4px;text-align:left;border-bottom:1px solid var(--washi2)}
+.mr:last-child{border-bottom:0}
+.mr .bottle{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.mr .lbl .lg,.mr .lbl .cat,.mr .lbl .en,.mr .lbl .nm{display:none}
+.mr b{display:block;font-size:15px;line-height:1.35}
+.mr small{display:block;margin-top:2px;font-size:11.5px;color:#7d6c55;line-height:1.45}
+.mr .go{margin-left:auto;flex:none;font-size:18px;color:var(--shu)}
+
+.tabs{position:fixed;z-index:30;left:0;right:0;bottom:0;max-width:460px;margin:0 auto;display:flex;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:rgba(14,16,23,.95);border-top:1px solid rgba(201,164,92,.25);transform:translateY(110%);transition:transform .4s}
+.tabs.on{transform:none}
+.tabs button,.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:12px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none}
+.tabs i{font-style:normal;font-family:'Yuji Syuku';font-size:18px;line-height:1.2}
+.tabs .on{color:var(--gold2);background:rgba(201,164,92,.14)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
+<div id="app">
+
+  <!-- ① はじめ -->
+  <section class="screen active" id="s-start">
+    <div class="crest h-in" style="--d:.1s"><div class="medal"><img src="assets/logo_hd.png" alt="一鶴乃鳥"></div></div>
+    <div class="stage h-in" style="--d:.3s" id="stage"></div>
+    <p class="start-kick h-in" style="--d:.5s">今夜の1杯 診断</p>
+    <h1 class="start-title h-in" style="--d:.6s">あなたの気分に合う<br><span>1杯</span>は？</h1>
+    <p class="start-lead h-in" style="--d:.7s">かんたんな質問に答えるだけで、<br>ハイボール・芋焼酎・麦焼酎から今夜の1杯をご提案します。</p>
+    <div class="h-in" style="--d:.9s;width:100%"><button class="btn pulse" id="startBtn">診断をはじめる</button></div>
+    <div class="start-sub h-in" style="--d:1s"><a class="ghost" href="index.html#drink">‹ TOPへ</a> <a class="ghost" href="hitosara.html">ひと皿めぐりへ</a></div>
+  </section>
+
+  <!-- ② 質問 -->
+  <section class="screen" id="s-q">
+    <div class="q-head">
+      <button class="q-back" id="qBack">‹ もどる</button>
+      <div class="kushi" id="kushi" aria-label="のこりの質問"></div>
+      <span class="q-logo"><span><img src="assets/logo_hd.png" alt=""></span></span>
+    </div>
+    <div class="q-card"><p class="q-label" id="qLabel">QUESTION 1</p><h2 class="q-title" id="qTitle"></h2><p class="q-note" id="qNote"></p></div>
+    <div class="q-grid" id="qGrid"></div>
+    <div class="react" id="react"></div>
+  </section>
+
+  <!-- ③ 皿まわし -->
+  <section class="screen" id="s-an">
+    <p class="an-t" id="anT">あなたの1杯を<br>さがしています…</p>
+    <div class="rl" id="rl" aria-hidden="true">
+      <div class="rl-ring" id="rlRing"></div>
+      <div class="rl-core"><img src="assets/logo_hd.png" alt=""><span>YAKITORI</span></div>
+    </div>
+    <p class="an-s" id="anS">香りの好みを合わせています</p>
+    <div class="an-type" id="anType"><p class="an-name" id="anName"></p><p class="an-hito" id="anHito"></p></div>
+  </section>
+
+  <!-- ④ 結果 -->
+  <section class="screen scroll" id="s-res">
+    <div class="res-body">
+      <div class="type-card">
+        <div class="type-dish" id="typeDish"><b id="typeKanji"></b></div>
+        <div><p class="type-k">あなたは…</p><h2 class="type-name" id="typeName"></h2><p class="type-hito" id="typeHito"></p></div>
+      </div>
+      <p class="type-desc" id="typeDesc"></p>
+      <div class="res-card" id="resCard">
+        <p class="ribbon">今夜の1杯</p>
+        <div class="res-stage" id="resStage"></div>
+        <p class="res-cat" id="resCat"></p>
+        <h3 class="res-name" id="resName"></h3>
+        <p class="res-price" id="resPrice"></p>
+        <div class="res-tags" id="resTags"></div>
+        <p class="res-copy" id="resCopy"></p>
+        <p class="res-shop" id="resShop"></p>
+        <div class="box serve"><h4>おすすめの飲み方</h4><span class="st" id="serveSt"></span><p id="serveHow"></p></div>
+        <div class="box trivia"><h4>豆知識</h4><p id="trivia"></p><p class="chk" id="chk" hidden>※ この銘柄の詳しい情報は、お店で確認中です</p></div>
+      </div>
+      <div id="matesWrap"><p class="rule sec-h" id="matesH">同じタイプの1杯</p><div class="mates" id="mates"></div></div>
+      <div class="res-again">
+        <a class="btn gold" href="hitosara.html">ひと皿めぐりで串を選ぶ</a>
+        <button class="ghost" data-retry>↻ もう一度診断する</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ タイプ別メニュー -->
+  <section class="screen scroll" id="s-menu">
+    <div class="menu-body">
+      <div class="q-card"><p class="q-label">DRINK MENU</p><h2 class="q-title">タイプ別メニュー</h2><p class="q-note">気になる1杯をタッチ</p></div>
+      <div id="menuList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="res" class="on"><i>杯</i>診断結果</button>
+  <button data-tab="menu"><i>品</i>タイプ別メニュー</button>
+  <a href="hitosara.html"><i>皿</i>ひと皿めぐり</a>
+  <a href="index.html#drink"><i>家</i>TOP</a>
+</nav>
+
+<script src="sake2-data.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const rand = (a, b) => a + Math.random() * (b - a);
+const sp = n => n.replace(/　/g, ' ');
+
+/* ---------- 4つのタイプ（1文字） ---------- */
+const TYPES = [
+  { key:'sukki', kanji:'爽', name:'爽快', yomi:'そうかい', color:'#3b86ad', dish:'assets/plates/plate_01.webp',
+    hito:'キレよく、すっと流れる1杯', desc:'喉ごしよく、後味すっきり。焼き鳥の脂をさっと流して、次のひと串がまたおいしくなるタイプです。' },
+  { key:'mild',  kanji:'甘', name:'甘美', yomi:'かんび', color:'#b9792e', dish:'assets/plates/plate_03.webp',
+    hito:'甘くやさしく、ほっとする1杯', desc:'口当たりがまろやかで、ほんのり甘い。タレの甘辛さにも塩の旨みにも、やさしく寄り添うタイプです。' },
+  { key:'kou',   kanji:'濃', name:'濃醇', yomi:'のうじゅん', color:'#8c3b2a', dish:'assets/plates/plate_06.webp',
+    hito:'香ばしく、旨みの濃い1杯', desc:'香ばしさとコクがしっかり。備長炭の焼き目や白肝のような濃い旨みと、がっぷり組み合うタイプです。' },
+  { key:'hana',  kanji:'華', name:'華麗', yomi:'かれい', color:'#a5507a', dish:'assets/plates/plate_08.webp',
+    hito:'香り華やか、心ほどける1杯', desc:'果実や花のような香りがふわり。ささみやせせりなど、素材の味を楽しむ串と香りを重ねたいタイプです。' }
+];
+const typeOf = d => TYPES.find(t => t.key === d.taste);
+const kindOf = d => d.cat === 'hb' ? 'whisky' : d.cat === 'imo' ? 'amber' : 'green';
+
+/* ---------- 質問（画像つき） ---------- */
+const Q = [
+  { title:'今日の気分は？', note:'串の写真から、直感で選んでください', choices:[
+    { name:'さっぱりな気分', ds:'', img:'images/sasami_umeshiso.webp', react:'さっぱり、いいですね！' },
+    { name:'しっかりな気分', ds:'', img:'images/negima.webp', react:'しっかりいきましょう！' },
+    { name:'こってりな気分', ds:'', img:'images/coachin_kawa.webp', react:'脂の甘み、たまりません' },
+    { name:'濃厚な気分', ds:'', img:'images/shirokimo.webp', react:'濃厚派、通ですね！' } ] },
+  { title:'いま惹かれる香りは？', note:'直感で選んでください', choices:[
+    { name:'柑橘の香り', ds:'レモンのようにキリッと', img:'assets/q/kaori1_kankitsu.webp', react:'キリッと爽やか派ですね！' },
+    { name:'甘い果実の香り', ds:'桃やはちみつのように', img:'assets/q/aji1_amami.webp', react:'フルーティ派ですね！' },
+    { name:'花の香り', ds:'ふわりと華やか', img:'assets/q/kaori2_hana.webp', react:'華やかな香り、素敵です' },
+    { name:'木とスパイスの香り', ds:'熟成のような深み', img:'assets/q/kaori4_ki.webp', react:'深みのある香り、通ですね' } ] },
+  { title:'どんなふうに飲みたい？', note:'ここでお酒の種類が決まります', choices:[
+    { name:'シュワっとのどごし', ds:'炭酸でゴクゴク', img:'assets/q/aji3_soukai.webp', cat:'hb', react:'シュワっと乾杯しましょう！' },
+    { name:'芋でしっぽり', ds:'甘くふくよかに味わう', img:'assets/q/q_imo.webp', cat:'imo', react:'芋の甘み、いいですね' },
+    { name:'麦でゆったり', ds:'香ばしくまろやかに味わう', img:'assets/q/q_mugi.webp', cat:'mugi', react:'香ばしい麦、いきましょう' },
+    { name:'ほっこり時間をかけて', ds:'心までじんわり', img:'assets/q/q_oyu.webp', cat:'hot', react:'ほっこり、ゆっくりいきましょう' } ] },
+  { title:'好みの味わいは？', note:'最後の質問です', choices:[
+    { name:'すっきり', ds:'キレよく軽やか', img:'assets/q/q_sukki.webp', taste:'sukki', react:'キレのある1杯ですね！' },
+    { name:'まろやか甘め', ds:'やさしい甘み', img:'assets/q/aji2_umami.webp', taste:'mild', react:'やさしい1杯ですね' },
+    { name:'香ばしい・濃厚', ds:'コクと深み', img:'assets/q/aji4_dry.webp', taste:'kou', react:'しっかり派ですね！' },
+    { name:'華やか', ds:'香りを楽しむ', img:'assets/q/q_hana.webp', taste:'hana', react:'香りを楽しみましょう' } ] },
+  { about:1, title:'あなたの性別を<br>お聞かせください', note:'あてはまる方をタッチ（結果には影響しません）', two:1, choices:[
+    { name:'男性', img:'assets/q/seibetuotoko.webp', react:'ありがとうございます！' },
+    { name:'女性', img:'assets/q/seibetuonna.webp', react:'ありがとうございます！' } ] },
+  { about:1, title:'あなたの年代を<br>お聞かせください', note:'あてはまる方をタッチ', choices:[
+    { name:'35歳未満', text:'Under 35', react:'いよいよ結果です！' },
+    { name:'35歳以上', text:'Over 35', react:'いよいよ結果です！' } ] }
+];
+
+/* ---------- ボトル（実物の瓶＋一鶴乃鳥のラベル） ---------- */
+const labelName = n => sp(n.replace(/[　\s]*(ガラス徳利|徳利|グラス)$/, ''));
+function bottleHTML(d, h) {
+  const k = kindOf(d), nm = labelName(d.name), len = nm.replace(/\s/g, '').length;
+  const fs = k === 'whisky' ? (len > 9 ? .036 : len > 5 ? .044 : .058) : (len >= 5 ? .05 : len === 4 ? .06 : len === 3 ? .07 : .085) * (k === 'green' ? .8 : 1);
+  const sub = k === 'whisky' ? '<span class="en">WHISKY</span>' : `<span class="cat">本格焼酎 ${d.cat === 'imo' ? '芋' : '麦'}</span>`;
+  return `<div class="bottle ${k}" style="--h:${h}px;--fs:${fs}"><img src="assets/bottles/${k}.webp" alt="">` +
+    `<div class="lbl ${d.label || 'w'}"><img class="lg" src="assets/logo_hd.png" alt=""><span class="nm">${esc(nm)}</span>${sub}</div></div>`;
+}
+
+(function deco() { for (let k = 0; k < 22; k++) { const b = document.createElement('i'), s = rand(2, 6);
+  b.style.cssText = `left:${rand(0,100)}%;width:${s}px;height:${s}px;animation-duration:${rand(10,22)}s;animation-delay:${-rand(0,22)}s`; $('bg').appendChild(b); } })();
+
+const byId = id => SAKE.find(d => d.id === id);
+$('stage').innerHTML = [['kurokiri','芋焼酎',-0.6,214],['kaku','ハイボール',0,226],['kanehachi','麦焼酎',-1.2,214]].map(([id, tag, fd, h]) =>
+  `<div class="ped" style="--fd:${fd}s">${bottleHTML(byId(id), h)}<span class="spot"></span><span class="tag">${tag}</span></div>`).join('');
+
+function show(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
+  $('tabs').classList.toggle('on', name === 'res' || name === 'menu');
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (name === 'res' || name === 'menu') $('s-' + name).scrollTop = 0;
+}
+
+/* ---------- ② 質問 ---------- */
+let step = 0, answers = [], eaten = -1, busy = false, ranked = [], myType = null;
+function start() { step = 0; answers = []; eaten = -1; $('kushi').querySelectorAll('.gu').forEach(g => g.remove()); renderQ(); show('q'); }
+$('startBtn').addEventListener('click', start);
+
+const MINI = ['amber','whisky','green'];
+function kushi() {
+  const el = $('kushi'), n = Q.length;
+  if (el.querySelectorAll('.gu').length !== n) {
+    el.querySelectorAll('.gu').forEach(g => g.remove());
+    for (let k = 0; k < n; k++) { const g = document.createElement('span'), b = MINI[k % 3]; g.className = 'gu ' + b; g.innerHTML = `<img src="assets/bottles/${b}.webp" alt="">`; el.appendChild(g); }
+    eaten = -1;
+  }
+  [...el.querySelectorAll('.gu')].forEach((g, k) => {
+    const gone = (n - 1 - k) < step;
+    if (gone && !g.classList.contains('gone')) {
+      g.classList.remove('back'); g.classList.add('gone');
+      if (eaten < 0 || (n - 1 - k) !== step - 1) g.classList.add('no-anim');
+      else { const p = document.createElement('span'); p.className = 'paku'; p.textContent = 'トクッ'; g.appendChild(p); setTimeout(() => p.remove(), 900); }
+    } else if (!gone && g.classList.contains('gone')) { g.classList.remove('gone', 'no-anim'); g.classList.add('back'); }
+  });
+  eaten = step;
+}
+function renderQ() {
+  const q = Q[step]; kushi();
+  $('qLabel').textContent = q.about ? 'ABOUT YOU' : 'QUESTION ' + (step + 1);
+  $('qTitle').innerHTML = q.title; $('qNote').textContent = q.note;
+  $('qGrid').classList.toggle('two', !!q.two);
+  $('qGrid').innerHTML = q.choices.map((o, k) => {
+    const top = o.text ? `<div class="em"><span>${esc(o.text)}</span></div>` : `<div class="im"><img src="${esc(o.img)}" alt=""></div>`;
+    return `<button class="tile" style="--d:${(k * .07).toFixed(2)}s" data-k="${k}">${top}<span class="nm">${esc(o.name)}</span>${o.ds ? `<span class="ds">${esc(o.ds)}</span>` : '<span class="ds"></span>'}</button>`;
+  }).join('');
+}
+$('qGrid').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t || busy) return; busy = true;
+  const o = Q[step].choices[+t.dataset.k]; t.classList.add('on'); answers[step] = { k: +t.dataset.k, o };
+  const r = $('react'); r.textContent = o.react; r.classList.add('show'); setTimeout(() => r.classList.remove('show'), 900);
+  setTimeout(() => { busy = false; step++; if (step < Q.length) renderQ(); else { kushi(); setTimeout(analyze, 650); } }, 950);
+});
+$('qBack').addEventListener('click', () => { if (step > 0) { step--; renderQ(); } else show('start'); });
+
+/* ---------- 点数：種類（質問3）と味わい（質問4）を重く、気分と香りで絞る ---------- */
+function score() {
+  const [m, a, s, t] = answers;
+  return SAKE.map(d => {
+    let v = d.mood[m.k] + d.aroma[a.k] * 1.5;
+    if (s.o.cat === d.cat) v += 7;
+    else if (s.o.cat === 'hot' && d.cat !== 'hb') v += 5 + (/お湯/.test(d.serve.style) ? 3 : 0);
+    if (d.taste === t.o.taste) v += 6; else if (d.sub === t.o.taste) v += 2;
+    if (d.bottleOnly) v -= 1.5;
+    return { d, v: v + Math.random() * .4 };
+  }).sort((x, y) => y.v - x.v).map(x => x.d);
+}
+
+/* ---------- ③ 皿まわし（まん中にロゴ） ---------- */
+$('rlRing').innerHTML = TYPES.map((t, k) => `<div class="slot" style="--a:${k * 90}deg"><div class="pl"><span class="dish" style="background-image:url(${t.dish})"></span><b>${t.kanji}</b></div></div>`).join('');
+function analyze() {
+  ranked = score();
+  const target = TYPES.indexOf(typeOf(ranked[0]));
+  const L = [...document.querySelectorAll('#rlRing .pl')], rl = $('rl');
+  L.forEach(l => l.className = 'pl'); rl.classList.remove('stop');
+  $('anT').className = 'an-t'; $('anT').innerHTML = 'あなたの1杯を<br>さがしています…';
+  $('anS').textContent = '香りの好みを合わせています'; $('anType').classList.remove('on');
+  show('an');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, wait = reduce ? 400 : 80; const t0 = Date.now();
+  const tick = () => {
+    L.forEach((l, k) => l.classList.toggle('lit', k === i));
+    if (Date.now() - t0 > 1400) $('anS').textContent = '焼き鳥との相性をチェック中';
+    if ((wait > 330 || reduce) && i === target) return setTimeout(land, 350);
+    wait *= 1.13; i = (i + 1) % L.length; setTimeout(tick, wait);
+  };
+  setTimeout(tick, 500);
+  function land() {
+    const T = TYPES[target];
+    rl.classList.add('stop');
+    L.forEach((l, k) => { l.classList.remove('lit'); l.classList.add(k === target ? 'win' : 'dim'); });
+    $('anT').className = 'an-t small'; $('anT').textContent = 'あなたは…'; $('anS').textContent = '';
+    $('anName').innerHTML = `<ruby>${T.name}<rt>${T.yomi}</rt></ruby>タイプ`; $('anHito').textContent = T.hito;
+    $('anType').classList.add('on');
+    setTimeout(result, reduce ? 1200 : 2300);
+  }
+}
+
+/* ---------- ④ 結果 ---------- */
+function fillType(T) {
+  $('s-res').style.setProperty('--tc', T.color);
+  $('typeDish').style.backgroundImage = `url(${T.dish})`; $('typeKanji').textContent = T.kanji;
+  $('typeName').innerHTML = `<ruby>${T.name}<rt>${T.yomi}</rt></ruby><small>タイプ</small>`;
+  $('typeHito').textContent = T.hito; $('typeDesc').textContent = T.desc;
+}
+function fillMain(d, anim) {
+  const C = SAKE_CATS[d.cat];
+  $('resStage').innerHTML = bottleHTML(d, 264) + '<span class="hanko">今夜<br>の1杯</span>';
+  $('resCat').textContent = C.name + (d.cat === 'hb' ? '（ウイスキー）' : ''); $('resCat').style.setProperty('--cc', C.color);
+  $('resName').textContent = sp(d.name);
+  $('resPrice').textContent = d.price.toLocaleString() + '円（税込）' + (d.bottleOnly ? '・ボトル' : '');
+  $('resTags').innerHTML = [SAKE_TASTES[d.taste], SAKE_TASTES[d.sub]].map(t => `<span>${esc(t)}</span>`).join('');
+  $('resCopy').textContent = d.desc;
+  $('resShop').textContent = d.shop ? 'お店のひとこと：' + d.shop : ''; $('resShop').hidden = !d.shop;
+  $('serveSt').textContent = d.serve.style; $('serveHow').textContent = d.serve.how;
+  $('trivia').textContent = d.trivia; $('chk').hidden = !d.check;
+  const T = typeOf(d); fillType(T);
+  const mates = (ranked.length ? ranked : SAKE).filter(x => x.taste === T.key && x !== d).slice(0, 6);
+  $('matesWrap').hidden = !mates.length;
+  $('matesH').textContent = T.name + 'タイプの、ほかの1杯';
+  $('mates').innerHTML = mates.map(x => `<button class="mate" data-id="${x.id}">${bottleHTML(x, 120)}<b>${esc(sp(x.name))}</b><small>${SAKE_CATS[x.cat].name}</small></button>`).join('');
+  if (anim) { const c = $('resCard'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+}
+function result() { myType = typeOf(ranked[0]); fillMain(ranked[0], true); renderMenu(); show('res'); }
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-id]'); if (m) { const d = byId(m.dataset.id); if (d) { fillMain(d, true); show('res'); } return; }
+  if (e.target.closest('[data-retry]')) { start(); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) show(tb.dataset.tab);
+});
+function renderMenu() {
+  const types = [myType, ...TYPES.filter(t => t !== myType)];
+  $('menuList').innerHTML = types.map(T => `<div class="mt ${T === myType ? 'mine' : ''}" style="--tc:${T.color}">
+    <div class="mt-head"><div class="type-dish" style="background-image:url(${T.dish})"><b>${T.kanji}</b></div><div><h3>${T.name}タイプ</h3><p>${T.hito}</p></div>${T === myType ? '<span class="you">あなた</span>' : ''}</div>
+    ${SAKE.filter(d => d.taste === T.key).map(d => `<button class="mr" data-id="${d.id}">${bottleHTML(d, 64)}<span><b>${esc(sp(d.name))}</b><small>${SAKE_CATS[d.cat].name}・${d.price.toLocaleString()}円</small></span><span class="go">›</span></button>`).join('')}
+  </div>`).join('');
+}
+if (new URLSearchParams(location.search).get('from') === 'top') start();
+})();
+</script>
+</body>
+</html>
