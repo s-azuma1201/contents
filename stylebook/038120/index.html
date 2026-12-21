@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ひと皿めぐり〜美味しい串のこだわり〜｜一鶴乃鳥</title>
-<meta name="claude:search" content="焼き鳥店の「ひと皿めぐり」の試作です。お皿がずらりと並ぶ写真から、お皿が1枚ずつ飛び出して木のテーブルの上を滑り回り、さらにお皿が増えます。お皿をタップすると串の紹介カードが開き、備長炭やタレ・塩のこだわりと一緒に読めて、見つけた串の数がたまっていきます。">
+<meta name="claude:search" content="焼き鳥店の「ひと皿めぐり」です。お皿がずらりと並ぶ写真から、お皿が飛び出して木のテーブルの上を滑り回ります。お皿をタップすると串の紹介カードが開き、塩・タレのこだわりも読めます。下にはカテゴリごとのメニュー一覧があります。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
@@ -19,8 +19,6 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:
 header img{height:34px;border-radius:5px;background:#fff;padding:2px 4px}
 header h1{font-size:19px;margin:0;letter-spacing:.12em;flex:1;line-height:1.25}
 header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b8;font-weight:500}
-.count{font-size:13px;color:var(--gold);text-align:right;line-height:1.3}
-.count b{font-size:20px}
 .stage{position:relative;width:100%;aspect-ratio:1/1.12;overflow:hidden;touch-action:none;user-select:none;background:#b98a52 url(images/wood.webp) center/cover}
 .stage::before{content:"";position:absolute;inset:0;background:#ffe9c81a;pointer-events:none}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 45% 30%,#fff3e02e,transparent 60%)}
@@ -32,28 +30,38 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
 .plate.flip img{transform:scaleX(-1)}
 .plate.lift img{box-shadow:0 3px 4px #00000059,0 14px 22px #00000052}
 .plate:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.plate.found::after{content:"済";position:absolute;right:4%;top:4%;width:28%;aspect-ratio:1;border-radius:50%;border:2px solid var(--shu);color:var(--shu);background:#fffffff0;font-weight:800;font-size:12px;display:grid;place-items:center;transform:rotate(-14deg)}
 .hint{position:absolute;left:12px;right:12px;bottom:12px;background:#1c1b1ae0;color:#fff;font-size:13.5px;text-align:center;border-radius:12px;padding:8px 10px;pointer-events:none;transition:opacity .6s;z-index:5}
 .hint.off{opacity:0}
 .bar{display:flex;gap:10px;padding:12px 14px}
 .bar button{flex:1;min-height:44px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ghost{background:none;color:var(--washi);border:1.5px solid #ffffff59}
-.obi{color:inherit;text-decoration:none;position:relative;margin:4px 0 0;min-height:120px;background:url(images/obi_whisky.jpg) center 62%/cover;display:flex;align-items:center}
-.obi::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000000d0 10%,#00000033 80%)}
-.obi div{position:relative;padding:16px 18px}
-.obi b{display:block;font-size:20px;letter-spacing:.08em}
-.obi span{font-size:13px;color:#e8ddd0}
-.obi:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.obi{color:inherit;text-decoration:none;position:relative;margin:4px 14px 0;min-height:104px;border-radius:18px;overflow:hidden;background:url(images/obi_whisky.jpg) center 62%/cover;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 14px 18px;border:1.5px solid #d4af3799;box-shadow:0 6px 0 #0b0a09,0 12px 22px #00000080;transition:transform .12s,box-shadow .12s}
+.obi::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000000d8 15%,#00000055 85%)}
+.obi:active{transform:translateY(4px);box-shadow:0 2px 0 #0b0a09,0 6px 12px #00000080}
+.obi div{position:relative}
+.obi b{display:block;font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.obi div span{font-size:12.5px;color:#e8ddd0}
+.obi .go{position:relative;flex:none;display:flex;align-items:center;gap:4px;background:var(--shu);color:#fff;font-weight:800;font-size:14px;letter-spacing:.08em;border-radius:999px;padding:9px 14px;box-shadow:0 3px 0 #8f3a1d}
+.obi:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .drinkbar{background:#1f2a4d;color:#fff;font-size:13.5px;padding:9px 14px;line-height:1.5}
 .drinkbar b{color:var(--gold)}
 .cpair{font-size:14px;font-weight:800;color:#1f2a4d;background:#e8ecf5;border-radius:12px;padding:8px 10px;margin:0 0 12px;text-align:left}
-.kd{padding:18px 16px 6px}
-.kd h2{font-size:20px;margin:0 0 4px;letter-spacing:.08em}
-.kd>p{margin:0 0 12px;font-size:14px;color:#cfc4b8}
-.kd ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.kd li{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6}
-.kd li b{display:block;color:var(--gold);font-size:15px}
-.note{font-size:13px;color:#a99d90;padding:12px 16px 28px;margin:0}
+.list{padding:22px 14px 30px}
+.lh{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 6px}
+.lh h2{font-size:17px;margin:0;letter-spacing:.25em}
+.lh span{font-size:11px;color:#ffffff80}
+.cat{margin-top:14px}
+.cat h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:0 2px 5px;border-bottom:1px solid #ffffff26;font-size:14.5px;color:var(--gold);letter-spacing:.2em}
+.cat h3 small{font-size:10px;color:#ffffff73;letter-spacing:.25em;font-weight:500}
+.cat h3 em{margin-left:auto;font-style:normal;font-size:11px;color:#ffffff80;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;border:0;padding:0;border-radius:10px;overflow:hidden;background:#fff;color:var(--ink);font:inherit;cursor:pointer;text-align:center;transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile .im{position:relative;aspect-ratio:1;background:#ddd center/cover}
+.tile .tx{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:5px 4px 6px}
+.tile b{font-size:11.5px;line-height:1.35;word-break:auto-phrase;color:var(--ink)}
+.tile .pr{font-size:11px;font-weight:800;color:var(--shu);margin-top:2px}
 /* card */
 .veil{position:fixed;inset:0;background:#000000a6;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .veil.on{display:flex}
@@ -62,19 +70,16 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
 .card .ph{width:min(52vw,210px);aspect-ratio:1;border-radius:50%;margin:16px auto 8px;background:#ddd center 55%/cover;border:5px solid #fff;box-shadow:0 12px 24px #00000055}
 .card h2{font-size:25px;margin:2px 0 0;letter-spacing:.1em;line-height:1.3}
 .price{color:var(--shu);font-weight:800;font-size:17px}
-.tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
-.tags span{font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--ink);color:#fff}
-.tags .g{background:var(--gold);color:var(--ink)}
 .desc{font-size:15.5px;line-height:1.75;margin:8px 0 6px;text-align:left}
 .voice{font-size:13.5px;color:#6b5f55;margin:0 0 10px;text-align:left}
 .voice::before{content:"お店のひとこと：";font-weight:700}
-.kbox{background:#f3ece2;border-radius:14px;padding:10px 12px;margin:0 0 14px;text-align:left;font-size:13.5px;line-height:1.6}
+.kbox{background:#f3ece2;border-radius:14px;padding:9px 12px;margin:0 0 14px;text-align:left;font-size:13px;line-height:1.55}
+.kbox div{display:flex;align-items:center;gap:8px}
 .kbox div+div{margin-top:6px}
-.kbox b{color:var(--shu);margin-right:4px}
+.kbox i{flex:none;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:var(--shu);border-radius:6px;padding:1px 7px}
 .cta{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--shu);color:#fff;font:inherit;font-weight:800;font-size:16px;box-shadow:0 5px 0 #8f3a1d;cursor:pointer}
 .soon{font-size:13px;color:#7a6a5c;min-height:20px;margin:8px 0 4px}
 .card .ghost{color:var(--ink);border-color:#2a242055;width:100%;min-height:44px;border-radius:999px;font:inherit;font-weight:700;background:none;cursor:pointer}
-.done{font-size:14px;color:#a8861e;font-weight:800;margin:0 0 8px}
 @media (prefers-reduced-motion:reduce){.photo{transition:none}.card{animation:none}}
 </style>
 </head>
@@ -83,7 +88,6 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
  <header>
   <a href="../../000TOP/038120/index.html" aria-label="TOPへ"><img src="images/logo.jpg" alt="一鶴乃鳥"></a>
   <h1>ひと皿めぐり<small>〜美味しい串のこだわり〜</small></h1>
-  <div class="count">見つけた串<br><b id="found">0</b> / <span id="total">0</span></div>
  </header>
 
  <div class="drinkbar" id="drinkbar" hidden></div>
@@ -96,14 +100,12 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
   <button class="ghost" id="again" type="button">もう一度ならべる</button>
  </div>
 
- <a class="obi" href="../../sakesindanREV.2/038120/index.html"><div><b>串に合う1杯、あります。</b><span>気分に合う1杯がわかる酒診断へ ›</span></div></a>
+ <a class="obi" href="../../sakesindanREV.2/038120/index.html"><div><b>串に合う1杯、あります。</b><span>気分に合う1杯がわかる酒診断</span></div><span class="go">診断する ›</span></a>
 
- <section class="kd">
-  <h2>一鶴乃鳥のこだわり</h2>
-  <p>炭・タレ・塩。ひと串ごとに、3つのこだわりを込めています。</p>
-  <ul id="kd"></ul>
+ <section class="list">
+  <div class="lh"><h2>メニュー一覧</h2><span>価格はすべて税込</span></div>
+  <div id="list"></div>
  </section>
- <p class="note">試作版です。カードの「この串に合うお酒を診断」から、その串を選んだ状態で酒診断に進めます。どのお皿を押しても、メニューの中からランダムに1串が出てきます。全部の串に出会うと、ひと皿めぐり達成です。</p>
 </div>
 
 <div class="veil" id="veil">
@@ -111,15 +113,13 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
   <div class="ph" id="cph"></div>
   <h2 id="cname"></h2>
   <div class="price" id="cprice"></div>
-  <div class="tags" id="ctags"></div>
   <p class="desc" id="cdesc"></p>
   <p class="voice" id="cvoice"></p>
   <div class="kbox" id="ckd"></div>
   <p class="cpair" id="cpair" hidden></p>
-  <p class="done" id="cdone" hidden></p>
   <button class="cta" id="sake" type="button">今夜の1杯を診断する</button>
   <div class="soon" id="soon"></div>
-  <button class="ghost" id="close" type="button">ほかのお皿も見る</button>
+  <button class="ghost" id="close" type="button">とじる</button>
  </div>
 </div>
 
@@ -147,14 +147,35 @@ const $ = id => document.getElementById(id);
 const stage = $("stage"), photo = $("photo"), hint = $("hint");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ページ下のこだわり
-$("kd").innerHTML = ["sumi", "tare", "shio"].map(k => `<li><b>${KODAWARI[k].title}</b>${KODAWARI[k].text}</li>`).join("");
+// ページ下のメニュー一覧（カテゴリごと）
+const CATS = [
+  { label:"名古屋コーチン", en:"NAGOYA COCHIN", ids:["coachin_momo", "coachin_kawa", "coachin_mune_wasabi"] },
+  { label:"定番の串", en:"CLASSIC", ids:["negima", "kawa", "seseri", "sunagimo", "nankotsu", "kokoro", "harami", "engawa"] },
+  { label:"希少部位", en:"RARE", ids:["shirokimo", "tsunagi", "chochin"] },
+  { label:"つくね・変わり串", en:"SPECIAL", ids:["tsukimi_tsukune", "cheesemayo_tsukune", "namaham_cheese", "sasami_umeshiso", "yaki_tomato"] }
+];
+{
+  const used = new Set(CATS.flatMap(c => c.ids));
+  const rest = MENU.filter(m => !used.has(m.id)).map(m => m.id);  // 新しく増えた串は「その他」に
+  if (rest.length) CATS.push({ label:"その他", en:"OTHERS", ids:rest });
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  $("list").innerHTML = CATS.map(c => {
+    const items = c.ids.map(id => MENU.find(m => m.id === id)).filter(Boolean);
+    if (!items.length) return "";
+    return `<div class="cat"><h3>${c.label}<small>${c.en}</small><em>${items.length}品</em></h3><div class="grid">` +
+      items.map(m => `<button class="tile" type="button" data-id="${m.id}"><span class="im" style="background-image:url('photos/${m.id}.webp')"></span>` +
+        `<span class="tx"><b>${esc(m.name)}</b><span class="pr">${m.price.toLocaleString()}円</span></span></button>`).join("") + `</div></div>`;
+  }).join("");
+  $("list").addEventListener("click", e => {
+    const t = e.target.closest(".tile"); if (!t) return;
+    const m = MENU.find(x => x.id === t.dataset.id); if (m) show(m, t);
+  });
+}
 
+// 同じ串ばかり出ないよう、出た串をおぼえておく（画面には出さない）
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) {} };
-const showCount = () => { $("found").textContent = found.size; $("total").textContent = MENU.length; };
-showCount();
 
 // 酒診断から来たとき（?drink=）：そのお酒に合う串が出やすくなる
 const drink = DRINKS.find(d => d.id === new URLSearchParams(location.search).get("drink")) || null;
@@ -171,8 +192,9 @@ let deck = [];
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
 const draw = () => {
   if (!deck.length) {
-    const fresh = MENU.filter(m => !found.has(m.id));
-    const pool = fresh.length ? fresh : MENU;
+    let fresh = MENU.filter(m => !found.has(m.id));
+    if (!fresh.length) { found.clear(); save(); fresh = MENU; }
+    const pool = fresh;
     // 合う串を先に（配列の最後から取り出すので、後ろに置く）
     const good = pool.filter(m => top.includes(m)), rest = pool.filter(m => !top.includes(m));
     deck = drink ? [...shuffle(rest), ...shuffle(good)] : shuffle(pool);
@@ -216,10 +238,10 @@ const toPhoto = () => {
   for (const b of firsts) {
     b.x = g.ox + b.p.x*g.s; b.y = g.oy + b.p.y*g.s; b.r = b.rt = b.p.r*g.s;
     b.vx = b.vy = 0; b.a = 0; b.spin = 0; b.pop = 0; b.free = false; b.el.hidden = false;
-    b.el.classList.remove("lift", "found");
+    b.el.classList.remove("lift");
     place(b);
   }
-  for (const b of extras) { b.free = false; b.el.hidden = true; b.el.classList.remove("found"); }
+  for (const b of extras) { b.free = false; b.el.hidden = true; }
 };
 
 // 写真からお皿が飛び出す
@@ -361,31 +383,28 @@ stage.addEventListener("keydown", e => {
 // ---- 串の紹介カード ----
 const veil = $("veil");
 let lastEl = null, cur = null;
-const AJI = { shio:"塩", tare:"タレ", both:"塩・タレ" };
+const SHORT = {
+  shio: { mark:"塩", text:"天然塩を何種類もブレンドした、旨みを引き出すオリジナルの塩で。" },
+  tare: { mark:"タレ", text:"時間をかけて吟味を重ねた、秘蔵の醤油だれで。" }
+};
 const open = b => {
   const m = draw(); if (!m) return;
-  lastEl = b.el; cur = m;
-  const first = !found.has(m.id);
-  found.add(m.id); save(); showCount();
-  b.el.classList.add("found");
+  found.add(m.id); save();
+  show(m, b.el);
+};
+const show = (m, from) => {
+  lastEl = from; cur = m;
   $("cph").style.backgroundImage = `url("photos/${m.id}.webp")`;
   $("cname").textContent = m.name;
   $("cprice").textContent = m.price.toLocaleString() + "円（税込）";
-  const tags = [];
-  if (m.rare) tags.push(["希少部位", "g"]);
-  if (m.name.includes("名古屋コーチン")) tags.push(["名古屋コーチン", "g"]);
-  if (m.aji) tags.push([(m.ajiFrom === "store" && m.aji === "shio" ? "塩がおすすめ" : AJI[m.aji]), ""]);
-  tags.push([first ? "はじめて見つけた" : "見つけ済み", ""]);
-  const tg = $("ctags"); tg.textContent = "";
-  for (const [txt, c] of tags) { const s = document.createElement("span"); s.textContent = txt; if (c) s.className = c; tg.appendChild(s); }
   $("cdesc").textContent = m.desc || "";
   $("cvoice").textContent = m.note || ""; $("cvoice").hidden = !m.note;
-  // こだわり：備長炭＋この串の味付け
-  const keys = ["sumi"].concat(m.aji === "both" ? ["shio", "tare"] : m.aji ? [m.aji] : []);
-  const kd = $("ckd"); kd.textContent = "";
+  // こだわり：この串の味付け（塩・タレ）をひとことで
+  const keys = m.aji === "both" ? ["shio", "tare"] : m.aji ? [m.aji] : [];
+  const kd = $("ckd"); kd.textContent = ""; kd.hidden = !keys.length;
   for (const k of keys) {
-    const d = document.createElement("div"), t = document.createElement("b");
-    t.textContent = KODAWARI[k].title; d.append(t, KODAWARI[k].text); kd.appendChild(d);
+    const d = document.createElement("div"), t = document.createElement("i");
+    t.textContent = SHORT[k].mark; d.append(t, SHORT[k].text); kd.appendChild(d);
   }
   const fx = fit.find(x => x.item === m);
   $("cpair").hidden = !fx;
@@ -393,8 +412,6 @@ const open = b => {
     const t = document.createElement("b"); t.textContent = `${drink.name}との相性 ${fx.pct}%`;
     $("cpair").replaceChildren(t, document.createElement("br"), PAIRING.reason(drink, m).replace(`と${drink.name}は`, "とは"));
   }
-  $("cdone").hidden = !(first && found.size === MENU.length);
-  $("cdone").textContent = "全" + MENU.length + "串めぐり達成！ ひと皿めぐり、制覇です";
   $("soon").textContent = "";
   veil.classList.add("on");
   veil.querySelector(".card").scrollTop = 0;
