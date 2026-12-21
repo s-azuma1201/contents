@@ -550,7 +550,6 @@ body, .app, #result { background: #111 !important; color: #fff; }
 .award + .award { border-top-color: rgba(255,255,255,.15) !important; }
 .second b { color: #fff; }
 .second span { color: rgba(255,255,255,.7) !important; }
-.rec small { color: rgba(255,255,255,.6) !important; }   /* おすすめの飲み方のスペックが黒地で消えないように */
 .second .g:has(.dimg.bottle) { background: radial-gradient(circle at 50% 40%, #fff 0 35%, #e9e2d6 80%); }
 .second .dimg.bottle { padding: 4px 0; }
 .second i { color: var(--Y) !important; }
@@ -651,7 +650,17 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .th-beam .btn { color: #fff !important; box-shadow: 0 6px 0 #7c0a0f !important; }
 .th-beam .order { box-shadow: 0 6px 0 #7c0a0f !important; }
 /* ふたりが合う理由：写真の代わりにマッチ率 */
+.res-hero { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 110px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 110px), transparent); }   /* 上の写真の下はしを、ページの背景に自然につなげる */
+.reason .rbub .pair { margin: 0 !important; padding: 0 !important; border-bottom: 0 !important; }   /* 合う理由をなくしたので、MATCH! の下の点線と余白もなくす */
 .reason .pair.mp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.reason .pair.mp { flex-wrap: wrap; row-gap: 2px; }
+.reason .rbub { min-width: 0; }
+.pair.mp .mline { flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%; margin: 0; white-space: nowrap; overflow: hidden; line-height: 1.3; }   /* お肉 × お酒：1行・太字（大きさは自動で合わせる） */
+.pair.mp .mline .fit { display: inline-block; font-weight: 900; color: #111; font-size: 20px; }
+.pair.mp .mline.two .m2 { display: block; }   /* 浜ちゃんサワーは名前が長いので「お肉 ×」と「お酒」の2行に */
+.pair.mp .t small { font-size: 14px; letter-spacing: .08em; }
+.pair.mp .mrate { display: flex; align-items: baseline; gap: 6px; }
+.pair.mp .mrate small { margin: 0 !important; }
 .pair.mp .mrate { flex: none; text-align: center; color: var(--red); line-height: 1; }
 .pair.mp .mrate small { display: block; font-size: 11px; font-weight: 900; letter-spacing: .1em; margin-bottom: 2px; }
 .pair.mp .mrate b { font-family: 'Oswald', sans-serif; font-size: 44px; font-weight: 700; }
@@ -659,6 +668,8 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .second .s-rate { flex: none; font-style: normal; font-size: 10px; font-weight: 900; text-align: center; color: var(--gold); line-height: 1.1; }
 .second .s-rate b { display: block; font-family: 'Oswald', sans-serif; font-size: 20px; }
 .award-img { display: block; width: 120px; margin: 4px auto 10px; }
+@media (max-width: 380px) { .th-enasan .res-type { max-width: calc(100% - 150px); } }   /* せまい画面：種類が長いときは折り返して、TOP SECRET のハンコと重ならないように */
+.award-photo { display: block; width: 100%; margin: 4px 0 12px; border-radius: 12px; }   /* 受賞の写真（ポスターなど）は横いっぱいに */
 .to-top[hidden] { display: none; }
 .to-top { transition: opacity .25s, translate .25s; }
 .to-top.tuck { opacity: 0; translate: 0 -150%; pointer-events: none; }   /* 下にスクロールしている間は、文字にかぶらないよう隠す */
@@ -917,8 +928,8 @@ function heroDeco(d, meat) {
 }
 function extras(d) {   // お酒ごとの追加の見せ場（受賞・トピック・蔵の話・つくり方・公式の写真）
     let h = '';
-    if (d['おすすめ']) h += `<div class="card rec"><h4>おすすめの飲み方</h4><p>${esc(d['おすすめ'])}</p>${d['スペック'] ? `<small>${esc(d['スペック'])}</small>` : ''}</div>`;
-    if (d['受賞']) h += `<div class="card"><h4>🏅 受賞歴</h4>${d['受賞の画像'] ? `<img class="award-img" src="${d['受賞の画像']}" alt="">` : ''}${d['受賞'].map(a => `<div class="award ${a['メダル']}"><span class="medal">${esc(a['年'])}</span><div><b>${esc(a['名前'])}</b><small>${esc(a['補足'] || '')}</small></div></div>`).join('')}</div>`;
+    if (d['おすすめ']) h += `<div class="card rec"><h4>おすすめの飲み方</h4><p>${esc(d['おすすめ'])}</p></div>`;   // スペックは出さない
+    if (d['受賞']) h += `<div class="card"><h4>🏅 受賞歴</h4>${d['受賞の画像'] ? `<img class="award-img" src="${d['受賞の画像']}" alt="">` : ''}${d['受賞の写真'] ? `<img class="award-photo" src="${d['受賞の写真']}" alt="">` : ''}${d['受賞'].map(a => `<div class="award ${a['メダル']}"><span class="medal">${esc(a['年'])}</span><div><b>${esc(a['名前'])}</b><small>${esc(a['補足'] || '')}</small></div></div>`).join('')}</div>`;
     if (d['トピック']) h += `<div class="card topic"><h4>TOPICS</h4><b>${esc(d['トピック']['見出し'])}</b><p>${esc(d['トピック']['本文'])}</p></div>`;
     const st = d['蔵の話'];
     if (st) h += `<div class="card story"><h4>${esc(st['見出し'] || '蔵のこと')}</h4>
@@ -953,9 +964,9 @@ function showResult(d, pct) {
     </div>
     <div class="res-body">
         <div class="reason"><img class="mi" src="${D['お店']['仲人（上半身）']}" alt="Mr.Indian"><div class="rbub">
-            <div class="pair mp"><div class="t"><small>MATCH!</small><b>${esc(M)} ×<br><span class="dn">${esc(d['名前']).replace(/^(ド[SM]な|夜の)(.+)$/, '$1<span class="nb">$2</span>')}</span></b></div>
+            <div class="pair mp"><p class="mline${L === '浜ちゃん' ? ' two' : ''}"><span class="fit"><span class="m1">${esc(M)} ×</span> <span class="m2">${esc(d['名前'])}</span></span></p><div class="t"><small>MATCH!</small></div>
             <div class="mrate"><small>マッチ率</small><b>${pct}<i>%</i></b></div></div>
-            <h4>♥ ふたりが合う理由</h4><p>${esc(reason)}</p><small>── Mr.Indian</small></div></div>
+            </div></div>
         <div class="card prof2"><p class="p-en">PROFILE</p><h3 class="p-name">${esc(d['名前'])}</h3>
             <div class="p-tiles"><div><small>種類</small><b>${esc(d['種類'])}</b></div><div><small>出身</small><b>${esc(d['出身'])}</b></div></div>
             <p class="p-desc">${esc(d['説明'])}</p>
@@ -974,6 +985,17 @@ function showResult(d, pct) {
         if (nd) { 記録('詳しく見た', nd['名前']); showResult(nd, matchPct(nd)); }
     };
     show('result');
+    fitMatchLine();
+}
+function fitMatchLine() {   // 「お肉 × お酒」を1行に。はみ出さない一番大きい文字の大きさにする
+    const box = document.querySelector('.mline'), t = box && box.querySelector('.fit'); if (!t) return;
+    const shrink = () => { let f = 24; t.style.fontSize = f + 'px'; while (f > 11 && t.scrollWidth > box.clientWidth) t.style.fontSize = (--f) + 'px'; return f; };
+    const fixed = box.classList.contains('two') && !box.classList.contains('auto');   // 浜ちゃんサワーは、いつも2行
+    const fit = () => {
+        if (!fixed) box.classList.remove('two', 'auto');
+        if (shrink() < 16 && !fixed) { box.classList.add('two', 'auto'); shrink(); }   // 1行だと小さすぎる組み合わせは、自動で2行に
+    };
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
 
 // ---------- はじまり ----------
