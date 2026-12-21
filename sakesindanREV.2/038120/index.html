@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -246,13 +245,13 @@ h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
 
   <!-- ① はじめ -->
   <section class="screen active" id="s-start">
-    <div class="crest h-in" style="--d:.1s"><div class="medal"><img src="assets/logo_hd.png" alt="一鶴乃鳥"></div></div>
+    <div class="crest h-in" style="--d:.1s"><div class="medal"><img src="photo/logo_hd.png" alt="一鶴乃鳥"></div></div>
     <div class="stage h-in" style="--d:.3s" id="stage"></div>
     <p class="start-kick h-in" style="--d:.5s">今夜の1杯 診断</p>
     <h1 class="start-title h-in" style="--d:.6s">あなたの気分に合う<br><span>1杯</span>は？</h1>
     <p class="start-lead h-in" style="--d:.7s">かんたんな質問に答えるだけで、<br>ハイボール・芋焼酎・麦焼酎から今夜の1杯をご提案します。</p>
     <div class="h-in" style="--d:.9s;width:100%"><button class="btn pulse" id="startBtn">診断をはじめる</button></div>
-    <div class="start-sub h-in" style="--d:1s"><a class="ghost" href="index.html#drink">‹ TOPへ</a> <a class="ghost" href="hitosara.html">ひと皿めぐりへ</a></div>
+    <div class="start-sub h-in" style="--d:1s"><a class="ghost" href="../../000TOP/038120/index.html#drink">‹ TOPへ</a> <a class="ghost" href="../../stylebook/038120/index.html">ひと皿めぐりへ</a></div>
   </section>
 
   <!-- ② 質問 -->
@@ -260,7 +259,7 @@ h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
     <div class="q-head">
       <button class="q-back" id="qBack">‹ もどる</button>
       <div class="kushi" id="kushi" aria-label="のこりの質問"></div>
-      <span class="q-logo"><span><img src="assets/logo_hd.png" alt=""></span></span>
+      <span class="q-logo"><span><img src="photo/logo_hd.png" alt=""></span></span>
     </div>
     <div class="q-card"><p class="q-label" id="qLabel">QUESTION 1</p><h2 class="q-title" id="qTitle"></h2><p class="q-note" id="qNote"></p></div>
     <div class="q-grid" id="qGrid"></div>
@@ -272,7 +271,7 @@ h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
     <p class="an-t" id="anT">あなたの1杯を<br>さがしています…</p>
     <div class="rl" id="rl" aria-hidden="true">
       <div class="rl-ring" id="rlRing"></div>
-      <div class="rl-core"><img src="assets/logo_hd.png" alt=""><span>YAKITORI</span></div>
+      <div class="rl-core"><img src="photo/logo_hd.png" alt=""><span>YAKITORI</span></div>
     </div>
     <p class="an-s" id="anS">香りの好みを合わせています</p>
     <div class="an-type" id="anType"><p class="an-name" id="anName"></p><p class="an-hito" id="anHito"></p></div>
@@ -300,7 +299,7 @@ h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
       </div>
       <div id="matesWrap"><p class="rule sec-h" id="matesH">同じタイプの1杯</p><div class="mates" id="mates"></div></div>
       <div class="res-again">
-        <a class="btn gold" href="hitosara.html">ひと皿めぐりで串を選ぶ</a>
+        <a class="btn gold" href="../../stylebook/038120/index.html">ひと皿めぐりで串を選ぶ</a>
         <button class="ghost" data-retry>↻ もう一度診断する</button>
       </div>
     </div>
@@ -318,8 +317,8 @@ h1,h2,h3,p{text-wrap:balance;word-break:auto-phrase;line-break:strict}
 <nav class="tabs" id="tabs">
   <button data-tab="res" class="on"><i>杯</i>診断結果</button>
   <button data-tab="menu"><i>品</i>タイプ別メニュー</button>
-  <a href="hitosara.html"><i>皿</i>ひと皿めぐり</a>
-  <a href="index.html#drink"><i>家</i>TOP</a>
+  <a href="../../stylebook/038120/index.html"><i>皿</i>ひと皿めぐり</a>
+  <a href="../../000TOP/038120/index.html#drink"><i>家</i>TOP</a>
 </nav>
 
 <script src="sake2-data.js"></script>
@@ -333,13 +332,13 @@ const sp = n => n.replace(/　/g, ' ');
 
 /* ---------- 4つのタイプ（1文字） ---------- */
 const TYPES = [
-  { key:'sukki', kanji:'爽', name:'爽快', yomi:'そうかい', color:'#3b86ad', dish:'assets/plates/plate_01.webp',
+  { key:'sukki', kanji:'爽', name:'爽快', yomi:'そうかい', color:'#3b86ad', dish:'photo/plate_01.webp',
     hito:'キレよく、すっと流れる1杯', desc:'喉ごしよく、後味すっきり。焼き鳥の脂をさっと流して、次のひと串がまたおいしくなるタイプです。' },
-  { key:'mild',  kanji:'甘', name:'甘美', yomi:'かんび', color:'#b9792e', dish:'assets/plates/plate_03.webp',
+  { key:'mild',  kanji:'甘', name:'甘美', yomi:'かんび', color:'#b9792e', dish:'photo/plate_03.webp',
     hito:'甘くやさしく、ほっとする1杯', desc:'口当たりがまろやかで、ほんのり甘い。タレの甘辛さにも塩の旨みにも、やさしく寄り添うタイプです。' },
-  { key:'kou',   kanji:'濃', name:'濃醇', yomi:'のうじゅん', color:'#8c3b2a', dish:'assets/plates/plate_06.webp',
+  { key:'kou',   kanji:'濃', name:'濃醇', yomi:'のうじゅん', color:'#8c3b2a', dish:'photo/plate_06.webp',
     hito:'香ばしく、旨みの濃い1杯', desc:'香ばしさとコクがしっかり。備長炭の焼き目や白肝のような濃い旨みと、がっぷり組み合うタイプです。' },
-  { key:'hana',  kanji:'華', name:'華麗', yomi:'かれい', color:'#a5507a', dish:'assets/plates/plate_08.webp',
+  { key:'hana',  kanji:'華', name:'華麗', yomi:'かれい', color:'#a5507a', dish:'photo/plate_08.webp',
     hito:'香り華やか、心ほどける1杯', desc:'果実や花のような香りがふわり。ささみやせせりなど、素材の味を楽しむ串と香りを重ねたいタイプです。' }
 ];
 const typeOf = d => TYPES.find(t => t.key === d.taste);
@@ -348,28 +347,28 @@ const kindOf = d => d.cat === 'hb' ? 'whisky' : d.cat === 'imo' ? 'amber' : 'gre
 /* ---------- 質問（画像つき） ---------- */
 const Q = [
   { title:'今日の気分は？', note:'串の写真から、直感で選んでください', choices:[
-    { name:'さっぱりな気分', ds:'', img:'images/sasami_umeshiso.webp', react:'さっぱり、いいですね！' },
-    { name:'しっかりな気分', ds:'', img:'images/negima.webp', react:'しっかりいきましょう！' },
-    { name:'こってりな気分', ds:'', img:'images/coachin_kawa.webp', react:'脂の甘み、たまりません' },
-    { name:'濃厚な気分', ds:'', img:'images/shirokimo.webp', react:'濃厚派、通ですね！' } ] },
+    { name:'さっぱりな気分', ds:'', img:'photo/sasami_umeshiso.webp', react:'さっぱり、いいですね！' },
+    { name:'しっかりな気分', ds:'', img:'photo/negima.webp', react:'しっかりいきましょう！' },
+    { name:'こってりな気分', ds:'', img:'photo/coachin_kawa.webp', react:'脂の甘み、たまりません' },
+    { name:'濃厚な気分', ds:'', img:'photo/shirokimo.webp', react:'濃厚派、通ですね！' } ] },
   { title:'いま惹かれる香りは？', note:'直感で選んでください', choices:[
-    { name:'柑橘の香り', ds:'レモンのようにキリッと', img:'assets/q/kaori1_kankitsu.webp', react:'キリッと爽やか派ですね！' },
-    { name:'甘い果実の香り', ds:'桃やはちみつのように', img:'assets/q/aji1_amami.webp', react:'フルーティ派ですね！' },
-    { name:'花の香り', ds:'ふわりと華やか', img:'assets/q/kaori2_hana.webp', react:'華やかな香り、素敵です' },
-    { name:'木とスパイスの香り', ds:'熟成のような深み', img:'assets/q/kaori4_ki.webp', react:'深みのある香り、通ですね' } ] },
+    { name:'柑橘の香り', ds:'レモンのようにキリッと', img:'photo/kaori1_kankitsu.webp', react:'キリッと爽やか派ですね！' },
+    { name:'甘い果実の香り', ds:'桃やはちみつのように', img:'photo/aji1_amami.webp', react:'フルーティ派ですね！' },
+    { name:'花の香り', ds:'ふわりと華やか', img:'photo/kaori2_hana.webp', react:'華やかな香り、素敵です' },
+    { name:'木とスパイスの香り', ds:'熟成のような深み', img:'photo/kaori4_ki.webp', react:'深みのある香り、通ですね' } ] },
   { title:'どんなふうに飲みたい？', note:'ここでお酒の種類が決まります', choices:[
-    { name:'シュワっとのどごし', ds:'炭酸でゴクゴク', img:'assets/q/aji3_soukai.webp', cat:'hb', react:'シュワっと乾杯しましょう！' },
-    { name:'芋でしっぽり', ds:'甘くふくよかに味わう', img:'assets/q/q_imo.webp', cat:'imo', react:'芋の甘み、いいですね' },
-    { name:'麦でゆったり', ds:'香ばしくまろやかに味わう', img:'assets/q/q_mugi.webp', cat:'mugi', react:'香ばしい麦、いきましょう' },
-    { name:'ほっこり時間をかけて', ds:'心までじんわり', img:'assets/q/q_oyu.webp', cat:'hot', react:'ほっこり、ゆっくりいきましょう' } ] },
+    { name:'シュワっとのどごし', ds:'炭酸でゴクゴク', img:'photo/aji3_soukai.webp', cat:'hb', react:'シュワっと乾杯しましょう！' },
+    { name:'芋でしっぽり', ds:'甘くふくよかに味わう', img:'photo/q_imo.webp', cat:'imo', react:'芋の甘み、いいですね' },
+    { name:'麦でゆったり', ds:'香ばしくまろやかに味わう', img:'photo/q_mugi.webp', cat:'mugi', react:'香ばしい麦、いきましょう' },
+    { name:'ほっこり時間をかけて', ds:'心までじんわり', img:'photo/q_oyu.webp', cat:'hot', react:'ほっこり、ゆっくりいきましょう' } ] },
   { title:'好みの味わいは？', note:'最後の質問です', choices:[
-    { name:'すっきり', ds:'キレよく軽やか', img:'assets/q/q_sukki.webp', taste:'sukki', react:'キレのある1杯ですね！' },
-    { name:'まろやか甘め', ds:'やさしい甘み', img:'assets/q/aji2_umami.webp', taste:'mild', react:'やさしい1杯ですね' },
-    { name:'香ばしい・濃厚', ds:'コクと深み', img:'assets/q/aji4_dry.webp', taste:'kou', react:'しっかり派ですね！' },
-    { name:'華やか', ds:'香りを楽しむ', img:'assets/q/q_hana.webp', taste:'hana', react:'香りを楽しみましょう' } ] },
+    { name:'すっきり', ds:'キレよく軽やか', img:'photo/q_sukki.webp', taste:'sukki', react:'キレのある1杯ですね！' },
+    { name:'まろやか甘め', ds:'やさしい甘み', img:'photo/aji2_umami.webp', taste:'mild', react:'やさしい1杯ですね' },
+    { name:'香ばしい・濃厚', ds:'コクと深み', img:'photo/aji4_dry.webp', taste:'kou', react:'しっかり派ですね！' },
+    { name:'華やか', ds:'香りを楽しむ', img:'photo/q_hana.webp', taste:'hana', react:'香りを楽しみましょう' } ] },
   { about:1, title:'あなたの性別を<br>お聞かせください', note:'あてはまる方をタッチ（結果には影響しません）', two:1, choices:[
-    { name:'男性', img:'assets/q/seibetuotoko.webp', react:'ありがとうございます！' },
-    { name:'女性', img:'assets/q/seibetuonna.webp', react:'ありがとうございます！' } ] },
+    { name:'男性', img:'photo/seibetuotoko.webp', react:'ありがとうございます！' },
+    { name:'女性', img:'photo/seibetuonna.webp', react:'ありがとうございます！' } ] },
   { about:1, title:'あなたの年代を<br>お聞かせください', note:'あてはまる方をタッチ', choices:[
     { name:'35歳未満', text:'Under 35', react:'いよいよ結果です！' },
     { name:'35歳以上', text:'Over 35', react:'いよいよ結果です！' } ] }
@@ -381,8 +380,8 @@ function bottleHTML(d, h) {
   const k = kindOf(d), nm = labelName(d.name), len = nm.replace(/\s/g, '').length;
   const fs = k === 'whisky' ? (len > 9 ? .036 : len > 5 ? .044 : .058) : (len >= 5 ? .05 : len === 4 ? .06 : len === 3 ? .07 : .085) * (k === 'green' ? .8 : 1);
   const sub = k === 'whisky' ? '<span class="en">WHISKY</span>' : `<span class="cat">本格焼酎 ${d.cat === 'imo' ? '芋' : '麦'}</span>`;
-  return `<div class="bottle ${k}" style="--h:${h}px;--fs:${fs}"><img src="assets/bottles/${k}.webp" alt="">` +
-    `<div class="lbl ${d.label || 'w'}"><img class="lg" src="assets/logo_hd.png" alt=""><span class="nm">${esc(nm)}</span>${sub}</div></div>`;
+  return `<div class="bottle ${k}" style="--h:${h}px;--fs:${fs}"><img src="photo/${k}.webp" alt="">` +
+    `<div class="lbl ${d.label || 'w'}"><img class="lg" src="photo/logo_hd.png" alt=""><span class="nm">${esc(nm)}</span>${sub}</div></div>`;
 }
 
 (function deco() { for (let k = 0; k < 22; k++) { const b = document.createElement('i'), s = rand(2, 6);
@@ -409,7 +408,7 @@ function kushi() {
   const el = $('kushi'), n = Q.length;
   if (el.querySelectorAll('.gu').length !== n) {
     el.querySelectorAll('.gu').forEach(g => g.remove());
-    for (let k = 0; k < n; k++) { const g = document.createElement('span'), b = MINI[k % 3]; g.className = 'gu ' + b; g.innerHTML = `<img src="assets/bottles/${b}.webp" alt="">`; el.appendChild(g); }
+    for (let k = 0; k < n; k++) { const g = document.createElement('span'), b = MINI[k % 3]; g.className = 'gu ' + b; g.innerHTML = `<img src="photo/${b}.webp" alt="">`; el.appendChild(g); }
     eaten = -1;
   }
   [...el.querySelectorAll('.gu')].forEach((g, k) => {
