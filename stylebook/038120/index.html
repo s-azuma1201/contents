@@ -65,18 +65,31 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
 /* card */
 .veil{position:fixed;inset:0;background:#000000a6;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .veil.on{display:flex}
-.card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--washi);color:var(--ink);border-radius:24px 24px 0 0;padding:0 20px 22px;text-align:center;animation:up .35s cubic-bezier(.16,1,.3,1)}
+.card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--washi);color:var(--ink);border-radius:24px 24px 0 0;padding:0 20px 22px;text-align:center;animation:up .35s cubic-bezier(.16,1,.3,1)}
+.hero{position:relative;margin:0 -20px;overflow:hidden;border-radius:24px 24px 0 0}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,transparent,var(--washi));pointer-events:none}
+.ccat{position:relative;z-index:1;display:inline-block;margin:-22px 0 0;padding:2px 14px 3px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.2em;color:#8a6a1e;background:#fff;box-shadow:0 0 0 1px #d4af3799}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-.card .ph{width:min(52vw,210px);aspect-ratio:1;border-radius:50%;margin:16px auto 8px;background:#ddd center 55%/cover;border:5px solid #fff;box-shadow:0 12px 24px #00000055}
-.card h2{font-size:25px;margin:2px 0 0;letter-spacing:.1em;line-height:1.3}
-.price{color:var(--shu);font-weight:800;font-size:17px}
-.desc{font-size:15.5px;line-height:1.75;margin:8px 0 6px;text-align:left}
-.voice{font-size:13.5px;color:#6b5f55;margin:0 0 10px;text-align:left}
-.voice::before{content:"お店のひとこと：";font-weight:700}
-.kbox{background:#f3ece2;border-radius:14px;padding:9px 12px;margin:0 0 14px;text-align:left;font-size:13px;line-height:1.55}
-.kbox div{display:flex;align-items:center;gap:8px}
-.kbox div+div{margin-top:6px}
-.kbox i{flex:none;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:var(--shu);border-radius:6px;padding:1px 7px}
+.card .ph{width:100%;aspect-ratio:1/.86;border-radius:24px 24px 0 0;background:#ddd center 55%/cover;animation:zoomIn 1.2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes zoomIn{from{transform:scale(1.12);filter:brightness(.85)}}
+.card h2{font-size:25px;margin:8px 0 0;letter-spacing:.1em;line-height:1.3}
+.price{display:inline-block;margin-top:6px;padding:2px 16px 3px;border-radius:999px;color:#fff;background:var(--shu);font-weight:800;font-size:15px;letter-spacing:.05em;box-shadow:0 3px 0 #8f3a1d}
+.desc{font-size:15px;line-height:1.85;margin:14px 0 0;padding-top:14px;border-top:1px dashed #d8ccb8;text-align:left}
+.voice{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;text-align:left}
+.voice img{flex:none;width:40px;height:40px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;box-shadow:0 0 0 1px #d4af3799}
+.voice p{position:relative;flex:1;margin:0;padding:8px 12px;border-radius:4px 14px 14px 14px;background:#fff;font-size:13.5px;line-height:1.6;color:#4a3f36;box-shadow:0 0 0 1px #e6dccb}
+.voice b{display:block;font-size:11px;letter-spacing:.15em;color:var(--shu)}
+.kd{margin:20px 0 16px}
+.kd h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13.5px;font-weight:800;letter-spacing:.12em;color:#8a6a1e}
+.kd h3::before,.kd h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d4af37)}
+.kd h3::after{background:linear-gradient(90deg,#d4af37,transparent)}
+.kd2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kc{display:flex;flex-direction:column;align-items:center;padding:14px 10px 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e6dccb,0 6px 14px -8px #00000040}
+.kc i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px;color:#fff;letter-spacing:0}
+.kc.shio i{color:var(--ink);background:radial-gradient(circle at 40% 35%,#fff,#e9e4da);box-shadow:inset 0 0 0 2px #cfc6b6}
+.kc.tare i{background:radial-gradient(circle at 40% 35%,#6b3a22,#2a1810);box-shadow:inset 0 0 0 2px #8a5a3a}
+.kc b{margin-top:8px;font-size:14px;letter-spacing:.06em}
+.kc p{margin:4px 0 0;font-size:12px;line-height:1.65;color:#5a4f46;text-align:left}
 .cta{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--shu);color:#fff;font:inherit;font-weight:800;font-size:16px;box-shadow:0 5px 0 #8f3a1d;cursor:pointer}
 .soon{font-size:13px;color:#7a6a5c;min-height:20px;margin:8px 0 4px}
 .card .ghost{color:var(--ink);border-color:#2a242055;width:100%;min-height:44px;border-radius:999px;font:inherit;font-weight:700;background:none;cursor:pointer}
@@ -110,12 +123,21 @@ header h1 small{display:block;font-size:11.5px;letter-spacing:.06em;color:#cfc4b
 
 <div class="veil" id="veil">
  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cname">
-  <div class="ph" id="cph"></div>
+  <div class="hero">
+   <div class="ph" id="cph"></div>
+  </div>
+  <p class="ccat" id="ccat"></p>
   <h2 id="cname"></h2>
   <div class="price" id="cprice"></div>
   <p class="desc" id="cdesc"></p>
-  <p class="voice" id="cvoice"></p>
-  <div class="kbox" id="ckd"></div>
+  <div class="voice" id="cvoice"><img src="images/logo.jpg" alt=""><p><b>お店のひとこと</b><span id="cvoicet"></span></p></div>
+  <div class="kd">
+   <h3><span>一鶴乃鳥の塩・たれのこだわり</span></h3>
+   <div class="kd2">
+    <div class="kc shio"><i>塩</i><b id="kshioT"></b><p id="kshio"></p></div>
+    <div class="kc tare"><i>たれ</i><b id="ktareT"></b><p id="ktare"></p></div>
+   </div>
+  </div>
   <p class="cpair" id="cpair" hidden></p>
   <button class="cta" id="sake" type="button">今夜の1杯を診断する</button>
   <div class="soon" id="soon"></div>
@@ -383,10 +405,9 @@ stage.addEventListener("keydown", e => {
 // ---- 串の紹介カード ----
 const veil = $("veil");
 let lastEl = null, cur = null;
-const SHORT = {
-  shio: { mark:"塩", text:"天然塩を何種類もブレンドした、旨みを引き出すオリジナルの塩で。" },
-  tare: { mark:"タレ", text:"時間をかけて吟味を重ねた、秘蔵の醤油だれで。" }
-};
+// 塩・たれのこだわり（どの串にも同じ文を出す）
+$("kshioT").textContent = KODAWARI.shio.title; $("kshio").textContent = KODAWARI.shio.text;
+$("ktareT").textContent = KODAWARI.tare.title; $("ktare").textContent = KODAWARI.tare.text;
 const open = b => {
   const m = draw(); if (!m) return;
   found.add(m.id); save();
@@ -398,14 +419,9 @@ const show = (m, from) => {
   $("cname").textContent = m.name;
   $("cprice").textContent = m.price.toLocaleString() + "円（税込）";
   $("cdesc").textContent = m.desc || "";
-  $("cvoice").textContent = m.note || ""; $("cvoice").hidden = !m.note;
-  // こだわり：この串の味付け（塩・タレ）をひとことで
-  const keys = m.aji === "both" ? ["shio", "tare"] : m.aji ? [m.aji] : [];
-  const kd = $("ckd"); kd.textContent = ""; kd.hidden = !keys.length;
-  for (const k of keys) {
-    const d = document.createElement("div"), t = document.createElement("i");
-    t.textContent = SHORT[k].mark; d.append(t, SHORT[k].text); kd.appendChild(d);
-  }
+  $("cvoicet").textContent = m.note || ""; $("cvoice").hidden = !m.note;
+  const c = CATS.find(x => x.ids.includes(m.id));
+  $("ccat").textContent = c ? c.label : ""; $("ccat").hidden = !c;
   const fx = fit.find(x => x.item === m);
   $("cpair").hidden = !fx;
   if (fx) {
