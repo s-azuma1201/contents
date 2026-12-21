@@ -220,7 +220,6 @@
    "商品画像": "shops/enasan_daiginjo_bottle.webp",
    "話題": "いま話題のドラマのロケ地・恵那の地酒",
    "帯の写真": "shops/enasan-lineup.webp",
-   "スペック": "種類：純米大吟醸酒 火入れ ／ 原料米：山田錦 ／ 精米歩合：35% ／ アルコール度数：15%",
    "マッチ画像": "shops/enasan_daiginjo_bottle.webp",
    "2杯目画像": "shops/enasan_daiginjo_bottle.webp"
   },
@@ -374,6 +373,7 @@
    "サムネ": "shops/enasan_junmai_pour.webp",
    "商品画像": "shops/enasan_junmai_bottle.webp",
    "リボン": "IWC2024 最高金賞",
+   "話題": "いま話題のドラマのロケ地・恵那の地酒",
    "受賞の画像": "shops/enasan_junmai_trophy.webp",
    "受賞": [
     {
@@ -402,7 +402,6 @@
     }
    ],
    "おすすめ": "やや甘口で軽やか。冷やしても、常温でも。",
-   "スペック": "種類：純米酒 火入れ ／ 原料米：ひだほまれ ／ 精米歩合：60% ／ アルコール度数：14%",
    "マッチ画像": "shops/enasan_junmai_bottle.webp",
    "2杯目画像": "shops/enasan_junmai_bottle.webp"
   },
