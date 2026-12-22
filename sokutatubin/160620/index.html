@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -240,10 +239,12 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
 .v-thanks .ml { animation: kanL .7s cubic-bezier(.5,0,.4,1.5) both; } .v-thanks .mr { animation: kanR .7s cubic-bezier(.5,0,.4,1.5) both; }
 @keyframes kanL { from { transform: translateX(-34px) rotate(-12deg); } } @keyframes kanR { from { transform: translateX(34px) rotate(12deg); } }
 .v-thanks .sp { transform-origin: 75px 24px; animation: kanS .5s ease-out .5s both; } @keyframes kanS { from { opacity: 0; transform: scale(.2); } }
-@media (max-width: 359px) { #s-end .btn-sake { font-size: 16px; letter-spacing: 0; } #s-end .btn-sake small { font-size: 10.5px; letter-spacing: 0; } }
-/* 声を送るまでは、下の「次に飲むお酒」ボタンをひかえめに */
-#s-end:has(#vSend) .btn-sake { padding: 11px; font-size: 16px; background: #0b0f0c !important; border: 1.5px solid rgba(255,255,255,.55); box-shadow: none !important; animation: none !important; }
-#s-end:has(#vSend) .btn-sake small { display: none; }
+/* 下のボタン：TOP ｜ 酒診断（アンケートに答えなくても、いつでも押せる） */
+.nav2 { display: grid; grid-template-columns: 84px 1fr; gap: 10px; }
+.nav2 .btn-home { display: flex; align-items: center; justify-content: center; border-radius: 18px; border: 1.5px solid rgba(255,255,255,.6); background: #0b0f0c; color: #fff; font-size: 15px; font-weight: 900; line-height: 1.35; text-align: center; text-decoration: none; }
+.nav2 .btn-sake { border-radius: 18px; padding: 12px 8px 13px; font-size: min(19px, 5vw); letter-spacing: .06em; }
+.nav2 .btn-sake small { font-size: min(12.5px, 3.3vw); letter-spacing: .02em; opacity: 1; }
+.voice .nini { display: inline-block; margin: 0 0 8px; padding: 3px 14px 4px; border-radius: 99px; background: #e4efe5; color: #1d4a30; font-size: 14px; font-weight: 900; }
 .v-quote { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #edf4ed; font-size: 15px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
 </style>
 </head>
@@ -359,8 +360,9 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             <h2 class="top-title" style="font-size:28px"><small>串成で、</small><span class="g">最高の一杯</span>を。</h2>
             <!-- ▼ アンケート：ビールの「美味しい！」の声（答えは kiroku.js の受付へ「ビールの声」として送ります） ▼ -->
             <div class="voice" id="voice">
+                <p class="nini">アンケート（任意）</p>
                 <h3>今日のビール、<br><em>「美味しい！」</em>の声を<br>聞かせてください</h3>
-                <p class="vl">2つだけ、お願いします</p>
+                <p class="vl">答えなくても、酒診断で遊べます</p>
                 <h4>ひと口飲んで、いかがでしたか？</h4>
                 <div class="v-mug" id="vRate"><button type="button" aria-pressed="false" data-v="最高に美味しい"><svg viewBox="0 0 44 48" aria-hidden="true"><path d="M31 19h6q4 0 4 4v10q0 4-4 4h-6" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="5" y="12" width="27" height="33" rx="4" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="8" y="15" width="21" height="27" rx="1.5" fill="#e8b33a"/><path d="M4 15q-2-8 6-8 3-6 9-3 7-3 9 3 7 1 5 8-2 4-6 2-4 4-8 1-5 3-8 0-5 1-7-3z" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg>最高に<br>美味しい</button><button type="button" aria-pressed="false" data-v="美味しい"><svg viewBox="0 0 44 48" aria-hidden="true"><path d="M31 19h6q4 0 4 4v10q0 4-4 4h-6" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="5" y="12" width="27" height="33" rx="4" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="8" y="20" width="21" height="22" rx="1.5" fill="#e8b33a"/></svg>美味しい</button><button type="button" aria-pressed="false" data-v="ふつう"><svg viewBox="0 0 44 48" aria-hidden="true"><path d="M31 19h6q4 0 4 4v10q0 4-4 4h-6" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="5" y="12" width="27" height="33" rx="4" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="8" y="29" width="21" height="13" rx="1.5" fill="#e8b33a"/></svg>ふつう</button><button type="button" aria-pressed="false" data-v="いまひとつ"><svg viewBox="0 0 44 48" aria-hidden="true"><path d="M31 19h6q4 0 4 4v10q0 4-4 4h-6" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="5" y="12" width="27" height="33" rx="4" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="8" y="37" width="21" height="5" rx="1.5" fill="#e8b33a"/></svg>いまひとつ</button></div>
                 <h4><label for="vText">飲んで感じたこと、お店へのひとこと</label></h4>
@@ -376,8 +378,7 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
             </div>
             <div class="end-row"><button class="btn-ghost" data-go="story">↻ もう一度見る</button></div>
         </div>
-        <div class="totop-bar"><a class="btn-top btn-sake" id="btnSake" href="../../sakesindanREV.2/000000/">🍶 次に飲むお酒を診断する<small>日本酒とウイスキーから、あなたに合う1杯を・約30秒</small></a>
-            <a class="btn-sub" id="btnTop" href="../../000TOP/000000/">🏠 TOPに戻る</a>
+        <div class="totop-bar"><div class="nav2"><a class="btn-home" id="btnTop" href="../../000TOP/000000/">TOPに<br>戻る</a><a class="btn-top btn-sake" id="btnSake" href="../../sakesindanREV.2/000000/">酒診断で遊ぶ<small>次に飲む1杯が見つかる・約30秒</small></a></div>
         </div>
     </section>
 </div>
@@ -871,7 +872,7 @@ const Story = (() => {
 })();
 
 // ▼ アンケート：ビールの「美味しい！」の声 ▼
-//   ①評価 ②自由記述（飲んで感じたこと・お店へのひとこと） → 記録「ビールの声」で送る
+//   ①評価 ②自由記述（飲んで感じたこと・お店へのひとこと）。どちらか片方だけでも送れる → 記録「ビールの声」で送る
 (function voice() {
     let rate = '';
     $('vRate').addEventListener('click', (e) => {
@@ -880,9 +881,10 @@ const Story = (() => {
         [...$('vRate').children].forEach(x => x.setAttribute('aria-pressed', x === b));
         $('vSend').disabled = false;
     });
+    $('vText').addEventListener('input', () => { $('vSend').disabled = !rate && !$('vText').value.trim(); });
     $('vSend').addEventListener('click', () => {
         const text = $('vText').value.trim();
-        記録('ビールの声', rate, { ひとこと: text });
+        記録('ビールの声', rate || 'ひとことのみ', { ひとこと: text });
         $('voice').innerHTML = `<div class="v-thanks"><svg viewBox="0 0 150 104" aria-hidden="true"><g class="sp" stroke="#d23a22" stroke-width="4" stroke-linecap="round"><path d="M75 20V4M60 22 50 9M90 22l10-13"/></g>${['ml', 'mr'].map((k, i) => `<g class="${k}"><g transform="${i ? 'translate(150 0) scale(-1 1)' : ''}"><g transform="rotate(8 45 60)"><path d="M26 48H16q-6 0-6 6v16q0 6 6 6h10" fill="none" stroke="#2f7048" stroke-width="5"/><rect x="26" y="36" width="42" height="56" rx="6" fill="#e8b33a" stroke="#2f7048" stroke-width="4"/><path d="M24 42q-3-12 9-12 5-8 14-4 10-4 13 5 10 1 8 12-3 5-9 2-6 6-12 1-7 5-12 0-8 2-11-4z" fill="#fff" stroke="#2f7048" stroke-width="3.5"/></g></g></g>`).join('')}</svg><h3>ありがとうございます！<br><em>乾杯！</em></h3><p class="v-quote"></p></div>`;
         $('voice').querySelector('.v-quote').textContent = text ? `「${text}」` : rate;
         $('voice').scrollIntoView({ block: 'center', behavior: 'smooth' });
