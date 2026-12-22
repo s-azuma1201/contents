@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f0c">
+<meta name="theme-color" content="#15351f">
 <title>串成｜あそびの入口</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,12 +26,13 @@ const 版 = "2026-12-22";   // このページを直した日（記録に付き�
 const ID = (location.pathname.match(/\/(\d{6})\//) || [])[1] || "000000";
 const SAKE = "../../sakesindanREV.2/" + ID + "/";
 const BEER = "../../sokutatubin/" + ID + "/";
-const LOGO = SAKE + "photo/logo.svg";
 
 const CONTENTS = [
   { tab: "速達生ビール", en: "BEER", img: "photo/top_beer.webp",
+    copy: "うまい生ビールには、<br>ヒミツがある。", sub: "泡・グラス・ハッピーリング、3つのこだわり",
     btn: "ヒミツを見にいく", note: "楽しく動画のようにご紹介！・約20秒", url: BEER, id: "beer" },
   { tab: "酒診断", en: "SAKE &amp; WHISKY", img: "photo/top_sake.webp",
+    copy: "今夜の1杯、<br>診断で見つけよう。", sub: "香りや味の好みから、あなたに合うお酒がわかる",
     btn: "診断をはじめる",   note: "質問は5つだけ・約30秒", url: SAKE, id: "sake" },
 ];
 
@@ -45,7 +45,7 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
 </script>
 <style>
   :root{
-    --bg:#0b0f0c; --orange:#2f7048; --gold:#fff; --cream:#fff;
+    --bg:#15351f; --orange:#2f7048; --gold:#fff; --cream:#fff;
     --ctrl:186px; /* 下のボタン部分の高さ */
   }
   html.jump body{visibility:hidden}
@@ -54,11 +54,11 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
   body{font-family:"Zen Old Mincho",serif;color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
   /* ===== Canvaのビジュアル ===== */
-  .visual{position:fixed;left:50%;top:0;width:var(--w,100vw);aspect-ratio:1080/1512;transform:translateX(-50%);overflow:hidden}
+  .visual{position:fixed;left:50%;top:var(--top,0px);width:var(--w,100vw);aspect-ratio:1125/2000;transform:translateX(-50%);overflow:hidden}
   .visual::after{ /* 左右と下を背景色になじませる */
     content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(90deg,var(--bg) 0,transparent var(--edge,0%),transparent calc(100% - var(--edge,0%)),var(--bg) 100%),
-               linear-gradient(180deg,transparent 80%,var(--bg) 100%)}
+               linear-gradient(180deg,var(--bg) 0,transparent 9%,transparent 78%,var(--bg) 98%)}
   .shot{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
   .shot img{width:100%;height:100%;display:block;transform-origin:50% 35%}
   .shot.on{opacity:1}
@@ -76,17 +76,23 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
   @keyframes flicker{0%,100%{opacity:.7}40%{opacity:1}60%{opacity:.8}}
 
   /* 本物のロゴを上にのせる */
-  .head{position:absolute;left:0;right:0;top:0;height:12%;display:flex;align-items:center;justify-content:space-between;
-    padding:calc(env(safe-area-inset-top) + 2%) 5% 0;background:linear-gradient(180deg,rgba(11,15,12,.75) 0%,rgba(11,15,12,.35) 60%,transparent 100%)}
-  .head img{height:86%;max-height:72px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+  .head{position:fixed;left:0;right:0;top:0;display:flex;justify-content:flex-end;
+    padding:calc(env(safe-area-inset-top) + 16px) 18px 0}
   .num{font:500 12px Oswald;letter-spacing:.15em;color:rgba(255,255,255,.75);text-align:right;line-height:1.1}
   .num b{display:block;font-size:24px;color:var(--gold);font-weight:500}
 
   canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 
+  /* ===== 何ができるかの一言（写真とボタンの間をうめる） ===== */
+  .copy{position:fixed;z-index:2;left:0;right:0;top:var(--cy,60%);height:var(--ch,90px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;pointer-events:none;padding:0 14px}
+  .copy b{font-weight:900;font-size:var(--cf,26px);line-height:1.35;letter-spacing:.05em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+  .copy span{margin-top:.5em;font-weight:700;font-size:min(14.5px,3.75vw);letter-spacing:.03em;white-space:nowrap}
+  .copy.swap b{animation:lbl .5s cubic-bezier(.2,.8,.3,1) both}.copy.swap span{animation:lbl .5s .1s cubic-bezier(.2,.8,.3,1) both}
+
   /* ===== ボタン・タブ ===== */
   .ctrl{position:fixed;left:0;right:0;bottom:0;padding:22px 18px calc(env(safe-area-inset-bottom) + 14px);
-    background:linear-gradient(180deg,transparent,rgba(11,15,12,.92) 26%,var(--bg) 60%);text-align:center}
+    background:linear-gradient(180deg,transparent,rgba(21,53,31,.92) 26%,var(--bg) 60%);text-align:center}
   .start{position:relative;width:min(100%,380px);height:64px;border-radius:999px;cursor:pointer;
     border:1.5px solid rgba(255,255,255,.75);
     background:linear-gradient(180deg,#3f8a5b,#2a6642);color:#fff;
@@ -135,10 +141,11 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
   <div id="shots"></div>
   <div class="glow"></div>
   <div class="sweep" id="sweep"></div>
-  <div class="head"><img id="logo" alt="串成"><div class="num"><b id="num">01</b>/ <span id="total">02</span></div></div>
 </div>
 <canvas id="fx"></canvas>
+<div class="head"><div class="num"><b id="num">01</b>/ <span id="total">02</span></div></div>
 
+<div class="copy" id="copy"><b></b><span></span></div>
 <div class="ctrl" id="ctrl">
   <button class="start" id="start"><span class="ico">▶</span><span class="lbl" id="lbl"></span></button>
   <p class="note" id="note"></p>
@@ -149,7 +156,6 @@ if (CONTENTS.length === 1 && !BACK) document.documentElement.classList.add('jump
 
 <script>
 const $=id=>document.getElementById(id);
-$('logo').src=LOGO;
 
 CONTENTS.forEach((c,i)=>{
   const d=document.createElement('div'); d.className='shot';
@@ -158,13 +164,18 @@ CONTENTS.forEach((c,i)=>{
   b.innerHTML=`${c.tab}<small>${c.en}</small>`; b.onclick=()=>select(i,true); $('tabs').appendChild(b);
 });
 
-/* 画面の高さに合わせて、絵の文字がボタンに隠れないよう幅を決める */
+/* 画面の高さに合わせて、写真のロゴや瓶がボタンに隠れないよう幅を決める */
 function layout(){
   const vw=innerWidth, vh=innerHeight, ctrl=$('ctrl').offsetHeight;
-  const textBottom=0.80;                    // 絵の中の説明文はおよそ上から80%まで
-  const maxW=(vh-ctrl+30)/(1512/1080*textBottom);
-  const w=Math.min(vw,520,maxW);
-  document.documentElement.style.setProperty('--w',w+'px');
+  const top=.11, bottom=.77, ratio=2000/1125;   // 写真の中で、ロゴや瓶が写っているのは上から11%〜77%
+  const css=(k,v)=>document.documentElement.style.setProperty(k,v), area=vh-ctrl+14;   // area＝ボタンより上の高さ
+  const w=Math.min(vw,520,(area-112)/(ratio*(bottom-top)));        // 一言が入る高さ（112px）は必ずあける
+  const photoH=w*ratio*(bottom-top), free=area-photoH;             // free＝写真と一言のまわりの余り
+  const y=8+Math.max(0,free-112)*.1;                               // 写真は上に寄せる
+  css('--w',w+'px'); css('--top',y-w*ratio*top+'px');
+  css('--cy',y+photoH+'px'); css('--ch',area-y-photoH+'px');
+  TY=y+photoH+(area-y-photoH)*.2; TH=(area-y-photoH)*.8;
+  css('--cf',Math.max(20,Math.min(34,vw*.078,(area-y-photoH)*.24))+'px');
   document.documentElement.style.setProperty('--edge', w<vw-2 ? '8%' : '0%');
   cv.width=vw*DPR; cv.height=vh*DPR; cx.setTransform(DPR,0,0,DPR,0,0); W=vw; H=vh;
 }
@@ -182,6 +193,7 @@ function select(i,fx){
   $('num').textContent=String(i+1).padStart(2,'0');
   const l=$('lbl'); l.textContent=c.btn; l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap');
   $('note').textContent=c.note;
+  const t=$('copy'); t.children[0].innerHTML=c.copy; t.children[1].textContent=c.sub; t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
   if(fx){
     記録('タブを見た', c.tab);
     const s=$('sweep'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
@@ -189,26 +201,34 @@ function select(i,fx){
   }
 }
 
-/* ===== 火の粉 ===== */
-const cv=$('fx'), cx=cv.getContext('2d'); let W=0,H=0; const DPR=Math.min(2,devicePixelRatio||1); const P=[];
-function spawn(x,y,b){
-  const a=Math.random()*Math.PI*2, sp=b?1.5+Math.random()*4:0;
-  P.push({x:x??Math.random()*W,y:y??H+10,vx:b?Math.cos(a)*sp:(Math.random()-.5)*.3,vy:b?Math.sin(a)*sp-1:-(.35+Math.random()*.9),
-    r:.8+Math.random()*2,life:1,d:b?.016:.0025+Math.random()*.003,t:Math.random()*6});
+/* ===== ビールの泡：下からぶくぶく昇る ===== */
+const cv=$('fx'), cx=cv.getContext('2d'); let W=0,H=0,TY=0,TH=1; const DPR=Math.min(2,devicePixelRatio||1); const P=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function bubble(x,y,r){ r=r||(Math.random()<.16?rnd(7,13):rnd(1.6,6));
+  P.push({x:x??rnd(0,W),y:y??H+r+4,r,v:.35+r*.09+rnd(0,.35),t:rnd(0,6),s:rnd(.015,.04),a:rnd(.4,.85),g:0}); }
+/* 1か所から、つながって昇る泡 */
+let src=[]; const newSrc=()=>({x:rnd(.04,.96)*W,n:Math.round(rnd(5,12)),w:rnd(20,160)});
+function burst(){ const r=$('visual').getBoundingClientRect(); for(let k=0;k<22;k++) bubble(r.left+rnd(.1,.9)*r.width, r.top+r.height*rnd(.5,.8)); }
+function draw(p){
+  const r=p.r*Math.min(1,.35+p.g), f=Math.min(1,p.g*2)*Math.min(1,Math.max(0,p.y/(H*.16)));
+  const c=(p.y-TY)/TH, t=c>-.1&&c<1.05&&Math.abs(p.x-W/2)<170 ? .22 : 1;   // 一言の文字のうしろでは、うすく
+  p.k=(p.k??t)+(t-(p.k??t))*.08;
+  cx.globalAlpha=p.a*f*p.k;
+  const g=cx.createRadialGradient(p.x-r*.3,p.y-r*.35,r*.1,p.x,p.y,r);
+  g.addColorStop(0,'rgba(255,255,255,.12)'); g.addColorStop(.7,'rgba(240,240,205,.06)'); g.addColorStop(1,'rgba(245,242,205,.42)');
+  cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,r,0,7); cx.fill();
+  cx.strokeStyle='rgba(250,247,220,.8)'; cx.lineWidth=Math.max(.6,r*.1); cx.stroke();
+  if(r>2.4){ cx.fillStyle='rgba(255,255,255,.95)'; cx.beginPath(); cx.arc(p.x-r*.36,p.y-r*.4,r*.17,0,7); cx.fill(); }
 }
-function burst(){ const r=$('visual').getBoundingClientRect(); for(let k=0;k<26;k++) spawn(r.left+r.width/2, r.top+r.height*.4, true); }
 (function loop(){
-  if(P.length<45&&Math.random()<.3) spawn();
+  if(W&&!src.length) src=[newSrc(),newSrc(),newSrc()];
+  src.forEach((o,i)=>{ if(--o.w<0){ if(P.length<70) bubble(o.x+rnd(-5,5)); o.w=rnd(7,20); if(--o.n<1) src[i]=newSrc(); } });
+  if(P.length<70&&Math.random()<.045) bubble();
   cx.clearRect(0,0,W,H);
-  for(let k=P.length-1;k>=0;k--){
-    const p=P[k]; p.t+=.03; p.x+=p.vx+Math.sin(p.t)*.3; p.y+=p.vy; p.vx*=.97; p.life-=p.d;
-    if(p.life<=0||p.y<-20){P.splice(k,1);continue;}
-    cx.globalAlpha=Math.min(1,p.life*1.4)*(.6+.4*Math.sin(p.t*4));
-    const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
-    g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.3,'rgba(150,205,140,.6)'); g.addColorStop(1,'rgba(80,140,90,0)');
-    cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,7); cx.fill();
-  }
-  cx.globalAlpha=1; requestAnimationFrame(loop);
+  for(let k=P.length-1;k>=0;k--){ const p=P[k]; p.t+=p.s; p.g+=.014; p.y-=p.v*(1+p.g*.12); p.x+=Math.sin(p.t)*.45;
+    if(p.y<-p.r){ P.splice(k,1); continue; } draw(p); }
+  cx.globalAlpha=1; if(!calm) requestAnimationFrame(loop);
 })();
 
 /* ===== スタート ===== */
@@ -233,6 +253,7 @@ $('visual').addEventListener('touchend',e=>{
 });
 
 addEventListener('resize',layout); layout();
+for(let k=0;k<26;k++){ bubble(undefined,rnd(.12,1)*H); P[P.length-1].g=1; }
 /* ===== 先読み：TOPを見ている間に、各コンテンツのページと最初の画像を読みこんでおく（押したらすぐ始まる） ===== */
 addEventListener('load',()=>setTimeout(()=>{
   const m=new Date().getMonth()+1, se=m>=3&&m<=5?'haru':m>=6&&m<=8?'natsu':m>=9&&m<=11?'aki':'fuyu';
@@ -250,6 +271,8 @@ if (N === 1 && !BACK) {                                         // 1つだけ：
 }
 const q=parseInt(new URLSearchParams(location.search).get('c'),10);
 select(from >= 0 ? (from + 1) % N : q>0&&q<=N ? q-1 : 0, false);   // 戻ってきたら、次のコンテンツを見せる
+layout();   // 文字が入ったあとの高さで、置き直す
+document.fonts&&document.fonts.ready.then(layout);
 </script>
 </body>
 </html>
