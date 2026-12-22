@@ -74,20 +74,16 @@ h1,h2,h3,p{word-break:auto-phrase;text-wrap:balance;line-break:strict}
 .toast{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));z-index:20;transform:translate(-50%,24px);padding:13px 22px;border-radius:99px;font-size:17px;white-space:nowrap;background:var(--aka);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.3s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- 診断中：3つの答えが1本の串に ---------- */
-#analyze{align-items:center;justify-content:center;text-align:center}
+/* ---------- 診断中：選んだ答えの丸が、くるくる回って、ひとつに集まる ---------- */
+#analyze{align-items:center;justify-content:center;text-align:center;overflow:hidden}
 #analyze h2{font-size:21px;letter-spacing:.1em;font-weight:900;min-height:1.6em}
-.yaki{position:relative;width:min(340px,88vw);height:210px;margin-top:20px}
-.yaki .rod{position:absolute;left:0;right:0;top:84px;height:7px;background:linear-gradient(#fff,#a9b5ac);clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%)}
-.yaki .o{position:absolute;top:42px;width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.5);opacity:0;transform:translate(190px,-20px)}
-.yaki .o.in{opacity:1;transform:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .15s}
-.yaki .o img{width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
-.yaki.turn .o,.yaki.turn .rod{animation:turn .5s ease-in-out 2}
-@keyframes turn{50%{scale:1 .12;filter:brightness(1.5)}}
-.sumi{position:absolute;left:-6px;right:-6px;bottom:10px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#ffb35c,#e24a1f 45%,transparent);filter:blur(5px);animation:hi 1s ease-in-out infinite alternate}
-@keyframes hi{from{opacity:.55;transform:scaleX(.92)}to{opacity:1}}
-.yaki u{position:absolute;bottom:26px;width:5px;height:5px;border-radius:50%;background:#ffb35c;animation:hiko 1.5s linear infinite;opacity:0}
-@keyframes hiko{10%{opacity:1}100%{opacity:0;transform:translate(var(--x),-150px)}}
+.meguru{position:relative;width:min(340px,88vw);aspect-ratio:1;margin-top:26px}
+.meguru canvas{position:absolute;inset:-12%;width:124%;height:124%}
+.meguru .o{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;margin:-12.5%;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#fff;color:#1d4a30;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:min(22px,5.6vw);line-height:1.15;box-shadow:0 8px 20px rgba(0,0,0,.5);opacity:0;will-change:transform}
+.meguru .o img{width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+.hikaru{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;margin:-30%;border-radius:50%;background:radial-gradient(circle,#fff,rgba(214,240,200,.75) 35%,transparent 68%);opacity:0;transform:scale(.2)}
+.hikaru.go{animation:hikaru .75s ease-out forwards}@keyframes hikaru{30%{opacity:1}100%{opacity:1;transform:scale(7)}}
 
 /* ---------- のれん（結果の前にめくれる） ---------- */
 .noren{position:absolute;inset:0 -70px;z-index:30;display:flex;visibility:hidden;pointer-events:none}
@@ -253,7 +249,7 @@ h1,h2,h3,p{word-break:auto-phrase;text-wrap:balance;line-break:strict}
   <!-- 診断中 -->
   <section class="screen" id="analyze">
     <h2 id="anT" aria-live="polite"></h2>
-    <div class="yaki" id="yaki"></div>
+    <div class="meguru" id="meguru"></div>
   </section>
 
   <!-- タイプ発表 -->
@@ -436,15 +432,36 @@ function calc(){
 
 /* ---------- 診断中 → タイプ発表 → のれんの演出 → 商品 ---------- */
 async function analyze(){
-  const my = ++run;
-  const y = $('yaki'); y.className = 'yaki';
-  y.innerHTML = '<div class="sumi"></div><div class="rod"></div>' + [8, 35, 62].map((x, i) => `<div class="o" style="left:${x}%"><img src="${CORE[i].選択肢[answers[i]].画像}" alt=""></div>`).join('')
-    + many(10, i => `<u style="left:${8 + i * 9}%;--x:${Math.round(R(-25, 25))}px;animation-delay:${R(0, 1.5).toFixed(2)}s"></u>`);
-  $('anT').textContent = 'あなたの答えを、串に刺して…'; show('analyze');
-  await sleep(500);
-  for (const o of y.querySelectorAll('.o')){ if (my !== run) return; o.classList.add('in'); try { navigator.vibrate && navigator.vibrate(10); } catch (_) {} await sleep(430); }
-  $('anT').textContent = 'じっくり焼いて…'; y.classList.add('turn');
-  await sleep(1050); if (my !== run) return;
+  const my = ++run, m = $('meguru'), n = QS.length;
+  m.innerHTML = '<canvas></canvas>' + QS.map((q, i) => { const o = q.選択肢[answers[i]]; return `<div class="o">${o.画像 ? `<img src="${o.画像}" alt="">` : `<span>${o.文字 || o.名前}</span>`}</div>`; }).join('') + '<div class="hikaru"></div>';
+  $('anT').textContent = 'あなたの答えが、めぐって…'; show('analyze');
+  const os = [...m.querySelectorAll('.o')], cv = m.querySelector('canvas'), cx = cv.getContext('2d'), size = m.clientWidth, k = Math.min(2, devicePixelRatio || 1);
+  cv.width = cv.height = size * 1.24 * k; cx.setTransform(k, 0, 0, k, size * .62 * k, size * .62 * k);
+  /* IN＝丸がそろうまで、SPIN＝回っている間、JOIN＝まんなかに集まる間（秒） */
+  const IN = .9, SPIN = 1.7, JOIN = 1.1, ALL = IN + SPIN + JOIN, ease = x => x * x * (3 - 2 * x), t0 = performance.now(), trail = [];
+  const finish = await new Promise(done => {
+    let said = false;
+    const step = now => {
+      if (my !== run) return done(false);
+      const t = reduce ? ALL : (now - t0) / 1000, j = Math.min(1, Math.max(0, (t - IN - SPIN) / JOIN));
+      const turn = .9 * t + .38 * t * t * (1 + j * .7), rad = size * .37 * (1 - ease(j)) * (1 + .05 * Math.sin(t * 3));
+      if (j > 0 && !said){ said = true; $('anT').textContent = 'ひとつになります'; }
+      cx.clearRect(-size, -size, size * 2, size * 2);
+      os.forEach((o, i) => {
+        const p = Math.min(1, Math.max(0, (t - i * .13) / .45)), a = turn + i / n * Math.PI * 2 - Math.PI / 2, r = rad * (.4 + .6 * ease(p)), x = Math.cos(a) * r, y = Math.sin(a) * r;
+        o.style.opacity = p; o.style.transform = `translate(${x}px,${y}px) scale(${(.3 + .7 * ease(p)) * (1 - .35 * j)})`;
+        trail.push({ x, y, l:1 });
+      });
+      for (let q = trail.length - 1; q >= 0; q--){ const d = trail[q]; d.l -= .035; if (d.l <= 0){ trail.splice(q, 1); continue; }
+        cx.fillStyle = `rgba(206,236,190,${d.l * .2})`; cx.beginPath(); cx.arc(d.x, d.y, size * .05 * d.l, 0, 7); cx.fill(); }
+      t < ALL ? requestAnimationFrame(step) : done(true);
+    };
+    requestAnimationFrame(step);
+  });
+  if (!finish || my !== run) return;
+  try { navigator.vibrate && navigator.vibrate([15, 30, 25]); } catch (_) {}
+  m.querySelector('.hikaru').classList.add('go');
+  await sleep(480); if (my !== run) return;
   showType();
 }
 
