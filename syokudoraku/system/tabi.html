@@ -16,8 +16,7 @@
 <section id="map-screen" class="screen">
   <header class="map-head">
     <div class="head-top">
-      <button class="to-top" id="to-top" aria-label="TOPにもどる">←</button><h1 class="logo mincho" id="map-title"></h1>
-      <div class="stamp-count" title="旅した県"><small>旅した県</small><b id="stamp-num">0</b><span id="stamp-all"></span></div>
+      <button class="to-top" id="to-top" >← もどる</button><h1 class="logo mincho" id="map-title"></h1>
     </div>
     <div class="head-row">
       <div class="store-badge" id="store-badge"></div>
@@ -85,8 +84,8 @@
       <div class="dio-shadow"></div>
     </div>
     <div class="dio-tools" id="dio-tools">
-      <button data-act="in" aria-label="近づく">＋<small>近づく</small></button>
-      <button data-act="out" aria-label="はなれる">－<small>はなれる</small></button>
+      <button data-act="in" aria-label="近づく">＋<small>大きく</small></button>
+      <button data-act="out" aria-label="はなれる">－<small>小さく</small></button>
       <button data-act="reset" aria-label="もとに戻す">◎<small>もどす</small></button>
     </div>
     <div class="dio-info">
@@ -97,7 +96,7 @@
   <div id="town-scroll"><svg id="town-svg" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice"></svg></div>
   <div id="particles"></div>
   <div class="town-top">
-    <button class="back-btn" id="back-btn" aria-label="地図にもどる">←</button>
+    <button class="back-btn" id="back-btn" aria-label="地図にもどる">← 地図へ</button>
     <div class="town-title">
       <div class="region" id="town-region"></div>
       <h2 class="mincho" id="town-name"></h2>
@@ -126,7 +125,7 @@
     <!-- 2. 県の街並み → 近づいて見る -->
     <div class="intro-scene" data-n="1">
       <img class="intro-dio shown zoomy" id="intro-dio" alt="">
-      <div class="intro-zoombtn">＋<small>近づく</small></div>
+      <div class="intro-zoombtn">＋<small>大きく</small></div>
       <div class="intro-finger tap2">👆</div>
     </div>
     <!-- 3. 春夏秋冬で街並みが変わる -->
