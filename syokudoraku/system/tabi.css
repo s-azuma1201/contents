@@ -536,7 +536,6 @@
   #names text { font-weight: 800; fill: #1F1B16; stroke: #fff; paint-order: stroke; font-family: "Noto Sans JP", sans-serif; }
   #names g { cursor: pointer; } #names circle { fill: transparent; }
   #japan.zooming #names, body.trip #names, body.trip #mbar, body.trip #map-help, body.trip .map-hint { display: none !important; }
-  #japan path.pref:not(.gold) { cursor: default; }
   body.trip #japan path.pref.gold:not(.goal) { fill: #DFE3DC; filter: none; }
   #sheet { width: 100%; }
   /* お酒の紹介 */
@@ -675,29 +674,29 @@
   @keyframes dive { from { transform: scale(.35); opacity: 0; filter: blur(6px); } }
   body.arrive .dio-modes, body.arrive .dio-tools, body.arrive .dio-info, body.arrive .town-hint, body.popped .dio-info, body.popped .dio-pin, body.arrive .dio-pin { opacity: 0 !important; pointer-events: none; }
 
-/* ---------- 吹き出し（TOPと酒蔵で共通） ---------- */
-.fuki{position:absolute;width:0;height:0;padding:0;border:0;background:none;z-index:4;cursor:pointer}
-.fk-in{position:absolute;left:0;bottom:16px;translate:calc(-50% + var(--bx,0px)) 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 10px;border-radius:22px;background:#FFFBF1;border:3px solid #d6ab55;box-shadow:0 10px 26px rgba(10,16,28,.42);transform-origin:calc(50% - var(--bx,0px)) calc(100% + 16px);animation:fkIn .7s .3s cubic-bezier(.2,1.5,.4,1) both,fkFloat 2.2s 1.1s ease-in-out infinite}
-.fk-in::before,.fk-in::after{content:'';position:absolute;left:calc(50% - var(--bx,0px));top:100%;translate:-50% 0;border:solid transparent;border-width:20px 13px 0}
-.fk-in::before{border-top-color:#d6ab55}.fk-in::after{border-width:15px 9px 0;border-top-color:#FFFBF1;margin-top:-1px}
-.fk-b{display:block}
-.fk-tap{position:relative;display:block;white-space:nowrap;padding:7px 14px;border-radius:99px;background:#B8322A;color:#fff;font:700 15px/1.3 "Noto Sans JP",sans-serif;letter-spacing:.02em}
-.fk-tap::after{content:'';position:absolute;inset:0;border-radius:99px;border:2px solid #B8322A;animation:fkRing 1.6s ease-out infinite}
-@keyframes fkIn{from{opacity:0;transform:scale(.1)}}
-@keyframes fkFloat{50%{transform:translateY(-6px)}}
-@keyframes fkRing{from{opacity:.9;transform:none}to{opacity:0;transform:scale(1.22,1.6)}}
-@media (prefers-reduced-motion:reduce){.fk-in,.fk-tap::after{animation:none!important}}
-
-  #pop { scale: calc(var(--inv, 1) * var(--bs, 1)); transform-origin: 0 0; } #pop[hidden] { display: none; }
-  .fk-in strong { font-size: 19px; line-height: 1.2; color: #1c2330; white-space: nowrap; } .fk-os { font: 700 13px/1.3 "Noto Sans JP", sans-serif; color: #7d5a14; white-space: nowrap; }
-  .fk-b .btl-ph { height: auto; max-height: var(--h); max-width: 190px; display: block; }
-  body.popped .town-hint { font-size: 13px; white-space: nowrap; }
+  /* ===== 街の下に出るカードと、酒蔵の光る輪 ===== */
+  #tcard { position: absolute; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 7; max-width: 460px; margin: 0 auto; background: #FFFBF1; color: #1c2330; border-radius: 20px; padding: 10px 12px 12px; box-shadow: 0 10px 30px rgba(10,16,28,.35); animation: tcUp .5s cubic-bezier(.2,1.1,.4,1) both; }
+  #tcard[hidden], #ring[hidden] { display: none; } @keyframes tcUp { from { opacity: 0; transform: translateY(60px); } }
+  .tc-m { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  .tc-b { flex: none; width: 62px; display: flex; justify-content: center; } .tc-b .btl-ph { height: auto; max-height: var(--h); max-width: 100%; border-radius: 6px; }
+  .tc-i { flex: none; width: 62px; height: 62px; border-radius: 50%; background: #2f6177; color: #fff; display: grid; place-items: center; } .tc-i svg { width: 36px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; } .tc-i .f { fill: rgba(255,255,255,.2); }
+  .tc-t { min-width: 0; } .tc-t em { display: block; font-style: normal; font-size: 15px; font-weight: 700; color: #8a5a00; } .tc-t strong { display: block; font-size: 24px; line-height: 1.3; } .tc-t strong.s { font-size: 19px; }
+  .tc-t span { display: block; font-size: 15.5px; line-height: 1.5; text-wrap: pretty; word-break: auto-phrase; } .tc-t small { font-size: 14px; color: #5a5f69; }
+  .tc-g { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 10px; } .tc-g button { height: 54px; border-radius: 13px; border: 1.5px solid #202836; background: none; color: #202836; font: inherit; font-size: 16.5px; font-weight: 800; white-space: nowrap; padding: 0 4px; } .tc-g .go { border: 0; background: #202836; color: #ffe3a3; }
+  body.popped .town-hint { display: none !important; } body.popped .dio-modes, body.popped .dio-tools { bottom: calc(var(--ch, 160px) + 24px); }
+  @media (max-height: 699px) { body.popped .dio-modes { display: none; } }
+  #ring { position: absolute; width: 54px; height: 54px; margin: -27px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,130,.75), rgba(255,210,90,0)); scale: var(--inv, 1); z-index: 4; }
+  #ring::before, #ring::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 3px solid #ffd766; box-shadow: 0 0 10px #ffc53a; } #ring::after { animation: rg 1.8s ease-out infinite; } @keyframes rg { from { opacity: 1; } to { opacity: 0; transform: scale(2.1); } }
+  .sk-nat.solo { margin-top: 0; } .sk-town { margin-top: 6px !important; padding-top: 18px; border-top: 1px solid rgba(28,35,48,.2); } .sk-go { display: grid; gap: 12px; margin-top: 24px; } .sk-go .bt-quiz { margin: 0; }
+  #sk-bar[hidden] { display: none; }
   /* ===== 地図：県名と、使い方 ===== */
   #names .hit { fill: transparent; stroke: none; }
-  #mp-tap rect, #mp-tap path { fill: #B8322A; } #names #mp-tap text { fill: #fff; stroke: none; font-weight: 700; } #mp-tap { animation: mpTap 2.4s both; }
-  @keyframes mpTap { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+  #japan { touch-action: none; } #names .hoka text { font-weight: 700; fill: #3d4654; } #japan path.pref.green.visited { fill: #9cc7b4; } body.trip #japan path.pref.goal { fill: #f2c14e; }
+  .map-tools { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: grid; gap: 8px; } .map-tools button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fffbf1; color: #202836; font-size: 22px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .mbar .map-dice { justify-content: center; background: #fffbf1 !important; color: #202836 !important; font: inherit; font-size: 15.5px; font-weight: 800; padding: 0 6px; white-space: nowrap; }
+  body.trip .map-tools, body.trip .map-dice, #map-wrap:has(#japan.zooming) .map-tools, #map-wrap:has(#japan.zooming) .map-dice { display: none; }
   .map-hint { position: static !important; flex: none; margin: 10px 12px 0; transform: none !important; width: auto !important; max-width: none !important; display: grid; gap: 7px; text-align: left; white-space: normal !important; border-radius: 16px !important; padding: 13px 16px !important; background: rgba(255,251,241,.96) !important; color: #1c2330 !important; font-size: 15.5px !important; font-weight: 700; animation: none !important; opacity: 1 !important; }
-  .map-hint span { display: flex; align-items: center; gap: 10px; } .map-hint i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #202836; color: #ffe3a3; display: grid; place-items: center; font-style: normal; font-size: 14px; } .map-hint:empty { display: none; }
+  .map-hint span { display: flex; align-items: center; gap: 10px; } .map-hint span::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b98a2c; } .map-hint:empty { display: none; }
   /* ===== 商品ページ ===== */
   #sheet.m-sake { background: #18202e; color: #f6f1e4; width: 100%; max-width: 440px; height: 100%; max-height: 100% !important; border-radius: 0; padding: 0 20px !important; font-size: 16px; }
   #sheet .grip { display: none; } #sheet .sheet-x-wrap { z-index: 9; } #sheet .sheet-close { top: 12px; right: -8px; }
@@ -732,6 +731,19 @@
   .bt-quiz { background: none; border: 1.5px solid #d6ab55; color: #ffe3a3; font-size: 16px; margin-bottom: 36px; }
   #sk-bar { position: sticky; bottom: 0; z-index: 8; margin: 0 -20px; padding: 14px 20px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(rgba(24,32,46,0), #18202e 34%); }
   #sheet .tg { margin-top: 44px; padding: 34px 0 0; border-color: rgba(214,171,85,.4); } #sheet .tg > p { color: #d9d3c4; } #sheet .tg-c { background: #2b374d; } #sheet .tg-top { padding: 14px 18px; font-size: 15px; } #sheet .disclaimer { color: #d9d3c4; }
-  @media (prefers-reduced-motion: reduce) { #mp-tap { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #tcard, #ring::after { animation: none; } }
   body.popped .gold-ribbon { display: none; } .town-hint, .dio-modes, .dio-tools { z-index: 6 !important; }
   .sk-nat li span { text-wrap: balance; word-break: auto-phrase; }
+  .town-top { z-index: 8; } .sk-nat li:last-child::before { display: none; }
+  @media (max-height: 699px) { .map-hint { gap: 3px; padding: 9px 14px !important; font-size: 14.5px !important; } .map-hint span:nth-child(3) { display: none; } }
+  /* ===== 大きな文字と、言葉つきのボタン ===== */
+  .to-top, .back-btn { width: auto !important; height: 46px !important; padding: 0 16px !important; border-radius: 99px !important; font: 800 16px/1 "Noto Sans JP", sans-serif !important; white-space: nowrap; background: #fffbf1 !important; color: #202836 !important; flex: none; }
+  #store-badge { font-size: 21px !important; font-weight: 800 !important; color: #ffe3a3 !important; } .howto-btn { font-size: 15px !important; padding: 10px 16px !important; }
+  .map-hint { font-size: 16px !important; } .map-hint span::before { width: 22px; height: 22px; border-radius: 6px; background: #dfe6ea; border: 2px solid #a9bac4; } .map-hint span:first-child::before { background: linear-gradient(135deg, #ffc824, #ffe98a); border-color: #d99a12; }
+  .map-tools button, .dio-tools button { width: 60px; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; } .map-tools small, .dio-tools small { font-size: 13px; font-weight: 700; margin-top: 4px; letter-spacing: 0; }
+  .dio-modes button { width: 42px; height: 42px; font-size: 18px; } .dio-modes .night-btn { height: 54px; } .dio-modes .night-btn small { font-size: 12.5px; }
+  .map-season button { width: 38px; height: 38px; font-size: 17px; } .mbar b { font-size: 16px; } .mbar .map-dice { font-size: 16px; } #names .hoka text { fill: #2b3340; }
+  /* 左上は海なので、ボタンはそこにまとめる（北海道と沖縄を隠さない） */
+  .map-season { left: 10px !important; right: auto !important; } .map-tools { right: auto; left: 10px; top: 60px; bottom: auto; }
+  @media (max-height: 699px) { .map-tools { grid-auto-flow: column; } .map-tools button { width: 54px; height: 54px; } }
+  #names .hoka { pointer-events: none; }   /* 県名ではなく、県の形で判定する */
