@@ -120,7 +120,7 @@ async function loadData(){
   // 性別と年齢のように2つ×2つなら、1回のタップで答えられるように4枚にまとめる（記録は別々に残す）
   const [A, B] = PROFILE;
   ASK = PROFILE.length === 2 && A.options.length * B.options.length === 4
-    ? [{ step:`${A.step}・${B.step}`, title:WORDS['性別と年齢の質問'], sub:A.sub, まとめ:true, options:B.options.flatMap(b => A.options.map(a => ({ label:`${a.label}<br><u>${b.label}</u>`, img:a.img, big:a.big, note:'', react:a.react, 答え:[a.label, b.label] }))) }] : PROFILE;
+    ? [{ step:`${A.step}・${B.step}`, title:WORDS['性別と年齢の質問'], sub:A.sub, まとめ:true, options:B.options.flatMap(b => A.options.map(a => ({ label:a.label, 帯:b.label, img:a.img, big:a.big, note:'', react:a.react, 答え:[a.label, b.label] }))) }] : PROFILE;
   // タイプ：香り（華やか／穏やか）× 味（甘口／辛口）の4つ
   TYPES = {}; TYPE_AT = {};
   (D['タイプ'] || []).forEach((t, i) => {
@@ -226,7 +226,7 @@ function renderQuestion(){
   q.options.forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'tile';
-    b.innerHTML = `<div class="im${o.big ? ' bigtx' : ''}">${o.big ? `<span>${o.big}</span>` : `<img src="${o.img}" alt="">`}</div><div class="tx"><b>${o.label}</b>${o.note ? `<small>${o.note}</small>` : ''}</div>`;
+    b.innerHTML = `<div class="im${o.big ? ' bigtx' : ''}">${o.big ? `<span>${o.big}</span>` : `<img src="${o.img}" alt="">`}${o.帯 ? `<em class="obi">${o.帯}</em>` : ''}</div><div class="tx"><b>${o.label}</b>${o.note ? `<small>${o.note}</small>` : ''}</div>`;
     b.addEventListener('click', e => pick(i, b, e));
     t.appendChild(b);
   });
