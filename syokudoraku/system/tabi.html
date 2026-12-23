@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>産地への旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tabi.css">
+</head>
+<body>
+
+<!-- ===== 1. 日本地図 ===== -->
+<section id="map-screen" class="screen">
+  <header class="map-head">
+    <div class="head-top">
+      <button class="to-top" id="to-top" aria-label="TOPにもどる">←</button><h1 class="logo mincho" id="map-title"></h1>
+      <div class="stamp-count" title="旅した県"><small>旅した県</small><b id="stamp-num">0</b><span id="stamp-all"></span></div>
+    </div>
+    <div class="head-row">
+      <div class="store-badge" id="store-badge"></div>
+      <button class="howto-btn" id="map-help">好みで選ぶ</button>
+    </div>
+  </header>
+  <div id="map-wrap">
+    <div class="map-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg id="japan" viewBox="0 0 1640 1490" preserveAspectRatio="xMidYMid meet" aria-label="日本地図">
+      <defs>
+        <!-- お店の産地の県：金色にきらめく -->
+        <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="260" spreadMethod="reflect">
+          <stop offset="0" stop-color="#D99A12"/><stop offset=".3" stop-color="#FFC824"/><stop offset=".5" stop-color="#FFE98A"/>
+          <stop offset=".7" stop-color="#FFC824"/><stop offset="1" stop-color="#D99A12"/>
+        </linearGradient>
+      </defs>
+      <g id="prefs"></g>
+      <g id="okinawa"></g>
+      <g id="marks"></g>
+      <g id="labels" style="pointer-events:none"></g>
+      <g id="names"></g>
+      <g id="flight" style="pointer-events:none"></g>
+    </svg>
+    <canvas id="map-fx" aria-hidden="true"></canvas>
+    <div class="map-season" id="map-season"><button data-s="spring">春</button><button data-s="summer">夏</button><button data-s="autumn">秋</button><button data-s="winter">冬</button></div>
+    <div id="pref-tip"></div>
+    <button class="region-back" id="region-back">← 全国</button>
+  </div>
+  <div class="map-hint" id="map-hint"></div>
+  <div class="mbar" id="mbar">
+    <button class="s" data-menu="sake"><i>杯</i><b>ドリンクメニュー</b></button>
+    <button class="f" data-menu="food"><i>食</i><b>食事のメニュー</b></button>
+  </div>
+</section>
+
+<!-- ===== 2. 街並み ===== -->
+<section id="town-screen" class="screen hidden">
+  <!-- ジオラマ画像がある県はこちらで表示 -->
+  <div id="diorama" hidden>
+    <div class="dio-sky" id="dio-sky"></div>
+    <canvas class="dio-fireworks" id="dio-fireworks" width="800" height="900"></canvas>
+    <div class="dio-modes" id="dio-modes">
+      <button data-season="spring">春</button>
+      <button data-season="summer">夏</button>
+      <button data-season="autumn">秋</button>
+      <button data-season="winter">冬</button>
+      <button data-act="night" class="night-btn" aria-label="昼と夜を切り替え">🌙</button>
+    </div>
+    <div class="dio-stage" id="dio-stage">
+      <div class="dio-float">
+        <div class="dio-tilt" id="dio-tilt">
+          <img id="dio-img" alt="" draggable="false">
+          <canvas class="dio-scene" id="dio-scene" width="1024" height="1024"></canvas>
+          <canvas class="dio-water" id="dio-water" width="1024" height="1024"></canvas>
+          <div class="dio-cloud" id="dio-cloud"></div>
+          <canvas class="dio-part" id="dio-part" width="1024" height="1024"></canvas>
+          <div class="dio-flash" id="dio-flash"></div>
+          <div class="dio-night" id="dio-night"></div>
+          <div class="dio-fx" id="dio-fx"></div>
+          <div class="dio-sparkle" id="dio-sparkle"></div>
+          <button class="dio-pin sake" id="dio-pin" aria-label="おすすめを見る"><span class="ring"></span><span class="mark mincho"><b>酒</b></span><span class="pin-chip" id="dio-pin-chip"></span></button>
+          <button class="dio-pin food" id="dio-pin-food" aria-label="フードのおすすめを見る"><span class="ring"></span><span class="mark mincho"><b>食</b></span><span class="pin-chip" id="dio-food-chip"></span></button>
+        </div>
+      </div>
+      <div class="dio-shadow"></div>
+    </div>
+    <div class="dio-tools" id="dio-tools">
+      <button data-act="in" aria-label="近づく">＋<small>近づく</small></button>
+      <button data-act="out" aria-label="はなれる">－<small>はなれる</small></button>
+      <button data-act="reset" aria-label="もとに戻す">◎<small>もどす</small></button>
+    </div>
+    <div class="dio-info">
+      <div class="dio-clock" id="dio-clock"></div>
+      <div class="dio-spots" id="dio-spots"></div>
+    </div>
+  </div>
+  <div id="town-scroll"><svg id="town-svg" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <div id="particles"></div>
+  <div class="town-top">
+    <button class="back-btn" id="back-btn" aria-label="地図にもどる">←</button>
+    <div class="town-title">
+      <div class="region" id="town-region"></div>
+      <h2 class="mincho" id="town-name"></h2>
+    </div>
+    <button class="help-btn" id="town-help" aria-label="遊び方">？</button>
+  </div>
+  <div class="gold-ribbon" id="gold-ribbon" hidden></div>
+  <button class="town-hint" id="town-hint"><span class="dot"></span><span id="town-hint-text">ピンをタップしてみよう</span></button>
+</section>
+
+<div id="curtain"></div>
+
+<!-- ===== オープニング：遊び方（4コマ × 2.5秒） ===== -->
+<div id="intro" hidden>
+  <div class="intro-bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div class="intro-tap left" id="intro-prev" aria-label="前へ"></div>
+  <div class="intro-tap right" id="intro-next" aria-label="次へ"></div>
+  <button class="intro-skip" id="intro-skip">スキップ</button>
+  <div class="intro-stage">
+    <!-- 1. 日本地図 → 県をタップ → トラックで旅に出る -->
+    <div class="intro-scene" data-n="0">
+      <svg class="intro-map" id="intro-map" viewBox="0 0 1640 1490"></svg>
+      <div class="intro-finger" id="intro-finger">👆</div>
+      <div class="intro-mbar" id="intro-mbar"></div>
+    </div>
+    <!-- 2. 県の街並み → 近づいて見る -->
+    <div class="intro-scene" data-n="1">
+      <img class="intro-dio shown zoomy" id="intro-dio" alt="">
+      <div class="intro-zoombtn">＋<small>近づく</small></div>
+      <div class="intro-finger tap2">👆</div>
+    </div>
+    <!-- 3. 春夏秋冬で街並みが変わる -->
+    <div class="intro-scene" data-n="2">
+      <div class="intro-seasons" id="intro-seasons"></div>
+      <div class="intro-modes"><b>春</b><b>夏</b><b>秋</b><b>冬</b><b>🌙</b></div>
+    </div>
+    <!-- 4. 酒・食のマーク → こだわりのお酒とメニュー -->
+    <div class="intro-scene" data-n="3">
+      <img class="intro-dio still" id="intro-dio2" alt="">
+      <div class="intro-pin">酒</div>
+      <div class="intro-pin food">食</div>
+      <div class="intro-finger tap3">👆</div>
+      <div class="intro-card"><small>当店のこだわり</small><b class="mincho">こだわりのお酒と素材</b><span>🍽 その素材でつくったメニューも</span></div>
+    </div>
+  </div>
+  <p class="intro-cap mincho" id="intro-cap"></p>
+  <button class="intro-start" id="intro-start">はじめる</button>
+</div>
+
+<!-- ===== 3. おすすめのお酒 ===== -->
+<div id="sheet-bg"></div>
+<article id="sheet" aria-modal="true" role="dialog">
+  <div class="grip"></div>
+  <div class="sheet-x-wrap"><button class="sheet-close" id="sheet-close" aria-label="閉じる">✕</button></div>
+  <div id="sheet-body"></div>
+</article>
+
+<!-- ===== メニュー一覧（酒・食のボタンから） ===== -->
+<div id="mpanel-bg"></div>
+<div id="mpanel" role="dialog" aria-label="メニュー一覧">
+  <div class="mp-head">
+    <div class="mp-grip"></div>
+    <div class="mp-ttl"><i id="mp-emblem">杯</i><div><h3 class="mincho" id="mp-title">ドリンクメニュー</h3><small>カードを押すと、その産地へ旅します</small></div><button class="mp-x" id="mp-close" aria-label="閉じる">✕</button></div>
+    <div class="mp-tabs" id="mp-tabs"></div>
+    <div class="mp-taste" id="mp-taste"></div>
+  </div>
+  <div class="mp-grid" id="mp-grid"></div>
+</div>
+
+<script>
+  // うまく表示されないときに原因が分かるよう、エラーを画面に出す
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('load-error') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'load-error' }));
+    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#fff3f3;color:#a00;border:1px solid #e99;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:40vh;overflow:auto';
+    var where = e.target && e.target.src ? '読み込めないファイル: ' + e.target.src : (e.message + '  (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')');
+    box.textContent += '⚠ ' + where + '（タップで閉じる）\n'; box.onclick = function () { box.remove(); };
+  }, true);
+</script>
+<script>
+  // URLバーの出し入れで画面の大きさが変わらないよう、高さを固定する
+  (function () {
+    var set = function () { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); };
+    set(); addEventListener('resize', set); addEventListener('orientationchange', function () { setTimeout(set, 300); });
+    // ダブルタップ・ピンチで画面が拡大されないようにする
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  })();
+</script>
+<script src="japan-map.js"></script>
+<script src="sake-data.js"></script>
+<script src="diorama-data.js"></script>
+<script>
+/* お酒の内容は data.json から（index.html が読み込んだものを使います） */
+const APP = parent !== window && parent.お店;
+if (!APP) document.body.textContent = '店舗のページから開いてください';
+const STORE = { featured: APP ? APP.産地() : [], origin: APP ? APP.設定().出発地 : '', accent: '#B8322A', items: {}, note: '' };
+if (APP) APP.全部().forEach(d => (STORE.items[d.pref] = STORE.items[d.pref] || []).push({ kind: 'sake', name: d.name, type: d.genre, from: d.pref }));
+</script>
+<script src="nature-data.js"></script>
+<script src="water-data.js"></script>
+<script src="look.js"></script>
+<script src="tabi.js"></script>
+</body>
+</html>
