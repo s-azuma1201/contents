@@ -10,6 +10,7 @@ document.getElementById('root').innerHTML = `
     <p class="top-catch" id="topCatch"></p>
     <div class="stage" id="stage"><div class="pic on" id="hero"></div><div class="pic" id="miniMap"></div></div>
     <div class="ents" id="ents">${['startBtn', 'mapBtn'].map((id, i) => `<div class="ent${i ? '' : ' on'}" role="tabpanel"><span class="pill"></span><h2></h2><p></p><button class="ent-go" id="${id}"></button></div>`).join('')}</div>
+    <p class="tab-cap" id="tabCap"></p>
     <div class="top-tabs" id="topTabs" role="tablist"><button role="tab" aria-selected="true"></button><button role="tab" aria-selected="false"></button></div>
   </section>
 
@@ -42,7 +43,8 @@ document.getElementById('root').innerHTML = `
     <div class="s-art" id="sArt"></div>
     <p class="s-desc" id="sDesc"></p>
     <div class="s-card"><svg id="sShape" aria-hidden="true"></svg><p><span id="sLead"></span><b id="sPref"></b><span id="sLead2"></span></p></div>
-    <button class="btn-main s-go" id="goBtn"><span id="goText"></span></button>
+    <button class="btn-main s-go" id="goBtn"><i id="goBar"></i><span id="goText"></span></button>
+    <button class="s-stay" id="stayBtn"></button>
   </section>
 
   <!-- ============ 地図と街（tabi.html を先に読み込んでおき、必要なときに見せる） ============ -->
@@ -85,7 +87,7 @@ let QUESTIONS = [], TYPES = {}, SAKE = [], DRINKS = [], TYPE_AT = {};
 const MOTION = { 'さざなみ':'m-sazanami', 'しらなみ':'m-shiranami', 'うずしお':'m-uzushio', 'あらなみ':'m-aranami' };
 const to01 = v => Math.max(0, Math.min(1, (Number(v) - 1) / 4));   // 1〜5 を 0〜1 に
 
-let PROFILE = [];
+let PROFILE = [], ASK = [];      // ASK … 実際に出す「はじめの質問」（2つなら1画面にまとめる）
 let phase = 'profile', pstep = 0, profile = [];
 let CONF = {}, WORDS = {};
 const 気づき = [];                 // 書きまちがいのお知らせ（?test=1 で開くと画面に出ます）
@@ -100,20 +102,25 @@ async function loadData(){
   $('introTitle').textContent = S['店名'] || ''; $('topCatch').textContent = S['キャッチ'] || '';
   // TOPの2つの入口（下のボタンで切り替わる）。「TOPの入口」がない前の形の data.json も読める
   const 入口 = S['TOPの入口'] || [
-    { 切り替えボタン:'気分・好み', 小さい説明:S['好みのボタンの説明'] || '', 見出し:S['好みのボタン'] || '気分・好みで選ぶ', 色をつける言葉:'', 説明:'あなたのタイプと、<br>ぴったりの1杯の産地がわかります', ボタン:'診断をはじめる', 画像:S['好みの画像'] || S['TOPの写真'] || '' },
-    { 切り替えボタン:'日本地図', 小さい説明:S['地図のボタンの説明'] || '', 見出し:S['地図のボタン'] || '日本地図から選ぶ', 色をつける言葉:'', 説明:'金色の県をタップすると、<br>その土地の1杯に出会えます', ボタン:'地図を見る', 画像:S['地図の画像'] || '' }];
+    { 切り替えボタン:'気分・好み', 小さい説明:S['好みのボタンの説明'] || '', 見出し:S['好みのボタン'] || '気分・好みで選ぶ', 色をつける言葉:'', 説明:'質問に答えるだけで、<br>あなたに合う1杯が見つかります', ボタン:'診断をはじめる', 画像:S['好みの画像'] || S['TOPの写真'] || '' },
+    { 切り替えボタン:'日本地図', 小さい説明:S['地図のボタンの説明'] || '', 見出し:S['地図のボタン'] || '日本地図から選ぶ', 色をつける言葉:'', 説明:'行きたい県をタップすると、<br>街の景色とお店の1杯が見られます', ボタン:'地図を見る', 画像:S['地図の画像'] || '' }];
   入口.slice(0, 2).forEach((e, i) => {
     const b = $('ents').children[i], w = e['色をつける言葉'], q = c => b.querySelector(c);
     q('.pill').textContent = e['小さい説明'] || ''; q('p').innerHTML = e['説明'] || ''; q('button').textContent = e['ボタン'] || 'はじめる';
     q('h2').innerHTML = w ? (e['見出し'] || '').replace(w, () => `<em>${w}</em>`) : e['見出し'] || ''; $('topTabs').children[i].textContent = e['切り替えボタン'] || `${i + 1}`;
   });
+  $('tabCap').textContent = S['切り替えの案内'] == null ? '遊び方は2つ。押すと切り替わります' : S['切り替えの案内'];
   $('intro').classList.toggle('only', S['TOPの見せ方'] === '画像だけ');
   $('topLogo').src = R(S['ロゴ']); $('topLogo').alt = S['店名'] || '';
-  WORDS = Object.assign({ タイプの前:'あなたは', タイプの後:'タイプ', 近いとき:'このタイプに近い1杯は', 産地の前:'このタイプの1杯は', 産地の後:'にあります', 見に行くボタン:'見に行く', 着いたとき:'産地に着きました', ボトルの上:'あなたにオススメ', 注文ボタン:'これを注文する', 吹き出し:'ここをタップ', 自然の見出し:'〇〇の自然が、この1杯に', 地図の説明1:'金色の県をタップ', 地図の説明2:'吹き出しをタップ', 地図の説明3:'ドリンクの中身が見られます' }, D['流れの言葉']);
-  CONF = { 言葉:WORDS, 自然:D['県の自然'] || {}, 飛ぶ:!/トラック/.test(C['産地への行き方'] || ''), ボトル:C['街に着いてからボトルが出るまでの秒数'] == null ? 1.6 : Number(C['街に着いてからボトルが出るまでの秒数']), 出発地:県名(C['トラックの出発地']) || '東京都', トラック:R(C['トラックの絵']), 店名:S['店名'] || '', TOPの街:県名(S['TOPの街']), 好みの画像:R(入口[0]['画像']), 地図の画像:R((入口[1] || {})['画像']) };
+  WORDS = Object.assign({ タイプの前:'あなたは', タイプの後:'タイプ', 近いとき:'このタイプに近い1杯は', 産地の前:'このタイプの1杯は', 産地の後:'にあります', 見に行くボタン:'見に行く', 着いたとき:'産地に着きました', ボトルの上:'あなたにオススメ', 注文ボタン:'これを注文する', 吹き出し:'ここをタップ', 地図の案内:'行きたい県をタップ！', 性別と年齢の質問:'あなたに近いのは<br>どれですか？', くわしくボタン:'くわしく見る', 自然の見出し:'〇〇の自然が、この1杯に', 地図の説明1:'金色の県：お店の1杯があります', 地図の説明2:'ほかの県：街の景色を楽しめます', 地図の説明3:'' }, D['流れの言葉']);
+  CONF = { 言葉:WORDS, 自動:C['発表のあと自動で出発するまでの秒数'] == null ? 3 : Number(C['発表のあと自動で出発するまでの秒数']), 自然:D['県の自然'] || {}, 飛ぶ:!/トラック/.test(C['産地への行き方'] || ''), ボトル:C['街に着いてからボトルが出るまでの秒数'] == null ? 1.6 : Number(C['街に着いてからボトルが出るまでの秒数']), 出発地:県名(C['トラックの出発地']) || '東京都', トラック:R(C['トラックの絵']), 店名:S['店名'] || '', TOPの街:県名(S['TOPの街']), 好みの画像:R(入口[0]['画像']), 地図の画像:R((入口[1] || {})['画像']) };
   // はじめに聞く「あなたについての質問」（結果には使わない。いらなければ [] にする）
   PROFILE = (D['あなたについての質問'] || []).map(q => ({ step:q['見出し'], title:q['質問文'], sub:q['補足'] || '',
     options:(q['選択肢'] || []).map(o => ({ label:o['名前'], note:'', img:R(o['画像']), big:o['画像'] ? '' : (o['文字'] || o['名前']), react:o['ひとこと'] || 'ありがとうございます！' })) }));
+  // 性別と年齢のように2つ×2つなら、1回のタップで答えられるように4枚にまとめる（記録は別々に残す）
+  const [A, B] = PROFILE;
+  ASK = PROFILE.length === 2 && A.options.length * B.options.length === 4
+    ? [{ step:`${A.step}・${B.step}`, title:WORDS['性別と年齢の質問'], sub:A.sub, まとめ:true, options:B.options.flatMap(b => A.options.map(a => ({ label:`${a.label}<br><u>${b.label}</u>`, img:a.img, big:a.big, note:'', react:a.react, 答え:[a.label, b.label] }))) }] : PROFILE;
   // タイプ：香り（華やか／穏やか）× 味（甘口／辛口）の4つ
   TYPES = {}; TYPE_AT = {};
   (D['タイプ'] || []).forEach((t, i) => {
@@ -205,17 +212,17 @@ function burst(x, y){
 
 /* ---------- 質問 ---------- */
 function renderQuestion(){
-  const pro = phase === 'profile', q = pro ? PROFILE[pstep] : QUESTIONS[step];
-  const total = PROFILE.length + QUESTIONS.length, no = pro ? pstep + 1 : PROFILE.length + step + 1;
+  const pro = phase === 'profile', q = pro ? ASK[pstep] : QUESTIONS[step];
+  const total = ASK.length + QUESTIONS.length, no = pro ? pstep + 1 : ASK.length + step + 1;
   $('qNo').textContent = `質問 ${no} / ${total}`;
   $('qTitle').innerHTML = q.title;
   $('qSub').textContent = q.sub;
-  $('steps').innerHTML = pro ? PROFILE.map((qq, i) => `<span class="${i < pstep ? 'done' : i === pstep ? 'now' : ''}"><i>${i + 1}</i>${qq.step}</span>`).join('') : QUESTIONS.map((qq, i) => {
+  $('steps').innerHTML = pro ? ASK.map((qq, i) => `<span class="${i < pstep ? 'done' : i === pstep ? 'now' : ''}"><i>${i + 1}</i>${qq.step}</span>`).join('') : QUESTIONS.map((qq, i) => {
     const done = i < step && answers[i] != null;
     const icon = done ? `<i style="background-image:url(${qq.options[answers[i]].img})"></i>` : `<i>${i + 1}</i>`;
     return `<span class="${done ? 'done' : i === step ? 'now' : ''}">${icon}${qq.step}</span>`;
   }).join('');
-  const t = $('tiles'); t.className = 'tiles' + (q.wide ? ' wide' : '') + (pro ? ' two' : ''); t.innerHTML = '';
+  const t = $('tiles'); t.className = 'tiles' + (q.wide ? ' wide' : '') + (pro ? q.まとめ ? ' combo' : ' two' : ''); t.innerHTML = '';
   q.options.forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'tile';
@@ -227,16 +234,16 @@ function renderQuestion(){
 
 async function pick(i, tileEl, e){
   if (busy) return; busy = true;
-  const pro = phase === 'profile', o = (pro ? PROFILE[pstep] : QUESTIONS[step]).options[i], r = tileEl.getBoundingClientRect();
+  const pro = phase === 'profile', o = (pro ? ASK[pstep] : QUESTIONS[step]).options[i], r = tileEl.getBoundingClientRect();
   burst(e.clientX || r.left + r.width/2, e.clientY || r.top + r.height/2);
   tileEl.classList.add('picked'); $('tiles').classList.add('locked');
-  if (pro) profile[pstep] = PROFILE[pstep].options[i].label; else answers[step] = i;
-  記録('回答', (pro ? PROFILE[pstep] : QUESTIONS[step]).step + '：' + o.label);
+  if (o.答え){ profile = [...o.答え]; PROFILE.forEach((q, k) => 記録('回答', q.step + '：' + profile[k])); }
+  else { if (pro) profile[pstep] = o.label; else answers[step] = i; 記録('回答', (pro ? ASK[pstep] : QUESTIONS[step]).step + '：' + o.label); }
   if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
   toast(o.react);
   await sleep(1050);
   busy = false;
-  if (pro){ pstep++; if (pstep >= PROFILE.length){ phase = 'main'; step = 0; } renderQuestion(); return; }
+  if (pro){ pstep++; if (pstep >= ASK.length){ phase = 'main'; step = 0; } renderQuestion(); return; }
   step++;
   step < QUESTIONS.length ? renderQuestion() : runAnalyze();
 }
@@ -329,14 +336,25 @@ function showResult(){
   const 同じ = d.type === type;      // 1位のお酒が別のタイプのときは「近い」と正直に出す
   $('sPre').textContent = WORDS['タイプの前']; $('sType').textContent = T.name; $('sPost').textContent = WORDS['タイプの後']; $('sDesc').innerHTML = T.desc;
   $('sLead').textContent = 同じ ? WORDS['産地の前'] : WORDS['近いとき']; $('sPref').textContent = d.pref; $('sLead2').textContent = WORDS['産地の後']; $('goText').textContent = WORDS['見に行くボタン'];
-  const cw = Math.round(Math.min(290, innerHeight * .3));
+  const cw = Math.round(Math.min(290, innerHeight * (innerHeight < 700 ? .22 : .28)));
   $('sArt').innerHTML = `<div class="bwrap ${T.motion}" style="--cw:${cw}px;--chh:${cw}px"><div class="bc"><div class="tbg" style="background-image:url(${T.img})"></div>${ART[T.motion]}</div></div><span>${T.kanji}</span>`;
   shapeSVG($('sShape'), d.pref);
   const s = $('sanchi'); s.classList.remove('go'); show('sanchi'); void s.offsetWidth; requestAnimationFrame(() => s.classList.add('go'));
   setTimeout(() => confetti('#d6ab55', .3), 300);
+  自動で出発();
 }
+/* 発表が出そろったら、ボタンに色が満ちて自動で出発する。「ゆっくり見る」で止められる */
+let 出発T = 0;
+function 自動を止める(){ clearTimeout(出発T); $('goBar').getAnimations().forEach(a => a.cancel()); $('stayBtn').style.visibility = 'hidden'; }
+function 自動で出発(){
+  自動を止める(); const 秒 = CONF.自動; if (!(秒 > 0) || 編集) return;
+  $('stayBtn').textContent = `自動で出発します（止めて、ゆっくり見る）`; $('stayBtn').style.visibility = '';
+  $('goBar').animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:秒 * 1000, delay:1700, fill:'both' });
+  出発T = setTimeout(() => { if ($('sanchi').classList.contains('active')) $('goBtn').click(); }, 1700 + 秒 * 1000);
+}
+$('stayBtn').onclick = 自動を止める;
 function go(){ if (!$('sanchi').classList.contains('active') || $('tabi').classList.contains('on')) return; 旅へ(行き先); }
-$('goBtn').onclick = go;
+$('goBtn').onclick = () => { 自動を止める(); go(); };
 
 /* ---------- 地図と街（tabi.html）とのやりとり ---------- */
 let 地図の準備 = null;
@@ -408,14 +426,14 @@ $('sClose').onclick = () => $('staff').classList.remove('open');
 $('staff').addEventListener('click', e => { if (e.target.id === 'staff') $('staff').classList.remove('open'); });
 
 /* ---------- ボタン ---------- */
-function startQuiz(){ 記録('はじめた', '好みで選ぶ'); phase = PROFILE.length ? 'profile' : 'main'; pstep = 0; profile = []; step = 0; answers = []; renderQuestion(); show('question'); }
+function startQuiz(){ 記録('はじめた', '好みで選ぶ'); phase = ASK.length ? 'profile' : 'main'; pstep = 0; profile = []; step = 0; answers = []; renderQuestion(); show('question'); }
 $('startBtn').onclick = e => { burst(e.clientX, e.clientY); setTimeout(startQuiz, 200); };
 $('mapBtn').onclick = () => { 記録('はじめた', '地図から選ぶ'); LIST = null; 旅へ(''); };
 $('backBtn').onclick = () => {
   if (busy) return;
   if (phase === 'profile'){ if (pstep === 0){ show('intro'); return; } pstep--; renderQuestion(); return; }
-  if (step === 0 && !PROFILE.length){ show('intro'); return; }
-  if (step === 0){ phase = 'profile'; pstep = PROFILE.length - 1; renderQuestion(); return; }
+  if (step === 0 && !ASK.length){ show('intro'); return; }
+  if (step === 0){ phase = 'profile'; pstep = ASK.length - 1; renderQuestion(); return; }
   step--; answers.length = step; renderQuestion();
 };
 
