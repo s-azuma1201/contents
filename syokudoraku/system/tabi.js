@@ -23,10 +23,10 @@ function seededRandom(str) {
    1. 日本地図
    ========================================================= */
 // 日本全体がちょうど収まる表示範囲（画面の形に合わせて計算）
-function fullView() {   // お酒のある県がちょうど収まる範囲
-  const b = [...$('japan').querySelectorAll('path.pref')].filter(p => isFeatured(p.dataset.pref)).map(p => p.getBBox());
+function fullView() {   // 北海道から沖縄まで、全部の県が収まる範囲
+  const b = [...$('japan').querySelectorAll('path.pref')].map(p => p.getBBox());
   const x = Math.min(...b.map(r => r.x)), y = Math.min(...b.map(r => r.y));
-  return fitBox(x, y, Math.max(...b.map(r => r.x + r.width)) - x, Math.max(...b.map(r => r.y + r.height)) - y, 55);
+  return fitBox(x, y, Math.max(...b.map(r => r.x + r.width)) - x, Math.max(...b.map(r => r.y + r.height)) - y, 24);
 }
 // 沖縄県は本土の地図データに無いので、右下に枠で表示
 const OKINAWA_PATH = "M1342,1418 1352,1402 1366,1394 1374,1380 1392,1368 1402,1350 1418,1342 1428,1326 1446,1316 1452,1300 1466,1296 1472,1306 1462,1318 1450,1334 1436,1346 1424,1362 1404,1376 1390,1392 1376,1404 1362,1420 1348,1428Z";
@@ -168,8 +168,6 @@ function renderMarks() {
     p.classList.add('visited');
   });
   $('marks').innerHTML = marks;
-  const sn = $('stamp-num');
-  if (sn.textContent !== String(visited.size)) { sn.textContent = visited.size; const c = sn.parentNode; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
 }
 
 function setupMapEvents() {
@@ -186,8 +184,13 @@ function setupMapEvents() {
   });
   svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
   svg.addEventListener('click', e => {
-    const n = e.target.closest('[data-pref]'); if (!n || busy) return;
-    if (storeItems(n.dataset.pref).length) 地図から行く(n.dataset.pref);
+    if (busy || 地図を動かした) return;
+    // ブラウザは押した位置を近くのボタンへ寄せることがあるので、指がふれた位置で見る
+    const [x, y] = 指の位置 || [e.clientX, e.clientY]; 指の位置 = null;
+    const at = document.elementFromPoint(x, y), n = at && at.closest('#japan [data-pref]'), pref = n ? n.dataset.pref : 近くの県(x, y);
+    // 名前が見えていない県や、県境のあたりは、隣の県とまちがえないように、まずそこを大きくする
+    if (pref && いまの範囲()[2] > 420 && !isFeatured(pref) && (!document.querySelector(`#names [data-pref="${pref}"]`) || (いまの範囲()[2] > 900 && ![pref, null].includes(近くの県(x, y))))) { ここを大きく(x, y); return; }
+    if (pref) 地図から行く(pref);        // お酒のない県も旅できる
   });
   $('region-back').addEventListener('click', () => !busy && zoomRegion(null));
 }
@@ -1485,24 +1488,74 @@ addEventListener('resize', () => { if (current && !$('town-screen').classList.co
    ========================================================= */
 const 言葉 = APP.設定().言葉;        // data.json の「流れの言葉」
 const 産地 = STORE.featured;
-let autoT = 0, zoomT = 0, tapT = 0, 動いた = false;
-$('stamp-all').textContent = '/ ' + 産地.length;
+let autoT = 0, zoomT = 0, 動いた = false, 地図を動かした = false, 指の位置 = null;
 
-// 県の名前（押せる丸つき）
-function drawNames() {
-  const v = fullView(), u = v[2] / $('japan').getBoundingClientRect().width;
-$('names').innerHTML = 産地.map(p => ({ p, c: prefCenter(p) })).sort((a, b) => a.c[1] - b.c[1]).map(({ p, c }) => `<g data-pref="${p}" role="button" aria-label="${p}のドリンクを見る" transform="translate(${c[0]} ${c[1]}) scale(${u})"><circle r="30" class="hit"/><text y="6" text-anchor="middle" font-size="17" stroke-width="4">${shortPref(p)}</text></g>`).join('')
-    + `<g id="mp-tap" pointer-events="none"><g transform="translate(0 46)"><rect x="-54" y="-92" width="108" height="27" rx="13.5"/><path d="M-6-66h12l-6 7z"/><text class="tp" y="-73.500" text-anchor="middle" font-size="14">${言葉['吹き出し']}</text></g></g>`;
-  // 「ここをタップ」が、県から県へ順番に移る
-  clearInterval(tapT); let n = 0; const 動かす = () => { const g = $('mp-tap'); if (!g) return clearInterval(tapT); const c = prefCenter(産地[n++ % 産地.length]); const x = Math.max(v[0] + 60 * u, Math.min(v[0] + v[2] - 60 * u, c[0])); g.setAttribute('transform', `translate(${x} ${c[1]}) scale(${u})`); g.querySelector('path').setAttribute('transform', `translate(${(c[0] - x) / u} 0)`); g.style.animation = 'none'; void g.getBBox(); g.style.animation = ''; };
-  動かす(); tapT = setInterval(動かす, 2400);
-  $('japan').setAttribute('viewBox', v.join(' '));
+// 県の名前。お酒のある県は必ず出し、ほかの県は重ならない分だけ出す（大きくすると増える）
+const 中心 = {}; const 県の中心 = p => 中心[p] = 中心[p] || prefCenter(p);
+let ここを大きく = () => {};
+const いまの範囲 = () => $('japan').getAttribute('viewBox').split(/\s+/).map(Number);
+function 名前を書く() {
+  const v = いまの範囲(), u = v[2] / $('japan').getBoundingClientRect().width, 置いた = [];
+  $('names').innerHTML = [...産地, ...Object.keys(DIORAMAS).filter(p => !isFeatured(p))].map(p => {
+    const c = 県の中心(p), 金 = isFeatured(p); if (!c || c[0] < v[0] || c[0] > v[0] + v[2] || c[1] < v[1] || c[1] > v[1] + v[3]) return '';
+    // 金色の県は必ず名前を出す（重なるときは上下左右にずらす）。ほかの県は、重なるなら出さない
+    const あく = (x, y) => !置いた.some(q => Math.abs(q[0] - x) < (金 ? 36 : 40) * u && Math.abs(q[1] - y) < 20 * u);
+    const [dx, dy] = (金 ? [[0, 0], [0, -20], [0, 20], [36, 0], [-36, 0], [36, 20], [-36, -20]] : [[0, 0]]).find(([a, b]) => あく(c[0] + a * u, c[1] + b * u)) || (金 ? [0, 0] : [null]);
+    if (dx == null) return '';
+    置いた.push([c[0] + dx * u, c[1] + dy * u]);
+    return `<g data-pref="${p}" class="${金 ? 'kin' : 'hoka'}" role="button" aria-label="${p}へ旅する" transform="translate(${c[0]} ${c[1]}) scale(${u})">${金 ? '<circle r="14" class="hit"/>' : ''}<text x="${dx}" y="${dy + 5}" text-anchor="middle" font-size="${金 ? 18 : 14}" stroke-width="${金 ? 4 : 3}">${shortPref(p)}</text></g>`;
+  }).reverse().join('');
+}
+function drawNames() { $('japan').setAttribute('viewBox', fullView().join(' ')); 名前を書く(); }
+// 海や小さな県を押したときは、いちばん近い県にする
+function 近くの県(x, y) {
+  const m = $('japan').getScreenCTM().inverse(), q = new DOMPoint(x, y).matrixTransform(m);
+  const [p, d] = Object.keys(DIORAMAS).map(p => [p, Math.hypot(県の中心(p)[0] - q.x, 県の中心(p)[1] - q.y)]).sort((a, b) => a[1] - b[1])[0];
+  return d < 30 * m.a ? p : null;      // 30px 以内
+}
+// 地図を指で動かす・2本の指で大きくする
+{
+  const svg = $('japan'), 指 = new Map(); let 前 = null, 始め = null;
+  const 大きさ = (k, x, y) => {      // (x, y) は画面の上の位置。そこを中心に拡大する
+    const v = いまの範囲(), b = svg.getBoundingClientRect(), w = Math.max(260, Math.min(2400, v[2] / k)), s = w / v[2];
+    const px = v[0] + (x - b.left) / b.width * v[2], py = v[1] + (y - b.top) / b.height * v[3];
+    置く([px - (px - v[0]) * s, py - (py - v[1]) * s, w, v[3] * s]);
+  };
+  const 置く = v => {      // 海だけの画面にならないように、いちばん近い県が必ず入る所で止める
+    let c = [v[0] + v[2] / 2, v[1] + v[3] / 2];
+    const n = Object.keys(DIORAMAS).map(県の中心).sort((a, b) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(b[0] - c[0], b[1] - c[1]))[0];
+    c = c.map((x, i) => Math.max(n[i] - v[2 + i] * .3, Math.min(n[i] + v[2 + i] * .3, x)));
+    svg.setAttribute('viewBox', [c[0] - v[2] / 2, c[1] - v[3] / 2, v[2], v[3]].join(' ')); 名前を書く();
+  };
+  svg.addEventListener('pointerdown', e => { if (busy) return; if (!指.size) { 地図を動かした = false; 始め = 指の位置 = [e.clientX, e.clientY]; } 指.set(e.pointerId, [e.clientX, e.clientY]); 前 = null; });
+  addEventListener('pointermove', e => {
+    if (!指.has(e.pointerId) || busy) return;
+    指.set(e.pointerId, [e.clientX, e.clientY]); const a = [...指.values()], x = a.reduce((n, q) => n + q[0], 0) / a.length, y = a.reduce((n, q) => n + q[1], 0) / a.length, d = a[1] ? Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) : 0;
+    if (!地図を動かした && !a[1] && Math.hypot(x - 始め[0], y - 始め[1]) < 8) return;
+    地図を動かした = true;
+    if (前) { const v = いまの範囲(), u = v[2] / svg.getBoundingClientRect().width; 置く([v[0] - (x - 前[0]) * u, v[1] - (y - 前[1]) * u, v[2], v[3]]); if (d && 前[2]) 大きさ(d / 前[2], x, y); }
+    前 = [x, y, d];
+  });
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => { 指.delete(e.pointerId); 前 = null; }));
+  svg.addEventListener('wheel', e => { e.preventDefault(); if (!busy) 大きさ(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+  ここを大きく = (x, y) => { const b = svg.getBoundingClientRect(), v = いまの範囲(), u = v[2] / b.width, w = Math.max(400, v[2] / 2.8), h = v[3] * w / v[2]; const c = [v[0] + (x - b.left) * u, v[1] + (y - b.top) * u * (v[3] / b.height) / u];
+    busy = true; animateViewBox([c[0] - w / 2, c[1] - h / 2, w, h], 450).then(() => { busy = false; 名前を書く(); }); };
+  const tool = document.createElement('div'); tool.className = 'map-tools';
+  tool.innerHTML = '<button data-k="1.6" aria-label="地図を大きくする">＋<small>大きく</small></button><button data-k="0.625" aria-label="地図を小さくする">−<small>小さく</small></button>'; $('map-wrap').append(tool);
+  tool.addEventListener('click', e => { const b = svg.getBoundingClientRect(), k = (e.target.closest('[data-k]') || { dataset: {} }).dataset.k; if (k && !busy) 大きさ(Number(k), b.left + b.width / 2, b.top + b.height / 2); });
+  const dice = document.createElement('button'); dice.className = 'map-dice'; dice.textContent = 'おまかせで旅する'; $('mbar').append(dice);
+  dice.addEventListener('click', () => おまかせで旅する());
+}
+// まだ行っていない県へ、おまかせで飛んでいく（同じ県ばかりにならないように）
+function おまかせで旅する() {
+  if (busy) return; const all = Object.keys(DIORAMAS), rest = all.filter(p => !visited.has(p)), L = rest.length ? rest : all, p = L[Math.floor(Math.random() * L.length)];
+  APP.記録('おまかせで旅', p); 旅に出る(p);
 }
 function 見出し(trip, pref) {
   document.body.classList.toggle('trip', trip);
-  $('map-title').textContent = trip ? 'あなたの1杯を探す旅' : '産地から選ぶ';
-  $('store-badge').textContent = trip ? '行き先は、' + pref : `${産地.length}県のドリンクがあります`;
-  $('map-hint').innerHTML = [1, 2, 3].map(i => 言葉['地図の説明' + i]).filter(Boolean).map((x, i) => `<span><i>${i + 1}</i>${x}</span>`).join('');
+  $('map-title').textContent = trip ? 'あなたの1杯を探す旅' : '日本地図';
+  $('store-badge').textContent = trip ? '行き先は、' + pref : 言葉['地図の案内'];
+  $('map-hint').innerHTML = [1, 2, 3].map(i => 言葉['地図の説明' + i]).filter(Boolean).map(x => `<span>${x}</span>`).join('');
   document.querySelectorAll('#japan path.pref').forEach(p => p.classList.toggle('goal', trip && p.dataset.pref === pref));
 }
 function 地図の画面へ() {
@@ -1534,12 +1587,12 @@ const showTown0 = showTown;
 showTown = function (town) {
   showTown0(town);
   const trip = document.body.classList.contains('trip');
-  $('gold-ribbon').textContent = 言葉['着いたとき'];
+  $('gold-ribbon').textContent = 言葉['着いたとき']; $('gold-ribbon').hidden = !isFeatured(town.pref);
   $('town-hint-text').textContent = '「酒」のピンをタップ';
   APP.画面('街：' + town.pref); APP.記録('街に着いた', town.pref);
   clearTimeout(autoT); clearTimeout(zoomT); document.body.classList.add('arrive');
   zoomT = setTimeout(酒蔵に寄る, 550);
-  autoT = setTimeout(() => ボトルを出す(town), Math.max(.2, APP.設定().ボトル) * 1000 + 550);
+  autoT = setTimeout(() => ボトルを出す(town), isFeatured(town.pref) ? Math.max(.2, APP.設定().ボトル) * 1000 + 550 : 900);
 };
 // 待たずに画面に触ったら、すぐボトルを出す
 $('town-screen').addEventListener('click', e => { if (document.body.classList.contains('arrive') && !e.target.closest('#back-btn')) ボトルを出す(current); });
@@ -1562,43 +1615,36 @@ async function 飛んでいく(path) {
 }
 // 酒蔵に近づく
 function 酒蔵に寄る() {
-  if (!dioMode) return;
-  const [px, py] = DIORAMAS[current.pref].pin, size = $('dio-tilt').offsetWidth, z = 1.9;
+  if (!dioMode || !isFeatured(current.pref)) return;      // お酒のない県は、街の全体を見せる
+  const [px, py] = DIORAMAS[current.pref].pin, size = $('dio-tilt').offsetWidth, z = 1.55;
   $('dio-tilt').classList.add('slow');
-  Object.assign(view, { zoom: z, x: -(px - 50) / 100 * size * z, y: -(py - 50) / 100 * size * z + size * (innerHeight < 700 ? .28 : .2), rx: 0, ry: 0 }); applyView();
+  Object.assign(view, { zoom: z, x: -(px - 50) / 100 * size * z, y: -(py - 50) / 100 * size * z - size * .1, rx: 0, ry: 0 }); applyView();
 }
-// 酒蔵から、ボトルの吹き出しが出る（街の絵にくっつけて、動かしても酒蔵を指すようにする）
-const pop = document.createElement('button'); pop.id = 'pop'; pop.className = 'fuki'; pop.hidden = true; $('dio-tilt').appendChild(pop);
+// 街の絵を隠さないように、下に小さなカードを出す。酒蔵は光る輪で示す
+const pop = document.createElement('div'); pop.id = 'tcard'; pop.hidden = true; $('town-screen').appendChild(pop);
+const 輪 = document.createElement('button'); 輪.id = 'ring'; 輪.hidden = true; 輪.setAttribute('aria-label', '中身を見る'); $('dio-tilt').appendChild(輪);
 function ボトルを出す(town) {
   clearTimeout(autoT); clearTimeout(zoomT);
   if (current !== town || $('town-screen').classList.contains('hidden') || !pop.hidden) return;
-  const d = APP.お酒(town.pref)[0]; if (!d) return;
+  const L = APP.お酒(town.pref), d = L[0], n = 県の自然(town.pref);
   document.body.classList.remove('arrive');
   if (!dioMode) { openSheet(town); return; }     // 街の絵が読めないときは、そのまま紹介へ
   document.body.classList.add('popped'); 酒蔵に寄る();
-  const p = d.name.split(/\s+/), pin = DIORAMAS[town.pref].pin;
-  pop.innerHTML = `<span class="fk-in">${d.score ? `<em class="fk-os">${言葉['ボトルの上']}</em>` : ''}<span class="fk-b">${APP.瓶(d, Math.round(Math.min(178, innerHeight * .2)))}</span><strong class="mincho">${p[0]}</strong><b class="fk-tap">${言葉['吹き出し']}</b></span>`;
-  pop.setAttribute('aria-label', d.name + 'の中身を見る');
-  Object.assign(pop.style, { left: pin[0] + '%', top: pin[1] + '%' }); pop.hidden = false; 吹き出しを寄せる();
-  $('town-hint-text').textContent = '吹き出しをタップすると、中身が見られます';
-  APP.画面('ボトル：' + town.pref); APP.記録('お酒に出会った', d.name);
+  pop.innerHTML = d ? `<button class="tc-m" data-open><span class="tc-b">${APP.瓶(d, 92)}</span><span class="tc-t">${d.score ? `<em>${言葉['ボトルの上']}</em>` : `<em>${shortPref(town.pref)}の1杯</em>`}<strong class="mincho">${d.name.split(/\s+/)[0]}</strong><span>${d.catch}</span>${L[1] ? `<small>ほかに${L.length - 1}種類あります</small>` : ''}</span></button>
+      <div class="tc-g"><button data-open>${言葉['くわしくボタン']}</button><button class="go" data-order="${d.name}">${言葉['注文ボタン']}</button></div>`
+    : `<button class="tc-m" data-open><span class="tc-i">${絵((n.恵み[0] || {})['絵'])}</span><span class="tc-t"><em>${shortPref(town.pref)}の自然</em><strong class="mincho s">${n.まとめ}</strong><span>${n.恵み.map(x => x['見出し']).join('・')}</span></span></button>
+      <div class="tc-g"><button data-open>${言葉['くわしくボタン']}</button><button class="go" data-dice>おまかせで次の県へ</button></div>`;
+  pop.hidden = false; $('town-screen').style.setProperty('--ch', pop.offsetHeight + 'px');
+  if (d) { const pin = DIORAMAS[town.pref].pin; Object.assign(輪.style, { left: pin[0] + '%', top: pin[1] + '%' }); 輪.hidden = false; APP.画面('ボトル：' + town.pref); APP.記録('お酒に出会った', d.name); }
 }
-// 画面の端に近い酒蔵でも、吹き出しがはみ出さないように横へずらす
-function 吹き出しを寄せる() {
-  if (pop.hidden) return;
-  const st = $('dio-stage'), W = $('town-screen').clientWidth, half = pop.firstElementChild.offsetWidth / 2 + 10;
-  const x = st.offsetLeft + st.offsetWidth / 2 + (parseFloat(pop.style.left) - 50) / 100 * st.offsetWidth * view.zoom + view.x;
-  // 上の県名に重ならないように、すきまに合わせて小さくする
-  const y = st.offsetTop + st.offsetHeight / 2 + (parseFloat(pop.style.top) - 50) / 100 * st.offsetHeight * view.zoom + view.y;
-  pop.style.setProperty('--bs', Math.max(.62, Math.min(1, (y - 78) / (pop.firstElementChild.offsetHeight + 24))).toFixed(3));
-  const max = half - 42;       // しっぽが吹き出しの角から外れない範囲
-  pop.style.setProperty('--bx', Math.max(-max, Math.min(max, Math.max(half, Math.min(W - half, x)) - x)) + 'px');
-}
-const applyView0 = applyView;
-applyView = function (a) { applyView0(a); 吹き出しを寄せる(); };
-['pointerdown', 'pointerup'].forEach(n => pop.addEventListener(n, e => e.stopPropagation()));
-pop.addEventListener('click', e => { e.stopPropagation(); openSheet(current); });
-function ボトルをしまう() { pop.hidden = true; pop.innerHTML = ''; document.body.classList.remove('arrive', 'popped'); $('dio-tilt').classList.remove('slow'); }
+[pop, 輪].forEach(x => ['pointerdown', 'pointerup'].forEach(n => x.addEventListener(n, e => e.stopPropagation())));
+輪.addEventListener('click', e => { e.stopPropagation(); openSheet(current); });
+pop.addEventListener('click', e => {
+  e.stopPropagation(); const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.order) { APP.注文(b.dataset.order); setTimeout(() => { openSheet(current); 次の旅先を見せる(); }, 400); }   // 注文画面を閉じると「次の旅先」が見える
+  else if ('dice' in b.dataset) おまかせで旅する(); else openSheet(current);
+});
+function ボトルをしまう() { pop.hidden = 輪.hidden = true; pop.innerHTML = ''; document.body.classList.remove('arrive', 'popped'); $('dio-tilt').classList.remove('slow'); }
 function 次の旅先を見せる() { const n = document.querySelector('.tg'); if (n) $('sheet').scrollTop = n.offsetTop - 20; }
 
 
@@ -1659,9 +1705,16 @@ function sakeHTML(d, first) {
     ${first ? '' : `<button class="bt-order" data-order="${d.name}">${言葉['注文ボタン']}</button>`}
   </section>`;
 }
-function nextHTML() {
+// お酒のない県の紹介（自然と街のこと）
+function 県HTML(pref) {
+  const n = 県の自然(pref), img = (DIORAMAS[pref] || {}).img;
+  return `<section class="sk"><div class="sk-nat solo">${img ? `<img src="${img}" alt="${pref}の景色">` : ''}<h3 class="mincho">${pref}は、こんなところ</h3><p>${n.まとめ}</p>
+    <ol>${n.恵み.map(x => `<li><i>${絵(x['絵'])}</i><div><b>${x['見出し']}</b><span>${x['言葉'] || ''}</span></div></li>`).join('')}</ol><p class="sk-town">${PREF_DESC[pref] || ''}</p></div>
+    <div class="sk-go"><button class="bt-order" data-dice>おまかせで次の県へ</button><button class="bt-quiz" data-map>地図にもどる</button></div></section>`;
+}
+function nextHTML(ない) {
   const left = APP.県の順().filter(x => !visited.has(x.pref)), last = left.length === 1, 診断 = APP.診断した();
-  const head = !left.length ? `<h3 class="mincho">${産地.length}県すべて制覇！</h3><p>${APP.設定().店名}の1杯の産地を、全部旅しました</p>`
+  const head = ない && left.length ? `<h3 class="mincho">お店の1杯がある県</h3><p>金色の県では、注文できる1杯に出会えます</p>` : !left.length ? `<h3 class="mincho">${産地.length}県すべて制覇！</h3><p>${APP.設定().店名}の1杯の産地を、全部旅しました</p>`
     : `<h3 class="mincho">次の旅先はこちら</h3><p>${last ? 'あと1県で、全部制覇です！' : '2杯目は、どの産地へ？ どんな1杯かは、着いてから'}</p>`;
   return `<section class="tg">${診断 ? '' : '<button class="bt-quiz" data-quiz>質問に答えて、オススメを見る</button>'}${head}${left.slice(0, 2).map((x, i) => `<button class="tg-c" data-next="${x.pref}"><svg aria-hidden="true"><path d="${PREF_SHAPES[x.pref]}" fill="#d6ab55"/></svg>
     <span>${診断 && !i && !last ? '<small>次のオススメ</small>' : ''}<b>${x.pref}</b></span><em>旅に出る</em></button>`).join('')}
@@ -1671,11 +1724,12 @@ const bar = document.createElement('div'); bar.id = 'sk-bar'; $('sheet').appendC
 openSheet = function (t) {
   clearTimeout(autoT); clearTimeout(zoomT);
   $('town-hint').style.display = 'none';
-  $('sheet-body').innerHTML = APP.お酒(t.pref).map((d, i) => sakeHTML(d, i === 0)).join('') + nextHTML();
-  bar.innerHTML = `<button class="bt-order" data-order="${APP.お酒(t.pref)[0].name}">${言葉['注文ボタン']}</button>`;
+  const L = APP.お酒(t.pref);
+  $('sheet-body').innerHTML = L.length ? L.map((d, i) => sakeHTML(d, i === 0)).join('') + nextHTML() : 県HTML(t.pref) + nextHTML(true);
+  bar.hidden = !L.length; bar.innerHTML = !L.length ? '' : `<button class="bt-order" data-order="${L[0].name}">${言葉['注文ボタン']}</button>`;
   $('sheet-body').querySelectorAll('.tg-c svg').forEach(s => { const b = s.firstElementChild.getBBox(); s.setAttribute('viewBox', [b.x, b.y, b.width, b.height].join(' ')); });
   $('sheet').classList.add('m-sake', 'show'); $('sheet-bg').classList.add('show'); $('sheet').scrollTop = 0;
-  APP.画面('お酒の紹介：' + t.pref);
+  APP.画面((L.length ? 'お酒の紹介：' : '県の紹介：') + t.pref);
 };
 const closeSheet0 = closeSheet;
 closeSheet = function () { closeSheet0(); $('town-hint').style.display = ''; };
@@ -1684,6 +1738,8 @@ $('sheet').addEventListener('click', e => {
   if (b.dataset.order) { APP.注文(b.dataset.order); setTimeout(次の旅先を見せる, 400); }   // 注文画面を閉じると「次の旅先」が見える
   else if (b.dataset.next) { APP.記録('次の旅先へ', b.dataset.next); 旅に出る(b.dataset.next); }
   else if ('q' in b.dataset) { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); if (on) APP.記録('豆知識を見た', b.querySelector('b').textContent); }
+  else if ('dice' in b.dataset) おまかせで旅する();
+  else if ('map' in b.dataset) { if (!busy) 地図を開く(); }
   else if ('quiz' in b.dataset) APP.好みで選ぶ();
   else if ('home' in b.dataset) APP.TOPへ();
 });
