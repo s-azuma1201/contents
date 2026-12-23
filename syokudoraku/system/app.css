@@ -937,3 +937,9 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
 @keyframes fkFloat{50%{transform:translateY(-6px)}}
 @keyframes fkRing{from{opacity:.9;transform:none}to{opacity:0;transform:scale(1.22,1.6)}}
 @media (prefers-reduced-motion:reduce){.fk-in,.fk-tap::after{animation:none!important}}
+.tab-cap{font-size:15px;font-weight:700;color:#ffe3a3;margin-top:clamp(10px,1.7vh,16px)}.tab-cap:empty{display:none}.tab-cap+.top-tabs{margin-top:5px}
+#goBtn{position:relative;overflow:hidden}#goBar{position:absolute;inset:0;background:rgba(255,255,255,.38);transform:scaleX(0);transform-origin:0 50%}#goText{position:relative}
+.s-stay{flex:none;margin-top:6px;padding:8px 14px;background:none;color:#ffe3a3;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#question .tiles.combo .tile .im{background:#fff}#question .tiles.combo .tile .im img{object-fit:cover;object-position:50% 20%;transform:none}#question .tiles.combo .tile .tx b{font-size:19px;line-height:1.35}
+#question .tiles.combo .tile .tx u{text-decoration:none;color:#ffe3a3;font-size:21px}
+@media (max-height:699px){#sanchi .s-go{margin-top:8px}.s-stay{margin-top:0;padding:6px 14px}}
