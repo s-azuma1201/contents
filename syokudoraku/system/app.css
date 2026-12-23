@@ -873,7 +873,7 @@ body,button,.irow,.detail .sheet{font-family:'Zen Old Mincho',serif!important}
 .stage .pic{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;opacity:0;transform:scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .35s;cursor:pointer}
 .stage .pic.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .stage::before{content:'';position:absolute;inset:2% -8%;background:radial-gradient(closest-side,rgba(232,197,120,.36),rgba(214,171,85,.1) 62%,transparent)}
-.stage .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
+.stage .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .hero-in{position:relative;width:min(100cqw,104cqh);aspect-ratio:1}.hero-in>img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 16px 16px rgba(0,0,0,.45))}
 .stage svg{width:100%;height:100%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}.stage svg path{fill:#66758c;stroke:#202836;stroke-width:2}.stage svg path.g{fill:#f2c14e;stroke:#fff3cf;stroke-width:4}
 /* 小さな丸い吹き出し */
