@@ -1700,7 +1700,7 @@ function sakeHTML(d, first) {
     <div data-part="味">${d.taste.length || d.kaori ? '<h3 class="sk-h mincho">どんな味？</h3>' : ''}
       ${d.taste.length ? `<div class="sk-aj">${d.taste.map(a => `<div><i>${絵(a['絵'])}</i><small>${a['見出し'] || ''}</small><b>${a['言葉']}</b></div>`).join('')}</div>` : ''}
       <div class="sk-mt"><span>穏やか</span><div><i style="left:${所(d.kaori)}%"></i></div><span>華やか</span><span>甘口</span><div><i style="left:${所(d.karakuchi)}%"></i></div><span>辛口</span></div></div>
-    ${d.how || f.length ? `<div class="sk-how" data-part="飲み方"><h3 class="sk-h mincho">おいしい楽しみ方</h3>
+    ${APP.設定().楽しみ方 && (d.how || f.length) ? `<div class="sk-how" data-part="飲み方"><h3 class="sk-h mincho">おいしい楽しみ方</h3>
       ${d.how ? `<div class="sk-row"><i>${絵(d.how['絵'])}</i><div><small>飲み方</small><b>${d.how['名前']}</b><span>${d.how['説明'] || ''}</span></div></div>` : ''}
       ${f.length ? `<div class="sk-row"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path class="f" d="M6 34h52c0 13-10 22-26 22S6 47 6 34z"/><path d="M14 34c2-10 10-14 18-14s16 4 18 14M44 6 30 22M54 9 37 22"/></svg></i><div><small>よく合う料理</small><b>${f.map(x => x.note || x.name).join('・')}</b></div></div>` : ''}</div>` : ''}
     ${d.quiz.length ? `<div data-part="豆知識"><h3 class="sk-h mincho">タップで豆知識</h3><div class="sk-qz">${d.quiz.map(q => `<button aria-expanded="false" data-q><b>${q['問い']}</b><em>答えを見る</em><span><u>${q['答え']}</u></span></button>`).join('')}</div></div>` : ''}
