@@ -407,7 +407,8 @@ async function openPrefecture(path) {
   const svg = $('japan');
   $('pref-tip').style.opacity = 0;
   path.classList.add('active');
-  $('labels').innerHTML = '';
+  $('labels').innerHTML = $('names').innerHTML = '';      // 動いているあいだは県名を消す（拡大で伸びてしまうため）
+  document.body.classList.add('driving');
   const dio = DIORAMAS[name]; if (dio && dio.img) { const pre = new Image(); pre.src = dio.img; }   // 着く前に画像を読んでおく
   clearTownScene();
   const from = prefCenter(STORE.origin || '東京都'), to = prefCenter(name);
@@ -421,6 +422,7 @@ async function openPrefecture(path) {
   const size = Math.max(b.width, b.height) * 1.6 + 40;
   await animateViewBox([b.x + b.width / 2 - size / 2, b.y + b.height / 2 - size / 2, size, size], 450);
   $('curtain').classList.add('show');
+  document.body.classList.remove('driving');
   await wait(220);
   showTown(SAKE_BY_PREF[name]);
   $('map-screen').classList.add('hidden');
