@@ -747,3 +747,4 @@
   .map-season { left: 10px !important; right: auto !important; } .map-tools { right: auto; left: 10px; top: 60px; bottom: auto; }
   @media (max-height: 699px) { .map-tools { grid-auto-flow: column; } .map-tools button { width: 54px; height: 54px; } }
   #names .hoka { pointer-events: none; }   /* 県名ではなく、県の形で判定する */
+  body.driving .map-tools { display: none; }
