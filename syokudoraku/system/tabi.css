@@ -684,7 +684,6 @@
   .tc-t span { display: block; font-size: 15.5px; line-height: 1.5; text-wrap: pretty; word-break: auto-phrase; } .tc-t small { font-size: 14px; color: #5a5f69; }
   .tc-g { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 10px; } .tc-g button { height: 54px; border-radius: 13px; border: 1.5px solid #202836; background: none; color: #202836; font: inherit; font-size: 16.5px; font-weight: 800; white-space: nowrap; padding: 0 4px; } .tc-g .go { border: 0; background: #202836; color: #ffe3a3; }
   body.popped .town-hint { display: none !important; } body.popped .dio-modes, body.popped .dio-tools { bottom: calc(var(--ch, 160px) + 24px); }
-  @media (max-height: 699px) { body.popped .dio-modes { display: none; } }
   #ring { position: absolute; width: 54px; height: 54px; margin: -27px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,130,.75), rgba(255,210,90,0)); scale: var(--inv, 1); z-index: 4; }
   #ring::before, #ring::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 3px solid #ffd766; box-shadow: 0 0 10px #ffc53a; } #ring::after { animation: rg 1.8s ease-out infinite; } @keyframes rg { from { opacity: 1; } to { opacity: 0; transform: scale(2.1); } }
   .sk-nat.solo { margin-top: 0; } .sk-town { margin-top: 6px !important; padding-top: 18px; border-top: 1px solid rgba(28,35,48,.2); } .sk-go { display: grid; gap: 12px; margin-top: 24px; } .sk-go .bt-quiz { margin: 0; }
@@ -748,3 +747,8 @@
   @media (max-height: 699px) { .map-tools { grid-auto-flow: column; } .map-tools button { width: 54px; height: 54px; } }
   #names .hoka { pointer-events: none; }   /* 県名ではなく、県の形で判定する */
   body.driving .map-tools { display: none; }
+  /* スマホはブラウザのバーで画面が低くなるので、季節と昼夜は横1列にしてカードのすぐ上に出す */
+  @media (max-height: 760px) {
+    .dio-modes { flex-direction: row !important; align-items: center; } .dio-modes button { width: 40px; height: 44px; } .dio-modes .night-btn { width: 46px; height: 46px; }
+  }
+  @media (max-height: 760px) and (max-width: 350px) { .dio-modes button { width: 36px; } }
